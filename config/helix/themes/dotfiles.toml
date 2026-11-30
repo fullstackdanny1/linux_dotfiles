@@ -1,0 +1,12 @@
+# Helix theme: dotfiles
+# Gruvbox dark hard with transparent background
+
+inherits = "gruvbox_dark_hard"
+
+"ui.background" = {}
+"ui.virtual.whitespace" = { fg = "#3c3836" }
+"ui.linenr" = { fg = "#7c6f64" }
+"ui.linenr.selected" = { fg = "#689d6a", modifiers = ["bold"] }
+"ui.statusline" = { fg = "#ebdbb2", bg = "#3c3836" }
+"ui.menu" = { fg = "#ebdbb2", bg = "#282828" }
+"ui.menu.selected" = { fg = "#1d2021", bg = "#689d6a" }

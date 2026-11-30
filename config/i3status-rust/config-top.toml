@@ -1,0 +1,66 @@
+# i3status-rust top bar configuration
+# Palette: Gruvbox dark hard
+
+[icons]
+icons = "material-nf"
+
+[theme]
+theme = "native"
+
+# --- Time tracker compact (vizibil doar când rulează) ---
+[[block]]
+block = "custom"
+command = "timer status --plain"
+interval = 5
+hide_when_empty = true
+format = " <span color='#689d6a'>󰔛</span>$text "
+
+[[block.click]]
+button = "left"
+cmd = "popup timer timer report"
+
+[[block.click]]
+button = "right"
+cmd = "timer stop; pkill -SIGRTMIN+1 i3status-rs || true"
+update = true
+
+# --- Nu deranja (vizibil doar când e pornit) ---
+[[block]]
+block = "custom"
+signal = 1
+command = "makoctl mode | grep -qx 'do-not-disturb' && echo 'on' || true"
+interval = 1
+hide_when_empty = true
+format = " <span color='#fb4934'>󰂛</span> $text "
+
+[[block.click]]
+button = "left"
+cmd = "makoctl mode -r do-not-disturb"
+update = true
+
+# --- Indicator Limbă (fără iconiță) ---
+[[block]]
+block = "keyboard_layout"
+driver = "sway"
+format = " $layout "
+[block.mappings]
+"English (US)" = "US"
+"Romanian (standard)" = "RO"
+
+# --- Baterie (script separat: 4 culori + notificări + auto-poweroff la 6%) ---
+[[block]]
+block = "custom"
+command = "battery-bar"
+interval = 2
+hide_when_empty = true
+format = " $text.pango-str() "
+
+[[block.click]]
+button = "left"
+cmd = "battery-status"
+
+# --- Ceas & Dată (fără iconiță) ---
+[[block]]
+block = "time"
+interval = 1
+format = " $timestamp.datetime(f:'%a, %d %b  %H:%M') "

@@ -1,0 +1,6 @@
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --remember --asterisks --greeting 'n4r77' --cmd sway-session --theme 'border=gray;title=green;greet=white;prompt=green;input=white;time=gray;action=gray;button=yellow;container=black;text=white'"
+user = "@GREETER_USER@"

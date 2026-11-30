@@ -1,26 +1,36 @@
-# n4r77 setup v2.3.0
+# n4r77 setup v3.0.0
 
-Un singur config Sway, declarat cu Nix + home-manager: sway și swaylock (fără
-variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu
-Helix + tmux. Tema vine dintr-o
-singură sursă (Stylix + `home/theme.nix`, Gruvbox dark hard).
+Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
 ## Structură
 
 ```
-flake.nix         homeConfigurations.n4r77 + packages.system-files
-install.sh        pachete de sistem, Nix, /etc, servicii, configurile din Nix
-home/
-  theme.nix       paleta, accent, font, rază, cursor, wallpaper
-  common.nix      pachete, bash + prompt, aliasuri, helix, foot, fuzzel, mpd, syncthing, Stylix
-  sway.nix        sway, swaylock, idle, mako, swayosd, capturi, gammastep, kanshi
-  bar.nix         swaybar + i3status-rust
-  dev.nix         tmux, `ts`, setările Helix pentru workflow
-  icons.nix       glife Nerd Font
-  scripts/*.sh    scripturi (writeShellApplication, verificate cu shellcheck)
+flake.nix         homeConfigurations.n4r77 (pachete, fonturi, servicii de bază)
+home.nix          pachetele utilizatorului și serviciile home-manager (mpd, syncthing)
+install.sh        pachete de sistem, Nix, /etc, servicii, legare configuri
+bin/              scripturi bash independente (verificate cu shellcheck)
+config/
+  sway/           configurația sway (input, keybinds, reguli, culori, bară, gaps)
+  i3status-rust/  config-top.toml (blocurile din bara swaybar)
+  foot/           foot.ini (terminal, culori, osc52)
+  fuzzel/         fuzzel.ini (launcher aplicații)
+  mako/           config (daemon notificări)
+  swaylock/       config (ecran de blocare)
+  swayosd/        style.css (notificări de volum/luminozitate)
+  kanshi/         config (profiluri ecrane laptop/docked)
+  swayidle/       config (gestiune idle/suspend/lock)
+  gammastep/      config.ini (temperatură culoare zi/noapte)
+  tmux/           tmux.conf (prefix, layout, aspect)
+  helix/          config.toml și themes/dotfiles.toml
+  starship.toml   prompt shell pe două rânduri cu glife inline
+  btop/           btop.conf și themes/dotfiles.theme
+  gtk-3.0/, 4.0/  settings.ini (tema adw-gtk3-dark, iconițe Papirus-Dark, cursor Bibata)
+  xdg-desktop-portal/ sway-portals.conf
+  bash/           dotfiles.sh (aliasuri, funcția sleep, variabile sesiune)
 system/
-  default.nix     /etc/greetd/config.toml (tuigreet) și /usr/local/bin/sway-session
-  sway-session    pornește sway cu profilul Nix în PATH
+  sway-session    pornește sway cu mediul Nix și ~/.local/bin în PATH
+etc/
+  greetd/         config.toml (tuigreet)
 wallpapers/       wallpaper.png
 ```
 
@@ -33,8 +43,7 @@ git clone <repo> ~/linux_dotfiles && cd ~/linux_dotfiles
 ./install.sh --distro fedora    # sau direct
 ```
 
-Opțiuni: `--distro fedora|debian|arch`, `--only system` (fără configurile din
-Nix) sau `--only home` (doar configurile din Nix).
+Opțiuni: `--distro fedora|debian|arch`, `--only system` (doar pachete și fișiere sistem) sau `--only user` (pachete Nix și legare configuri).
 
 Ce face, în ordine:
 
@@ -47,40 +56,58 @@ Ce face, în ordine:
    `/usr/local/bin/sway-session` (backup `*.orig`), iwd (ca backend pentru
    NetworkManager, dacă există), bluetooth, power-profiles-daemon, greetd ca
    display manager.
-4. **Configurile din Nix**: `home-manager switch --flake .#n4r77` și driverele
+4. **Pachetele din Nix**: `home-manager switch --flake .#n4r77` și driverele
    GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
+5. **Legarea configurilor**: se creează symlink-uri din `config/` către `~/.config/`,
+   din `bin/` către `~/.local/bin/`, iar wallpaper-ul este linkat în `~/.config/wallpaper.png`.
+   Baza de date Timewarrior este inițializată în `~/Sync/timewarrior/`.
 
-După modificări în config: `./install.sh --only home`.
+După modificări în fișierele de configurare din `config/sway/`:
+- Pentru Sway: `Super+Shift+r` (reload instantaneu, fișierele fiind symlink-uri live).
+- Pentru alte aplicații (foot, tmux etc.): reîncărcare proprie sau restart aplicație.
+- Pentru adăugare/eliminare de pachete în Nix: `home-manager switch --flake .#n4r77`.
 
 ## Aspect
 
-- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri închis
-  (`#504945`); latura unde se deschide următoarea fereastră (direcția split-ului)
-  e lime (`#b8bb26`).
-- Spațiere: 8 între ferestre, 7 față de marginea ecranului, și cu o singură fereastră.
-- Bara (swaybar + i3status-rust): sus, fundal transparent, workspaces afișate ca
-  `●` colorate după stare. În dreapta, separate de `│`: timerul (doar când rulează),
-  layout-ul tastaturii, Wi-Fi, volumul, ora. Click pe Wi-Fi / volum deschide
-  impala / wiremix într-un popup; click pe timer arată raportul săptămânii,
-  click dreapta îl oprește.
-- Lock (swaylock): wallpaper-ul ca fundal, inel mare în centru.
+- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`).
+- Spațiere: 8 inner și 7 outer, inclusiv când este o singură fereastră pe ecran.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate după index (`1:1` … `10:10`). În dreapta: timerul (doar când rulează), modul nu deranja (dacă e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Lock (swaylock): wallpaper-ul ca fundal (`~/.config/wallpaper.png`), inel mare în centru.
+
+## Schimbarea temei
+
+Există o singură temă configurată implicit (**Gruvbox dark hard**), iar paleta de culori este scrisă direct în fișierele de configurare. Dacă dorești să o personalizezi, culorile sunt definite în:
+
+- `config/sway/config` (borduri ferestre, culori swaybar)
+- `config/i3status-rust/config-top.toml` (iconițe colorate Pango în bară)
+- `config/foot/foot.ini` (culorile terminalului și transparența)
+- `config/fuzzel/fuzzel.ini` (paleta meniului de lansare)
+- `config/mako/config` (notificări)
+- `config/swaylock/config` (culorile inelului de deblocare)
+- `config/swayosd/style.css` (bara de progres OSD)
+- `config/tmux/tmux.conf` (bara de status și bordurile panourilor)
+- `config/helix/themes/dotfiles.toml` (tema editorului)
+- `config/starship.toml` (promptul shell)
+- `config/btop/themes/dotfiles.theme` (monitorul de sistem)
+- `etc/greetd/config.toml` (tema tuigreet)
+- `bin/battery-bar` (culorile treptelor bateriei)
 
 ## Taste
 
 | Tastă | Acțiune |
 |---|---|
-| `Super+Enter` | terminal |
+| `Super+Enter` | terminal (foot) |
 | `Super+q` | închide fereastra |
-| `Super+d` | launcher |
+| `Super+d` | launcher (fuzzel) |
 | `Super+b` | browser (Firefox) |
-| `Super+c` | control center (Wi-Fi, bluetooth, audio, energie, night light, nu deranja, timer) |
+| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Energie, Night Light, Nu deranja, Timer) |
 | `Super+p` | meniu power |
-| `Super+m` | playerul de muzică (workspace 10) |
+| `Super+m` | playerul de muzică (rmpc pe workspace 10) |
 | `Super+t` | time tracking |
 | `Super+Shift+p` | proiect: sesiune tmux cu Helix (vezi „Workflow de programare”) |
-| `Super+Escape` | lock |
-| `Super+Shift+r` | reload sway |
-| `Super+Shift+e` | logout (cu confirmare) |
+| `Super+Escape` | lock (swaylock) |
+| `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
+| `Super+Shift+e` | logout (cu confirmare swaynag) |
 | `Super+Space` | US ⇄ RO |
 | `Super+e` | split direction toggle (`split toggle`) |
 | `Super+f` | fullscreen |
@@ -88,15 +115,15 @@ După modificări în config: `./install.sh --only home`.
 | `Super+Tab` | focus tiling ⇄ floating |
 | `Super+r` | mod resize (hjkl, Enter/Esc iese) |
 | `Super+h/j/k/l` | focus stânga / jos / sus / dreapta; cu `Shift` mută fereastra |
-| `Super+1…0` | workspace (apăsat din nou sau ținut apăsat rămâne pe el) |
+| `Super+1…9, 0` | workspace 1..10 (tasta 0 = workspace 10) |
 | ``Super+` `` | terminal ascuns (scratchpad) |
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
 | `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
 | `Print`, `Shift+Print`, `Ctrl+Print` | captură ecran / zonă / fereastră |
 | `Super+s` / `Super+Print` | captură zonă cu adnotare GUI popup (satty) |
-| `Super+Shift+s` | captură zonă directă în clipboard |
+| `Super+Shift+s` | captură zonă directă în fișier și clipboard |
 
-Volum, luminozitate și media merg și pe lock screen.
+Volum, luminozitate și media merg și pe lock screen prin tastele dedicate.
 
 ## Aliasuri
 
@@ -118,7 +145,7 @@ Starship, pe două rânduri, cu săgeată îndoită; `❯` devine roșu după o 
 ╰─❯
 ```
 
-Se configurează în `programs.starship` din `home/common.nix`.
+Se configurează în `config/starship.toml`.
 
 ## Workflow de programare: Helix + tmux
 
@@ -133,8 +160,8 @@ Orice fereastră nouă (`Ctrl-a c`) intră automat în container. Sesiunea
 supraviețuiește închiderii terminalului: `Super+Shift+p` pe același proiect o
 redeschide exact cum ai lăsat-o.
 
-Proiectele sunt subdirectoarele din `~/code`; containerul se numește `dev`.
-Se schimbă în `home/dev.nix` (`dotfiles.dev.projectsDir`, `dotfiles.dev.container`).
+Proiectele sunt subdirectoarele din `~/code` (implicit); containerul se numește `dev` (implicit).
+Se pot ajusta prin variabilele de mediu `TS_PROJECTS` și `TS_CONTAINER` (sau direct în `bin/ts`).
 
 ### Pregătire (o singură dată)
 
@@ -174,45 +201,44 @@ exportate din container cu `distrobox-export --bin …` (recomandat) sau instala
 | `Space f` | file picker |
 | `:bc` | închide bufferul curent |
 | `Ctrl-w v` | split vertical |
-| `Space R` | reîncarcă toate fișierele (după ce agentul AI le-a modificat) |
+| `Space R` | reîncarcă toate fișierele (după ce un agent extern le-a modificat) |
 
 `lazygit` e instalat, pentru commit-uri din fereastra `term` sau dintr-una separată.
-
-### Aspect tmux
-
-Bara de status jos, fără fundal propriu: numele sesiunii pe accentul verde,
-ferestrele ca `1 code  2 term` (cea activă cu text deschis, restul estompate),
-în dreapta `prefix` (cât e apăsat `Ctrl-a`) și hostname-ul. Bordurile
-panourilor folosesc aceleași griuri ca ferestrele din sway; popup-ul are colțuri
-rotunjite.
 
 ## Time tracking
 
 `timer` (peste timewarrior): proiectele sunt tag-uri. La lock timerul se
 oprește; la deblocare apare o notificare cu „Reia” (sau `retrack` din terminal).
 Baza de date e în `~/Sync/timewarrior`; leagă folderul `~/Sync` între laptopuri
-din syncthing (http://127.0.0.1:8384). Evită să ții timerul pornit pe două
-laptopuri simultan (syncthing ar crea fișiere de conflict).
+din syncthing (http://127.0.0.1:8384).
 
 ## Idle
 
 | Timp | Acțiune |
 |---|---|
-| 4:30 | ecranul se estompează |
-| 5:00 | lock |
-| 5:30 | ecranul se stinge |
-| 15:00 | suspend, doar pe baterie |
-
-Lock înainte de suspend.
+| 4:30 | ecranul se estompează (`brightnessctl`) |
+| 5:00 | lock (`session lock`) |
+| 5:30 | ecranul se stinge (`output * power off`) |
+| 15:00 | suspend, doar pe baterie (`idle-suspend`) |
 
 ## Per laptop
 
-În `home/sway.nix`: `dotfiles.scale` (scalarea ecranului), `dotfiles.laptopOutput`
-(implicit `eDP-1`), `dotfiles.gaps.inner` / `dotfiles.gaps.outer`, profilurile
-kanshi și orele pentru night light (`services.gammastep`).
+Setările specifice hardware-ului se editează direct în fișierele simple de config:
+- Scalarea și rezoluția display-ului: `config/sway/config` (linia `output eDP-1 scale 1.0`) și `config/kanshi/config`.
+- Spațierea ferestrelor: `config/sway/config` (`gaps inner 8`, `gaps outer 7`).
+- Night light: orele și temperaturile de culoare în `config/gammastep/config.ini`.
 
 ## Wallpaper
 
-`wallpapers/wallpaper.png` (urmărit de git: flake-ul vede doar fișierele din
-git). E folosit de sway și de swaylock; fără el se folosește culoarea de fundal
-din paletă.
+Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
+Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și `image=...` din `config/swaylock/config`. Fișierul nu mai este dependent de git store.
+
+## Changelog
+
+- **v3.0.0**:
+  - Migrarea configurațiilor din module Nix în fișiere statice sub `config/`.
+  - Eliminarea dependenței de Stylix și a opțiunilor `dotfiles.*`.
+  - Migrarea scripturilor din `home/scripts/*.sh` în `bin/` ca executabile de sine stătătoare conforme cu `shellcheck`.
+  - Simplificarea `flake.nix` și reducerea `home/` la un singur `home.nix` curat pentru pachete.
+  - Eliminarea `system/default.nix` și generării statice din Nix; fișierele de sistem sunt gestionate direct în `system/` și `etc/`.
+  - Scoaterea temei light și a ramurilor fără wallpaper: se folosește exclusiv Gruvbox dark hard.

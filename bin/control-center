@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Control center în launcher: aceleași acțiuni ca bara, plus restul.
+# --no-icons evită lookup-ul asincron al iconițelor tematice; glyph-urile sunt
+# randate direct de JetBrainsMono Nerd Font.
+set -euo pipefail
+
+menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
+
+choice=$(printf '%s\n' \
+  '󰖩  Wi-Fi' \
+  '󰂯  Bluetooth' \
+  '󰕾  Audio' \
+  '󰁹  Profil energie' \
+  '󰖔  Night light' \
+  '󰂛  Nu deranja' \
+  '󰍹  Monitor sistem' \
+  '󰌌  Cheatsheet / Scurtături' \
+  '󰔛  Time tracking' |
+  menu control 9) || exit 0
+
+case "$choice" in
+  '󰖩  Wi-Fi') popup wifi impala ;;
+  '󰂯  Bluetooth') popup bluetooth bluetui ;;
+  '󰕾  Audio') popup audio pulsemixer ;;
+  '󰁹  Profil energie')
+    current=$(powerprofilesctl get)
+    profile=$(printf '%s\n' \
+      '󰁺  power-saver' \
+      '󰁾  balanced' \
+      '󰁹  performance' |
+      menu "$current" 3) || exit 0
+    clean=$(echo "$profile" | awk '{print $2}')
+    [ -n "$clean" ] && powerprofilesctl set "$clean"
+    ;;
+  '󰖔  Night light')
+    if systemctl --user is-active --quiet gammastep; then
+      systemctl --user stop gammastep
+      notify-send -u low --app-name=gammastep --icon=weather-clear-night \
+        "Night light oprit" "Ecranul a revenit la culorile normale"
+    else
+      systemctl --user start gammastep
+      notify-send -u low --app-name=gammastep --icon=weather-clear-night \
+        "Night light pornit" "Temperatura de culoare e ajustată automat"
+    fi
+    ;;
+  '󰂛  Nu deranja')
+    if makoctl mode | grep -qx 'do-not-disturb'; then
+      makoctl mode -r do-not-disturb
+      notify-send -u low --app-name=mako "Notificări active" \
+        'Modul „nu deranja” a fost dezactivat'
+    else
+      notify-send -u low --app-name=mako "Nu deranja" \
+        "Notificările sunt ascunse (bateria critică trece în continuare)"
+      sleep 0.5
+      makoctl mode -a do-not-disturb
+    fi
+    pkill -SIGRTMIN+1 i3status-rs || true
+    ;;
+  '󰍹  Monitor sistem')
+    popup sysmon btop
+    ;;
+  '󰌌  Cheatsheet / Scurtături')
+    # Cheatsheet rapid într-un popup btop-like: scurtăturile esențiale
+    cheatsheet=$(printf '%s\n' \
+      '--- Aplicații ---' \
+      'Mod+Return       Terminal (foot)' \
+      'Mod+d            Launcher (fuzzel)' \
+      'Mod+b            Browser (firefox)' \
+      'Mod+m            Muzică (rmpc pe ws 10)' \
+      'Mod+c            Control Center' \
+      'Mod+p            Power Menu' \
+      'Mod+`            Scratchpad Terminal' \
+      'Mod+Shift+p      Sesiune de lucru tmux (ts)' \
+      '' \
+      '--- Navigare ---' \
+      'Mod+h/j/k/l      Focus stânga/jos/sus/dreapta' \
+      'Mod+Shift+h/j/k/l Mută fereastra' \
+      'Mod+1..9, 0      Schimbă workspace-ul' \
+      'Mod+Shift+1..9, 0 Mută pe workspace' \
+      'Mod+f            Fullscreen toggle' \
+      'Mod+v            Floating toggle' \
+      'Mod+q            Închide fereastra' \
+      '' \
+      '--- Capturi & Media ---' \
+      'Print            Captură tot ecranul' \
+      'Shift+Print      Captură zonă (salvare directă)' \
+      'Mod+Print / Mod+s Captură cu adnotare (satty)' \
+      'Mod+w / Shift+b / a  Wi-Fi / BT / Audio' \
+      'Mod+Escape       Blocare ecran (lock)')
+    echo "$cheatsheet" | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder shortcuts --lines 20 >/dev/null
+    ;;
+  '󰔛  Time tracking')
+    timer pick
+    pkill -SIGRTMIN+1 i3status-rs || true
+    ;;
+esac

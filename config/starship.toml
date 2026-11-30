@@ -1,0 +1,57 @@
+# Starship prompt configuration
+# Gruvbox dark hard palette with inline Nerd Font glyphs
+
+add_newline = true
+
+format = """
+[╭─](fg:#665c54) \
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$nix_shell\
+$cmd_duration\
+$line_break\
+[╰─](fg:#665c54)\
+$character"""
+
+[username]
+show_always = true
+format = "[ $user]($style) "
+style_user = "bold fg:#689d6a"
+style_root = "bold fg:#fb4934"
+
+[hostname]
+ssh_only = false
+format = "[󰌢 $hostname]($style)  "
+style = "fg:#928374"
+
+[directory]
+format = "[󰉋 $path]($style)[$read_only]($read_only_style) "
+style = "bold fg:#83a598"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+
+[git_branch]
+format = " [ $branch]($style) "
+style = "fg:#d3869b"
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "fg:#fabd2f"
+
+[nix_shell]
+format = "[ $name]($style) "
+style = "fg:#8ec07c"
+
+[cmd_duration]
+min_time = 2000
+format = "[󰔛 $duration]($style) "
+style = "fg:#928374"
+
+[character]
+success_symbol = "[❯](bold fg:#689d6a)"
+error_symbol = "[❯](bold fg:#fb4934)"

@@ -1,0 +1,229 @@
+# Sway configuration
+# Gruvbox dark hard palette
+
+# Mod4 = Super
+set $mod Mod4
+
+# Font
+font pango:JetBrainsMono Nerd Font 11
+
+# Input configuration
+input "type:keyboard" {
+    xkb_layout "us,ro"
+    xkb_variant ",std"
+    xkb_options "caps:escape_shifted_capslock"
+    repeat_delay 250
+    repeat_rate 40
+}
+
+input "type:touchpad" {
+    tap enabled
+    natural_scroll enabled
+    dwt enabled
+    middle_emulation enabled
+    scroll_factor 0.5
+}
+
+# Output configuration
+output * bg ~/.config/wallpaper.png fill #1d2021
+output eDP-1 scale 1.0
+
+# Cursor
+seat * xcursor_theme Bibata-Modern-Classic 24
+
+# Window borders & titlebars
+default_border pixel 1
+default_floating_border pixel 1
+font pango:JetBrainsMono Nerd Font 11
+
+# Gaps
+gaps inner 8
+gaps outer 7
+smart_gaps off
+workspace_auto_back_and_forth no
+focus_wrapping no
+
+# Colors (class: border background text indicator child_border)
+# activeBorder=#689d6a, inactiveBorder=#665c54, bg=#1d2021, fg=#ebdbb2, muted=#928374, red=#fb4934, lime=#b8bb26
+client.focused          #689d6a #689d6a #1d2021 #b8bb26 #689d6a
+client.focused_inactive #665c54 #1d2021 #928374 #665c54 #665c54
+client.unfocused        #665c54 #1d2021 #928374 #665c54 #665c54
+client.urgent           #fb4934 #fb4934 #ebdbb2 #fb4934 #fb4934
+
+# Assigns
+assign [app_id="^rmpc$"] workspace number 10:10
+
+# Lid switch
+bindswitch --reload --locked lid:on output eDP-1 disable
+bindswitch --reload --locked lid:off output eDP-1 enable
+
+# Keybindings - Essential
+bindsym $mod+Return exec foot
+bindsym $mod+q kill
+bindsym $mod+d exec fuzzel
+bindsym $mod+b exec firefox
+
+# Menus and tools
+bindsym $mod+c exec control-center
+bindsym $mod+p exec power-menu
+bindsym $mod+m exec music
+bindsym $mod+t exec timer
+bindsym $mod+Escape exec session lock
+
+# Sway system
+bindsym $mod+Shift+r reload
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 'session logout'
+
+# Layout and window state
+bindsym $mod+e layout toggle split
+bindsym $mod+f fullscreen toggle
+bindsym $mod+v floating toggle
+bindsym $mod+Tab focus mode_toggle
+bindsym $mod+r mode resize
+
+# Navigation and movement (Vim keys)
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+
+# Scratchpad
+bindsym $mod+grave exec scratch-term
+bindsym $mod+minus scratchpad show
+bindsym $mod+Shift+minus move scratchpad
+
+# Quick popups
+bindsym $mod+w exec popup wifi impala
+bindsym $mod+Shift+b exec popup bluetooth bluetui
+bindsym $mod+a exec popup audio pulsemixer
+
+# Dev workflow (tmux)
+bindsym $mod+Shift+p exec foot ts
+
+# Keyboard layout switch
+bindsym $mod+space input type:keyboard xkb_switch_layout next
+
+# Volume, brightness, media (swayosd & playerctl)
+bindsym --locked XF86AudioRaiseVolume exec swayosd-client --output-volume raise
+bindsym --locked XF86AudioLowerVolume exec swayosd-client --output-volume lower
+bindsym --locked XF86AudioMute exec swayosd-client --output-volume mute-toggle
+bindsym --locked XF86AudioMicMute exec swayosd-client --input-volume mute-toggle
+bindsym --locked XF86MonBrightnessUp exec swayosd-client --brightness raise
+bindsym --locked XF86MonBrightnessDown exec swayosd-client --brightness lower
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioPause exec playerctl pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+bindsym --locked XF86AudioStop exec playerctl stop
+
+# Screenshots
+bindsym Print exec screenshot screen
+bindsym Shift+Print exec screenshot area
+bindsym Ctrl+Print exec screenshot window
+bindsym $mod+Print exec screenshot annotate
+bindsym $mod+s exec screenshot annotate
+bindsym $mod+Shift+s exec screenshot area
+
+# Workspaces 1-10
+bindsym $mod+1 workspace number 1:1
+bindsym $mod+Shift+1 move container to workspace number 1:1
+bindsym $mod+2 workspace number 2:2
+bindsym $mod+Shift+2 move container to workspace number 2:2
+bindsym $mod+3 workspace number 3:3
+bindsym $mod+Shift+3 move container to workspace number 3:3
+bindsym $mod+4 workspace number 4:4
+bindsym $mod+Shift+4 move container to workspace number 4:4
+bindsym $mod+5 workspace number 5:5
+bindsym $mod+Shift+5 move container to workspace number 5:5
+bindsym $mod+6 workspace number 6:6
+bindsym $mod+Shift+6 move container to workspace number 6:6
+bindsym $mod+7 workspace number 7:7
+bindsym $mod+Shift+7 move container to workspace number 7:7
+bindsym $mod+8 workspace number 8:8
+bindsym $mod+Shift+8 move container to workspace number 8:8
+bindsym $mod+9 workspace number 9:9
+bindsym $mod+Shift+9 move container to workspace number 9:9
+bindsym $mod+0 workspace number 10:10
+bindsym $mod+Shift+0 move container to workspace number 10:10
+
+# Startup services
+exec polkit-agent
+exec mako
+exec swayosd-server
+exec gammastep
+exec kanshi
+exec swayidle -w \
+    timeout 270 'brightnessctl -s set 10%' resume 'brightnessctl -r' \
+    timeout 300 'session lock' \
+    timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    timeout 900 'idle-suspend' \
+    before-sleep 'session lock' \
+    lock 'session lock'
+
+# Resize mode
+mode "resize" {
+    bindsym h resize shrink width 20px
+    bindsym j resize grow height 20px
+    bindsym k resize shrink height 20px
+    bindsym l resize grow width 20px
+    bindsym Left resize shrink width 20px
+    bindsym Down resize grow height 20px
+    bindsym Up resize shrink height 20px
+    bindsym Right resize grow width 20px
+    bindsym Return mode default
+    bindsym Escape mode default
+}
+
+# Window rules
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="dialog"] floating enable
+for_window [window_role="bubble"] floating enable
+for_window [window_type="dialog"] floating enable
+for_window [app_id="xdg-desktop-portal-gtk"] floating enable
+for_window [title="(?i)^(open|save|select|choose)( a)? (file|files|folder|as|directory)"] floating enable
+for_window [title="(?i)file upload"] floating enable
+
+for_window [app_id="^scratchpad$"] floating enable, resize set width 70 ppt height 60 ppt, move position center, move scratchpad, scratchpad show
+
+for_window [app_id="^popup-"] floating enable, resize set width 900 px height 560 px, move position center
+for_window [app_id="^popup-sysmon$"] floating enable, resize set width 80 ppt height 80 ppt, move position center
+for_window [app_id="^popup-cheatsheet$"] floating enable, resize set width 80 ppt height 80 ppt, move position center
+
+for_window [app_id="(?i)satty"] floating enable, move position center, resize set width 960 px height 640 px
+for_window [app_id="com.gabm.satty"] floating enable, move position center, resize set width 960 px height 640 px
+for_window [app_id="org.satty.Satty"] floating enable, move position center, resize set width 960 px height 640 px
+
+for_window [all] inhibit_idle fullscreen
+
+# Bar configuration
+bar {
+    position top
+    status_command i3status-rs ~/.config/i3status-rust/config-top.toml
+    swaybar_command swaybar
+    font pango:JetBrainsMono Nerd Font 11.0
+    tray_output none
+    height 30
+    status_padding 2
+    status_edge_padding 3
+    separator_symbol ""
+    workspace_buttons yes
+    strip_workspace_numbers yes
+    pango_markup enabled
+
+    colors {
+        background #1d2021
+        statusline #ebdbb2
+        separator #1d2021
+        focused_workspace  #1d2021 #1d2021 #689d6a
+        active_workspace   #1d2021 #1d2021 #ebdbb2
+        inactive_workspace #1d2021 #1d2021 #928374
+        urgent_workspace   #fb4934 #fb4934 #ebdbb2
+        binding_mode       #fabd2f #fabd2f #1d2021
+    }
+}
+
+include /etc/sway/config.d/*

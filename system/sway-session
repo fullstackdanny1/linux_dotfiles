@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pornește sway (sau swayfx, dacă l-ai compilat) cu profilul Nix + home-manager în mediu, ca sway
+# Pornește sway (sau swayfx) cu profilul Nix + home-manager în mediu, ca sway
 # să găsească utilitarele instalate prin Nix. Folosit de greeter (greetd).
 # shellcheck disable=SC1090,SC1091
 
@@ -21,6 +21,12 @@ for profile in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/p
     *) XDG_DATA_DIRS="$profile/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
   esac
 done
+
+# Asigură ~/.local/bin și directorul de scripturi în PATH
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) PATH="$HOME/.local/bin:$PATH" ;;
+esac
 
 export PATH XDG_DATA_DIRS
 export XDG_CURRENT_DESKTOP=sway

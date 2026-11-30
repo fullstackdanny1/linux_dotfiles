@@ -1,0 +1,24 @@
+# Helix configuration
+# Gruvbox dark hard palette with transparent background
+
+theme = "dotfiles"
+
+[editor]
+line-number = "relative"
+cursorline = true
+color-modes = true
+clipboard-provider = "wayland"
+default-yank-register = "+"
+true-color = true
+bufferline = "multiple"
+
+[editor.cursor-shape]
+insert = "bar"
+normal = "block"
+
+[keys.normal]
+y = ["yank", ":clipboard-yank"]
+"space"."R" = ":reload-all"
+
+[keys.select]
+y = ["yank", ":clipboard-yank"]

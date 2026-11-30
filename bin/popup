@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# popup <nume> <comandă…>
+# Deschide comanda într-un terminal plutitor, centrat (app_id popup-<nume>).
+# Al doilea apel cu același nume îl închide.
+set -euo pipefail
+
+name="${1:-}"
+shift || true
+[ -n "$name" ] || { echo "usage: popup <name> <command...>" >&2; exit 1; }
+
+id="popup-$name"
+if swaymsg -t get_tree | jq -e ".. | objects | select(.app_id? == \"$id\")" >/dev/null; then
+  swaymsg "[app_id=\"^$id$\"] kill" >/dev/null
+else
+  exec foot --app-id="$id" "$@"
+fi

@@ -1,0 +1,6 @@
+timeout 270 'brightnessctl -s set 10%' resume 'brightnessctl -r'
+timeout 300 'session lock'
+timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
+timeout 900 'idle-suspend'
+before-sleep 'session lock'
+lock 'session lock'

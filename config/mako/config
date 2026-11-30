@@ -1,0 +1,28 @@
+# Mako notification daemon configuration
+# Gruvbox dark hard palette
+
+font=JetBrainsMono Nerd Font 11
+background-color=#1d2021f2
+text-color=#ebdbb2
+border-color=#689d6a
+border-size=1
+border-radius=0
+anchor=top-right
+margin=10
+padding=12
+width=360
+default-timeout=5000
+layer=overlay
+
+[mode=do-not-disturb]
+invisible=1
+
+# Bateria critică și verificarea manuală a bateriei trec și de „nu deranja”
+[mode=do-not-disturb app-name=baterie]
+invisible=0
+
+[mode=do-not-disturb app-name=battery]
+invisible=0
+
+[mode=do-not-disturb urgency=critical]
+invisible=0

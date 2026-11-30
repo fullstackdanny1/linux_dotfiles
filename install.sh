@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# n4r77 setup v2.1.0 — instalare.
+# n4r77 setup v3.0.0 — instalare.
 #
-#   ./install.sh [--distro fedora|debian|arch] [--only system|home]
+#   ./install.sh [--distro fedora|debian|arch] [--only system|user]
 #
 # Fără --distro, scriptul întreabă (distribuția detectată e sugestia implicită).
 #
@@ -9,16 +9,18 @@
 #      pipewire, git, …), doar dacă lipsesc
 #   2. Nix, dacă lipsește
 #   3. /etc/greetd/config.toml și /usr/local/bin/sway-session, serviciile
-#   4. configurile din Nix (home-manager)
+#   4. pachetele din Nix (home-manager switch)
+#   5. legarea configurilor (symlink-uri) și configurarea bazei timewarrior
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")"
+REPO_DIR="$(pwd)"
 
 distro=""
 only=""
 
 usage() {
-  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
@@ -73,7 +75,10 @@ choose() {
 [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
 
 case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
-case "$only" in "" | system | home) ;; *) usage ;; esac
+case "$only" in "" | system | user | home) ;; *) usage ;; esac
+
+# Suport retrocompatibil pentru --only home
+[ "$only" = home ] && only="user"
 
 # ------------------------------------------------------------------ pachete
 
@@ -216,20 +221,15 @@ greeter_user() {
 
 install_system_files() {
   say "Fișiere de sistem (greetd, sway-session)"
-  local out file dest
-  out=$(nix_cmd build --no-link --print-out-paths ".#system-files")
-  (cd "$out" && find . -type f) | while read -r file; do
-    file="${file#./}"
-    dest="/$file"
-    if [ -e "$dest" ] && [ ! -e "$dest.orig" ]; then sudo cp -a "$dest" "$dest.orig"; fi
-    if [ -x "$out/$file" ]; then
-      sudo install -Dm755 "$out/$file" "$dest"
-    else
-      sudo install -Dm644 "$out/$file" "$dest"
-    fi
-    echo "  $dest"
-  done
+  sudo install -Dm755 system/sway-session /usr/local/bin/sway-session
+  echo "  /usr/local/bin/sway-session"
+
+  if [ -e /etc/greetd/config.toml ] && [ ! -e /etc/greetd/config.toml.orig ]; then
+    sudo cp -a /etc/greetd/config.toml /etc/greetd/config.toml.orig
+  fi
+  sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml
   sudo sed -i "s/@GREETER_USER@/$(greeter_user)/" /etc/greetd/config.toml
+  echo "  /etc/greetd/config.toml"
 }
 
 configure_services() {
@@ -257,10 +257,10 @@ configure_services() {
   sudo systemctl set-default graphical.target
 }
 
-# ------------------------------------------------------------------ home-manager
+# ------------------------------------------------------------------ home-manager & configuri
 
 switch_home() {
-  say "Configurile din Nix (.#n4r77)"
+  say "Pachete din Nix (.#n4r77)"
   nix_cmd run home-manager/master -- switch -b backup --flake ".#n4r77"
 
   # Aplicațiile din Nix care folosesc OpenGL/Vulkan au nevoie de driverele GPU
@@ -271,6 +271,57 @@ switch_home() {
     say "Drivere GPU pentru aplicațiile din Nix"
     sudo "$setup"
   fi
+}
+
+link_configs() {
+  say "Legare configuri (symlink-uri live către $REPO_DIR)"
+  mkdir -p "$HOME/.config" "$HOME/.local/bin"
+
+  # Scripturi în ~/.local/bin
+  for script in "$REPO_DIR"/bin/*; do
+    [ -f "$script" ] || continue
+    ln -sf "$script" "$HOME/.local/bin/$(basename "$script")"
+  done
+
+  # Directoare de config în ~/.config
+  for dir in "$REPO_DIR"/config/*; do
+    [ -d "$dir" ] || continue
+    name=$(basename "$dir")
+    if [ "$name" = "bash" ]; then continue; fi
+    mkdir -p "$HOME/.config/$name"
+    # Dacă e director de fișiere (ex: btop, sway, etc.), creăm symlink sau intrăm recursiv
+    # Pentru compatibilitate curată, facem link la nivel de director dacă nu există sau dacă e symlink:
+    if [ -L "$HOME/.config/$name" ]; then
+      rm "$HOME/.config/$name"
+      ln -s "$dir" "$HOME/.config/$name"
+    elif [ ! -e "$HOME/.config/$name" ]; then
+      ln -s "$dir" "$HOME/.config/$name"
+    else
+      # Există ca director normal; facem symlink pentru fiecare fișier/subdirector din interior
+      cp -rsf "$dir/"* "$HOME/.config/$name/" 2>/dev/null || ln -sf "$dir"/* "$HOME/.config/$name/" 2>/dev/null || true
+    fi
+  done
+
+  # Starship config
+  if [ -f "$REPO_DIR/config/starship.toml" ]; then
+    ln -sf "$REPO_DIR/config/starship.toml" "$HOME/.config/starship.toml"
+  fi
+
+  # Wallpaper
+  mkdir -p "$HOME/.config"
+  ln -sf "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
+
+  # Bash integrat
+  mkdir -p "$HOME/.bashrc.d"
+  ln -sf "$REPO_DIR/config/bash/dotfiles.sh" "$HOME/.bashrc.d/dotfiles.sh"
+  if [ -f "$HOME/.bashrc" ] && ! grep -q "bashrc.d/dotfiles.sh" "$HOME/.bashrc"; then
+    printf '\n# n4r77 dotfiles\n[ -f ~/.bashrc.d/dotfiles.sh ] && . ~/.bashrc.d/dotfiles.sh\n' >> "$HOME/.bashrc"
+  fi
+
+  # Timewarrior DB setup
+  say "Inițializare Timewarrior"
+  mkdir -p "$HOME/Sync/timewarrior/data"
+  touch "$HOME/Sync/timewarrior/timewarrior.cfg"
 }
 
 # ------------------------------------------------------------------ rezumat
@@ -289,7 +340,7 @@ summary() {
 
 # ------------------------------------------------------------------
 
-if [ "$only" != home ]; then
+if [ "$only" != user ]; then
   install_packages
   install_nix
   install_system_files
@@ -299,5 +350,6 @@ else
 fi
 if [ "$only" != system ]; then
   switch_home
+  link_configs
 fi
 summary
