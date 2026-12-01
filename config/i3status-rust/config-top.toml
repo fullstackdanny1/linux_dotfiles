@@ -38,6 +38,20 @@ button = "left"
 cmd = "makoctl mode -r do-not-disturb"
 update = true
 
+# --- Mod avion (vizibil doar când e pornit) ---
+[[block]]
+block = "custom"
+signal = 2
+command = "airplane-mode status"
+interval = 2
+hide_when_empty = true
+format = " <span color='#fabd2f'>󰀝</span> $text "
+
+[[block.click]]
+button = "left"
+cmd = "airplane-mode toggle"
+update = true
+
 # --- Indicator Limbă (fără iconiță) ---
 [[block]]
 block = "keyboard_layout"
@@ -59,8 +73,8 @@ format = " $text.pango-str() "
 button = "left"
 cmd = "battery-status"
 
-# --- Ceas & Dată (fără iconiță) ---
+# --- Ceas & Dată (fără iconiță, nuanță Gruvbox mai discretă în colțul drept) ---
 [[block]]
 block = "time"
 interval = 1
-format = " $timestamp.datetime(f:'%a, %d %b  %H:%M') "
+format = " <span color='#bdae93'>$timestamp.datetime(f:'%a, %d %b  %H:%M')</span> "

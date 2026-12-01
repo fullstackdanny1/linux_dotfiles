@@ -33,6 +33,8 @@ export XDG_CURRENT_DESKTOP=sway
 export XDG_SESSION_DESKTOP=sway
 export XDG_SESSION_TYPE=wayland
 export MOZ_ENABLE_WAYLAND=1
+export XCURSOR_THEME=Bibata-Modern-Classic
+export XCURSOR_SIZE=24
 
 if command -v systemd-cat >/dev/null; then
   exec systemd-cat --identifier=sway sway "$@"

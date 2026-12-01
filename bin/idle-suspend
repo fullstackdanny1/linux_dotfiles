@@ -9,4 +9,4 @@ for online in /sys/class/power_supply/*/online; do
     exit 0
   fi
 done
-systemctl suspend
+exec session suspend

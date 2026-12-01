@@ -34,11 +34,10 @@ seat * xcursor_theme Bibata-Modern-Classic 24
 # Window borders & titlebars
 default_border pixel 1
 default_floating_border pixel 1
-font pango:JetBrainsMono Nerd Font 11
 
-# Gaps
+# Gaps (8 inner, 7 outer: outer -1 + inner 8 = 7px la margine)
 gaps inner 8
-gaps outer 7
+gaps outer -1
 smart_gaps off
 workspace_auto_back_and_forth no
 focus_wrapping no
@@ -75,7 +74,7 @@ bindsym $mod+Shift+r reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 'session logout'
 
 # Layout and window state
-bindsym $mod+e layout toggle split
+bindsym $mod+e split toggle
 bindsym $mod+f fullscreen toggle
 bindsym $mod+v floating toggle
 bindsym $mod+Tab focus mode_toggle
@@ -106,6 +105,13 @@ bindsym $mod+Shift+p exec foot ts
 
 # Keyboard layout switch
 bindsym $mod+space input type:keyboard xkb_switch_layout next
+
+# Trackpad gestures (workspace switching)
+bindgesture swipe:right workspace prev
+bindgesture swipe:left workspace next
+
+# Airplane mode (physical key)
+bindsym --locked XF86RFKill exec airplane-mode toggle
 
 # Volume, brightness, media (swayosd & playerctl)
 bindsym --locked XF86AudioRaiseVolume exec swayosd-client --output-volume raise
@@ -151,18 +157,15 @@ bindsym $mod+0 workspace number 10:10
 bindsym $mod+Shift+0 move container to workspace number 10:10
 
 # Startup services
+exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
+exec sh -c 'if command -v gsettings >/dev/null 2>&1; then gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"; gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"; gsettings set org.gnome.desktop.interface cursor-theme "Bibata-Modern-Classic"; gsettings set org.gnome.desktop.interface cursor-size 24; gsettings set org.gnome.desktop.interface font-name "JetBrainsMono Nerd Font 11"; fi'
 exec polkit-agent
 exec mako
 exec swayosd-server
 exec gammastep
 exec kanshi
-exec swayidle -w \
-    timeout 270 'brightnessctl -s set 10%' resume 'brightnessctl -r' \
-    timeout 300 'session lock' \
-    timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-    timeout 900 'idle-suspend' \
-    before-sleep 'session lock' \
-    lock 'session lock'
+exec swayidle -w -C ~/.config/swayidle/config
+exec_always sway-tiling
 
 # Resize mode
 mode "resize" {

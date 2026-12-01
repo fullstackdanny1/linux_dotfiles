@@ -1,20 +1,36 @@
 # Bash dotfiles environment, aliases and functions
 # Source-uit din ~/.bashrc
 
-# Adaugă ~/.local/bin și directorul bin din repo în PATH dacă nu există deja
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) export PATH="$HOME/.local/bin:$PATH" ;;
-esac
-case ":$PATH:" in
-  *":$HOME/linux_dotfiles/bin:"*) ;;
-  *) export PATH="$HOME/linux_dotfiles/bin:$PATH" ;;
-esac
+# Previne încărcarea dublă dacă ~/.bashrc.d/* e deja parcurs
+[ -n "${_N4R77_DOTFILES_LOADED:-}" ] && return 0
+_N4R77_DOTFILES_LOADED=1
+
+# Adaugă ~/.local/bin, profilul Nix și directorul bin din repo în PATH dacă nu există deja
+for _p in \
+  "$HOME/.nix-profile/bin" \
+  "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/home-manager/home-path/bin" \
+  "$HOME/linux_dotfiles/bin" \
+  "$HOME/.local/bin"; do
+  [ -d "$_p" ] || continue
+  case ":$PATH:" in
+    *":$_p:"*) ;;
+    *) export PATH="$_p:$PATH" ;;
+  esac
+done
+unset _p
 
 # Variabile de mediu
 export EDITOR="hx"
 export VISUAL="hx"
 export TIMEWARRIORDB="$HOME/Sync/timewarrior"
+
+# Restul doar pentru shell-uri interactive
+case $- in
+  *i*) ;;
+  *) return 0 ;;
+esac
+
+export HISTCONTROL=ignoredups:erasedups
 
 # Aliasuri
 alias wifi="impala"
@@ -37,3 +53,8 @@ sleep() {
     command sleep "$@"
   fi
 }
+
+# Prompt Starship pe două rânduri (configurat în ~/.config/starship.toml)
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init bash)"
+fi

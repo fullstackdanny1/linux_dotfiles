@@ -6,6 +6,8 @@ set -euo pipefail
 
 menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
 
+ap_state=$(airplane-mode state 2>/dev/null || echo off)
+
 choice=$(printf '%s\n' \
   '󰖩  Wi-Fi' \
   '󰂯  Bluetooth' \
@@ -13,10 +15,11 @@ choice=$(printf '%s\n' \
   '󰁹  Profil energie' \
   '󰖔  Night light' \
   '󰂛  Nu deranja' \
+  "󰀝  Mod avion ($ap_state)" \
   '󰍹  Monitor sistem' \
   '󰌌  Cheatsheet / Scurtături' \
   '󰔛  Time tracking' |
-  menu control 9) || exit 0
+  menu control 10) || exit 0
 
 case "$choice" in
   '󰖩  Wi-Fi') popup wifi impala ;;
@@ -55,6 +58,9 @@ case "$choice" in
       makoctl mode -a do-not-disturb
     fi
     pkill -SIGRTMIN+1 i3status-rs || true
+    ;;
+  '󰀝  Mod avion'*)
+    airplane-mode toggle
     ;;
   '󰍹  Monitor sistem')
     popup sysmon btop

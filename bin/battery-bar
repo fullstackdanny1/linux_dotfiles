@@ -60,9 +60,15 @@ else
   rm -f "$state_file"
 fi
 
-if [ "$status" = "Charging" ] || [ "$status" = "Full" ] || [ "$cap" -ge 60 ]; then
+if [ "$status" = "Full" ] || { [ "$cap" -ge 100 ] && [ "$status" != "Unknown" ]; }; then
+  color="$COLOR_DARK_GREEN"
+  glyph="󰁹"
+elif [ "$status" = "Charging" ]; then
   color="$COLOR_DARK_GREEN"
   glyph="󰂄"
+elif [ "$cap" -ge 60 ]; then
+  color="$COLOR_DARK_GREEN"
+  glyph="󰁹"
 elif [ "$cap" -ge 30 ]; then
   color="$COLOR_LIGHT_GREEN"
   glyph="󰂀"

@@ -100,6 +100,7 @@ packages=(
   "-|-|bluez-utils"
   "power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
   "lxqt-policykit|lxqt-policykit|lxqt-policykit"
+  "-|rfkill|-"
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
   "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
   "podman|podman|podman"
@@ -288,33 +289,42 @@ link_configs() {
     [ -d "$dir" ] || continue
     name=$(basename "$dir")
     if [ "$name" = "bash" ]; then continue; fi
-    mkdir -p "$HOME/.config/$name"
-    # Dacă e director de fișiere (ex: btop, sway, etc.), creăm symlink sau intrăm recursiv
-    # Pentru compatibilitate curată, facem link la nivel de director dacă nu există sau dacă e symlink:
-    if [ -L "$HOME/.config/$name" ]; then
-      rm "$HOME/.config/$name"
-      ln -s "$dir" "$HOME/.config/$name"
-    elif [ ! -e "$HOME/.config/$name" ]; then
-      ln -s "$dir" "$HOME/.config/$name"
+    target="$HOME/.config/$name"
+    if [ -L "$target" ]; then
+      ln -sfn "$dir" "$target"
+    elif [ ! -e "$target" ]; then
+      ln -sfn "$dir" "$target"
     else
-      # Există ca director normal; facem symlink pentru fiecare fișier/subdirector din interior
-      cp -rsf "$dir/"* "$HOME/.config/$name/" 2>/dev/null || ln -sf "$dir"/* "$HOME/.config/$name/" 2>/dev/null || true
+      # Există ca director normal (ex. gtk-3.0 cu bookmarks); legăm fiecare intrare
+      for item in "$dir"/*; do
+        [ -e "$item" ] || continue
+        ln -sfn "$item" "$target/$(basename "$item")"
+      done
     fi
   done
 
   # Starship config
   if [ -f "$REPO_DIR/config/starship.toml" ]; then
-    ln -sf "$REPO_DIR/config/starship.toml" "$HOME/.config/starship.toml"
+    ln -sfn "$REPO_DIR/config/starship.toml" "$HOME/.config/starship.toml"
   fi
 
   # Wallpaper
-  mkdir -p "$HOME/.config"
-  ln -sf "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
+  ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
 
   # Bash integrat
   mkdir -p "$HOME/.bashrc.d"
-  ln -sf "$REPO_DIR/config/bash/dotfiles.sh" "$HOME/.bashrc.d/dotfiles.sh"
-  if [ -f "$HOME/.bashrc" ] && ! grep -q "bashrc.d/dotfiles.sh" "$HOME/.bashrc"; then
+  ln -sfn "$REPO_DIR/config/bash/dotfiles.sh" "$HOME/.bashrc.d/dotfiles.sh"
+  if [ -L "$HOME/.bashrc" ] && [ ! -e "$HOME/.bashrc" ]; then
+    rm -f "$HOME/.bashrc"
+  fi
+  if [ ! -e "$HOME/.bashrc" ]; then
+    if [ -f /etc/skel/.bashrc ]; then
+      cp /etc/skel/.bashrc "$HOME/.bashrc"
+    else
+      printf '[ -f /etc/bashrc ] && . /etc/bashrc\n' > "$HOME/.bashrc"
+    fi
+  fi
+  if ! grep -qE 'bashrc\.d(/dotfiles\.sh|/\*)' "$HOME/.bashrc"; then
     printf '\n# n4r77 dotfiles\n[ -f ~/.bashrc.d/dotfiles.sh ] && . ~/.bashrc.d/dotfiles.sh\n' >> "$HOME/.bashrc"
   fi
 
