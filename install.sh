@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # n4r77 setup v3.0.0 — instalare.
 #
-#   ./install.sh [--distro fedora|debian|arch] [--only system|user]
+#   ./install.sh [--distro fedora|debian|arch] [--only system|user|configs] [--configs]
 #
-# Fără --distro, scriptul întreabă (distribuția detectată e sugestia implicită).
+# Fără --distro (exceptând --only configs / --configs), scriptul întreabă
+# distribuția (cea detectată e sugestia implicită).
 #
 #   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
 #      pipewire, git, …), doar dacă lipsesc
@@ -11,6 +12,8 @@
 #   3. /etc/greetd/config.toml și /usr/local/bin/sway-session, serviciile
 #   4. pachetele din Nix (home-manager switch)
 #   5. legarea configurilor (symlink-uri) și configurarea bazei timewarrior
+#
+# Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")"
@@ -20,14 +23,26 @@ distro=""
 only=""
 
 usage() {
-  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --distro) distro="${2:-}"; shift 2 ;;
-    --only) only="${2:-}"; shift 2 ;;
+    --distro)
+      [ $# -ge 2 ] || usage
+      distro="$2"
+      shift 2
+      ;;
+    --only)
+      [ $# -ge 2 ] || usage
+      only="$2"
+      shift 2
+      ;;
+    --configs)
+      only="configs"
+      shift
+      ;;
     -h | --help) usage ;;
     *) usage ;;
   esac
@@ -72,13 +87,15 @@ choose() {
   fi
 }
 
-[ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
-
-case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
-case "$only" in "" | system | user | home) ;; *) usage ;; esac
-
 # Suport retrocompatibil pentru --only home
 [ "$only" = home ] && only="user"
+
+case "$only" in "" | system | user | configs) ;; *) usage ;; esac
+
+if [ "$only" != configs ]; then
+  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
+  case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
+fi
 
 # ------------------------------------------------------------------ pachete
 
@@ -284,6 +301,16 @@ link_configs() {
     ln -sf "$script" "$HOME/.local/bin/$(basename "$script")"
   done
 
+  # Curăță symlink-urile vechi/rupte din ~/.local/bin care țintesc acest repo
+  for link in "$HOME/.local/bin"/*; do
+    [ -L "$link" ] || continue
+    if [ ! -e "$link" ]; then
+      case "$(readlink "$link" 2>/dev/null || true)" in
+        "$REPO_DIR"/bin/*) rm -f "$link" ;;
+      esac
+    fi
+  done
+
   # Directoare de config în ~/.config
   for dir in "$REPO_DIR"/config/*; do
     [ -d "$dir" ] || continue
@@ -338,6 +365,10 @@ link_configs() {
 
 summary() {
   echo
+  if [ "$only" = configs ]; then
+    say "Gata: configuri actualizate"
+    return
+  fi
   say "Gata: n4r77 ($distro)"
   if [ ${#missing_pkgs[@]} -gt 0 ]; then
     warn "Nu s-au putut instala din $distro: ${missing_pkgs[*]}"
@@ -349,6 +380,12 @@ summary() {
 }
 
 # ------------------------------------------------------------------
+
+if [ "$only" = configs ]; then
+  link_configs
+  summary
+  exit 0
+fi
 
 if [ "$only" != user ]; then
   install_packages

@@ -43,7 +43,7 @@ git clone <repo> ~/linux_dotfiles && cd ~/linux_dotfiles
 ./install.sh --distro fedora    # sau direct
 ```
 
-Opțiuni: `--distro fedora|debian|arch`, `--only system` (doar pachete și fișiere sistem) sau `--only user` (pachete Nix și legare configuri).
+Opțiuni: `--distro fedora|debian|arch`, `--only system` (doar pachete și fișiere sistem), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
 
 Ce face, în ordine:
 
@@ -51,7 +51,7 @@ Ce face, în ordine:
    swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
    power-profiles-daemon, lxqt-policykit, portals (wlr, gtk), podman, distrobox.
    Ce nu se poate instala e listat la final.
-2. **Nix**, dacă lipsește (installer-ul oficial, multi-user).
+2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
 3. **Fișiere de sistem și servicii**: `/etc/greetd/config.toml`,
    `/usr/local/bin/sway-session` (backup `*.orig`), iwd (ca backend pentru
    NetworkManager, dacă există), bluetooth, power-profiles-daemon, greetd ca
@@ -69,9 +69,9 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 ## Aspect
 
-- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`).
+- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); Sway folosește `default_orientation auto` cu toggle manual prin `Super+e`.
 - Spațiere: 8 inner și 7 outer, inclusiv când este o singură fereastră pe ecran.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate după index (`1:1` … `10:10`). În dreapta: timerul (doar când rulează), modul nu deranja (dacă e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate după index (`1:1` … `10:10`). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (swaylock): wallpaper-ul ca fundal (`~/.config/wallpaper.png`), inel mare în centru.
 
 ## Schimbarea temei
@@ -100,7 +100,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+q` | închide fereastra |
 | `Super+d` | launcher (fuzzel) |
 | `Super+b` | browser (Firefox) |
-| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Energie, Night Light, Nu deranja, Timer) |
+| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Timer) |
 | `Super+p` | meniu power |
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
 | `Super+t` | time tracking |
@@ -123,7 +123,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+s` / `Super+Print` | captură zonă cu adnotare GUI popup (satty) |
 | `Super+Shift+s` | captură zonă directă în fișier și clipboard |
 
-Volum, luminozitate și media merg și pe lock screen prin tastele dedicate.
+Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
 
 ## Aliasuri
 

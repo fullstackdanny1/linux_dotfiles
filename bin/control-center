@@ -7,14 +7,27 @@ set -euo pipefail
 menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
 
 ap_state=$(airplane-mode state 2>/dev/null || echo off)
+power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
+
+if systemctl --user is-active --quiet gammastep 2>/dev/null || pgrep -u "$(id -u)" -x gammastep >/dev/null 2>&1; then
+  nl_state="on"
+else
+  nl_state="off"
+fi
+
+if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
+  dnd_state="on"
+else
+  dnd_state="off"
+fi
 
 choice=$(printf '%s\n' \
   '󰖩  Wi-Fi' \
   '󰂯  Bluetooth' \
   '󰕾  Audio' \
-  '󰁹  Profil energie' \
-  '󰖔  Night light' \
-  '󰂛  Nu deranja' \
+  "󰁹  Profil energie ($power_state)" \
+  "󰖔  Night light ($nl_state)" \
+  "󰂛  Nu deranja ($dnd_state)" \
   "󰀝  Mod avion ($ap_state)" \
   '󰍹  Monitor sistem' \
   '󰌌  Cheatsheet / Scurtături' \
@@ -25,8 +38,8 @@ case "$choice" in
   '󰖩  Wi-Fi') popup wifi impala ;;
   '󰂯  Bluetooth') popup bluetooth bluetui ;;
   '󰕾  Audio') popup audio pulsemixer ;;
-  '󰁹  Profil energie')
-    current=$(powerprofilesctl get)
+  '󰁹  Profil energie'*)
+    current="$power_state"
     profile=$(printf '%s\n' \
       '󰁺  power-saver' \
       '󰁾  balanced' \
@@ -35,19 +48,20 @@ case "$choice" in
     clean=$(echo "$profile" | awk '{print $2}')
     [ -n "$clean" ] && powerprofilesctl set "$clean"
     ;;
-  '󰖔  Night light')
-    if systemctl --user is-active --quiet gammastep; then
-      systemctl --user stop gammastep
+  '󰖔  Night light'*)
+    if [ "$nl_state" = "on" ]; then
+      systemctl --user stop gammastep 2>/dev/null || true
+      pkill -u "$(id -u)" -x gammastep 2>/dev/null || true
       notify-send -u low --app-name=gammastep --icon=weather-clear-night \
         "Night light oprit" "Ecranul a revenit la culorile normale"
     else
-      systemctl --user start gammastep
+      systemctl --user start gammastep 2>/dev/null || gammastep >/dev/null 2>&1 &
       notify-send -u low --app-name=gammastep --icon=weather-clear-night \
         "Night light pornit" "Temperatura de culoare e ajustată automat"
     fi
     ;;
-  '󰂛  Nu deranja')
-    if makoctl mode | grep -qx 'do-not-disturb'; then
+  '󰂛  Nu deranja'*)
+    if [ "$dnd_state" = "on" ]; then
       makoctl mode -r do-not-disturb
       notify-send -u low --app-name=mako "Notificări active" \
         'Modul „nu deranja” a fost dezactivat'

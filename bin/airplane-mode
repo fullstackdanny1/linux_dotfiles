@@ -1,14 +1,26 @@
 #!/usr/bin/env bash
 # airplane-mode {toggle|on|off|status|state}
-# Gestionează modul avion prin rfkill (și NetworkManager / bluez dacă sunt active),
-# salvând starea anterioară Wi-Fi / Bluetooth pentru restaurare la dezactivare.
+# Gestionează modul avion pentru WLAN și Bluetooth prin rfkill (și NetworkManager / bluez
+# dacă sunt active), salvând starea anterioară a fiecărui radio la activare.
 set -euo pipefail
 
-STATE_FILE="${XDG_STATE_HOME:-$HOME/.local/state}/airplane-mode.state"
+STATE_FILE="${AIRPLANE_MODE_STATE_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/airplane-mode.state}"
+RFKILL_SYSFS="${AIRPLANE_MODE_RFKILL_SYSFS:-/sys/class/rfkill}"
+
+log_diag() {
+  printf 'airplane-mode: %s\n' "$*" >&2
+}
+
+notify_user() {
+  local urgency="$1" icon="$2" title="$3" body="$4"
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send -u "$urgency" --app-name=airplane --icon="$icon" "$title" "$body" || true
+  fi
+}
 
 read_rfkill_devices() {
   local dev type soft hard
-  for dev in /sys/class/rfkill/rfkill*; do
+  for dev in "$RFKILL_SYSFS"/rfkill*; do
     [ -d "$dev" ] || continue
     type=$(cat "$dev/type" 2>/dev/null || continue)
     case "$type" in
@@ -21,18 +33,7 @@ read_rfkill_devices() {
   done
 }
 
-is_active() {
-  local seen=0 type soft hard
-  while read -r type soft hard; do
-    seen=1
-    if [ "$soft" = 0 ] && [ "$hard" = 0 ]; then
-      return 1
-    fi
-  done < <(read_rfkill_devices)
-  [ "$seen" = 1 ]
-}
-
-has_unblocked_type() {
+type_has_unblocked() {
   local target="$1" type soft hard
   while read -r type soft hard; do
     if [ "$type" = "$target" ] && [ "$soft" = 0 ] && [ "$hard" = 0 ]; then
@@ -42,107 +43,178 @@ has_unblocked_type() {
   return 1
 }
 
-has_hard_block() {
-  local type soft hard
+type_has_hard_block() {
+  local target="$1" type soft hard
   while read -r type soft hard; do
-    if [ "$hard" = 1 ]; then
+    if [ "$type" = "$target" ] && [ "$hard" = 1 ]; then
       return 0
     fi
   done < <(read_rfkill_devices)
   return 1
 }
 
+is_airplane_on() {
+  [ -f "$STATE_FILE" ] || return 1
+  local ACTIVE=0
+  # shellcheck disable=SC1090
+  . "$STATE_FILE" 2>/dev/null || return 1
+  [ "${ACTIVE:-0}" = 1 ]
+}
+
 nm_active() {
-  command -v nmcli >/dev/null 2>&1 && systemctl is-active --quiet NetworkManager 2>/dev/null
+  command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet NetworkManager 2>/dev/null
 }
 
 refresh_bar() {
   pkill -SIGRTMIN+2 i3status-rs 2>/dev/null || true
 }
 
-enable_airplane() {
-  local wifi_prev=0 bt_prev=0
+require_rfkill() {
+  if ! command -v rfkill >/dev/null 2>&1; then
+    log_diag "comanda 'rfkill' lipsește; nu pot gestiona starea radio"
+    notify_user normal dialog-error "Mod avion indisponibil" "Utilitarul 'rfkill' nu este instalat"
+    return 1
+  fi
+  return 0
+}
 
-  if has_unblocked_type wlan; then
-    if nm_active; then
-      [ "$(nmcli -t -f WIFI g 2>/dev/null || echo enabled)" = "enabled" ] && wifi_prev=1
+write_state_file() {
+  local wifi_rfkill="$1" wifi_nm="$2" bt_rfkill="$3" bt_powered="$4"
+  local state_dir tmp_file
+  state_dir=$(dirname "$STATE_FILE")
+  mkdir -p "$state_dir"
+  tmp_file=$(mktemp "$state_dir/.airplane-mode.XXXXXX")
+  printf 'ACTIVE=1\nWIFI_RFKILL_PREV=%s\nWIFI_NM_PREV=%s\nBT_RFKILL_PREV=%s\nBT_POWERED_PREV=%s\n' \
+    "$wifi_rfkill" "$wifi_nm" "$bt_rfkill" "$bt_powered" > "$tmp_file"
+  mv -f "$tmp_file" "$STATE_FILE"
+}
+
+block_radios() {
+  if nm_active; then
+    if command -v nmcli >/dev/null 2>&1; then
+      nmcli radio wifi off >/dev/null 2>&1 || log_diag "nmcli radio wifi off a eșuat"
     else
-      wifi_prev=1
+      log_diag "NetworkManager este activ, dar 'nmcli' lipsește"
     fi
   fi
 
-  if has_unblocked_type bluetooth; then
+  if command -v bluetoothctl >/dev/null 2>&1; then
+    bluetoothctl power off >/dev/null 2>&1 || log_diag "bluetoothctl power off a eșuat"
+  else
+    log_diag "'bluetoothctl' lipsește; gestionez Bluetooth doar prin rfkill"
+  fi
+
+  rfkill block wlan 2>/dev/null || log_diag "rfkill block wlan a eșuat"
+  rfkill block bluetooth 2>/dev/null || log_diag "rfkill block bluetooth a eșuat"
+}
+
+enable_airplane() {
+  require_rfkill || return 1
+
+  if is_airplane_on; then
+    # Idempotent: nu suprascriem starea anterioară salvată la tranziția off -> on.
+    block_radios
+    refresh_bar
+    return 0
+  fi
+
+  local wifi_rfkill_prev=0 wifi_nm_prev=0 bt_rfkill_prev=0 bt_powered_prev=0
+
+  if type_has_unblocked wlan; then
+    wifi_rfkill_prev=1
+    if nm_active; then
+      if command -v nmcli >/dev/null 2>&1; then
+        [ "$(nmcli -t -f WIFI g 2>/dev/null || echo disabled)" = "enabled" ] && wifi_nm_prev=1
+      else
+        log_diag "NetworkManager este activ, dar 'nmcli' lipsește"
+      fi
+    fi
+  fi
+
+  if type_has_unblocked bluetooth; then
+    bt_rfkill_prev=1
     if command -v bluetoothctl >/dev/null 2>&1; then
       if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
-        bt_prev=1
+        bt_powered_prev=1
       fi
     else
-      bt_prev=1
+      log_diag "'bluetoothctl' lipsește; nu pot citi starea Powered pentru Bluetooth"
     fi
   fi
 
-  mkdir -p "$(dirname "$STATE_FILE")"
-  printf 'WIFI_PREV=%s\nBT_PREV=%s\n' "$wifi_prev" "$bt_prev" > "$STATE_FILE"
-
-  if nm_active; then
-    nmcli radio all off >/dev/null 2>&1 || true
-  fi
-  if command -v bluetoothctl >/dev/null 2>&1; then
-    bluetoothctl power off >/dev/null 2>&1 || true
-  fi
-  rfkill block all
-
+  write_state_file "$wifi_rfkill_prev" "$wifi_nm_prev" "$bt_rfkill_prev" "$bt_powered_prev"
+  block_radios
   refresh_bar
-  notify-send -u low --app-name=airplane --icon=airplane-mode-symbolic \
+
+  notify_user low airplane-mode-symbolic \
     "Mod avion activat" "Wi-Fi și Bluetooth au fost dezactivate"
 }
 
 disable_airplane() {
-  local WIFI_PREV=1 BT_PREV=1
-  if [ -f "$STATE_FILE" ]; then
-    # shellcheck disable=SC1090
-    . "$STATE_FILE"
+  require_rfkill || return 1
+
+  if ! is_airplane_on; then
+    rm -f "$STATE_FILE"
+    refresh_bar
+    return 0
   fi
 
-  if [ "${WIFI_PREV:-0}" = 0 ] && [ "${BT_PREV:-0}" = 0 ]; then
-    WIFI_PREV=1
-  fi
+  local ACTIVE=0 WIFI_RFKILL_PREV=0 WIFI_NM_PREV=0 BT_RFKILL_PREV=0 BT_POWERED_PREV=0
+  # shellcheck disable=SC1090
+  . "$STATE_FILE"
 
-  if [ "${WIFI_PREV:-1}" = 1 ]; then
-    rfkill unblock wlan 2>/dev/null || rfkill unblock wifi 2>/dev/null || true
-    if nm_active; then
-      nmcli radio wifi on >/dev/null 2>&1 || true
+  local hard_blocked=0
+
+  if [ "${WIFI_RFKILL_PREV:-0}" = 1 ]; then
+    rfkill unblock wlan 2>/dev/null || log_diag "rfkill unblock wlan a eșuat"
+    if type_has_hard_block wlan; then
+      hard_blocked=1
+      log_diag "WLAN este blocat hardware; nu poate fi reactivat software"
+    elif [ "${WIFI_NM_PREV:-0}" = 1 ] && nm_active; then
+      if command -v nmcli >/dev/null 2>&1; then
+        nmcli radio wifi on >/dev/null 2>&1 || log_diag "nmcli radio wifi on a eșuat"
+      else
+        log_diag "NetworkManager este activ, dar 'nmcli' lipsește"
+      fi
     fi
   fi
 
-  if [ "${BT_PREV:-1}" = 1 ]; then
-    rfkill unblock bluetooth 2>/dev/null || true
-    if command -v bluetoothctl >/dev/null 2>&1; then
-      sleep 0.2
-      bluetoothctl power on >/dev/null 2>&1 || true
+  if [ "${BT_RFKILL_PREV:-0}" = 1 ]; then
+    rfkill unblock bluetooth 2>/dev/null || log_diag "rfkill unblock bluetooth a eșuat"
+    if type_has_hard_block bluetooth; then
+      hard_blocked=1
+      log_diag "Bluetooth este blocat hardware; nu poate fi reactivat software"
+    elif [ "${BT_POWERED_PREV:-0}" = 1 ]; then
+      if command -v bluetoothctl >/dev/null 2>&1; then
+        sleep 0.2
+        bluetoothctl power on >/dev/null 2>&1 || log_diag "bluetoothctl power on a eșuat"
+      else
+        log_diag "'bluetoothctl' lipsește; Bluetooth a fost deblocat doar în rfkill"
+      fi
     fi
   fi
 
   rm -f "$STATE_FILE"
   refresh_bar
 
-  if is_active && has_hard_block; then
-    notify-send -u normal --app-name=airplane --icon=airplane-mode-symbolic \
-      "Mod avion încă activ" "Comutatorul hardware blochează conexiunile wireless"
+  if [ "$hard_blocked" = 1 ]; then
+    notify_user normal airplane-mode-symbolic \
+      "Mod avion dezactivat (blocat hardware)" \
+      "Comutatorul hardware blochează cel puțin un radio wireless"
   else
-    notify-send -u low --app-name=airplane --icon=network-wireless \
+    notify_user low network-wireless \
       "Mod avion dezactivat" "Starea wireless anterioară a fost restaurată"
   fi
 }
 
 case "${1:-toggle}" in
   status)
-    if is_active; then
+    if is_airplane_on; then
       echo "on"
     fi
     ;;
   state)
-    if is_active; then
+    if is_airplane_on; then
       echo "on"
     else
       echo "off"
@@ -155,7 +227,7 @@ case "${1:-toggle}" in
     disable_airplane
     ;;
   toggle)
-    if is_active; then
+    if is_airplane_on; then
       disable_airplane
     else
       enable_airplane
