@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# n4r77 setup v3.0.0 — instalare.
+# n4r77 setup v3.1.0 — instalare.
 #
 #   ./install.sh [--distro fedora|debian|arch] [--only system|user|configs] [--configs]
 #
@@ -11,7 +11,7 @@
 #   2. Nix, dacă lipsește
 #   3. /etc/greetd/config.toml și /usr/local/bin/sway-session, serviciile
 #   4. pachetele din Nix (home-manager switch)
-#   5. legarea configurilor (symlink-uri) și configurarea bazei timewarrior
+#   5. legarea configurilor (symlink-uri)
 #
 # Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
 set -euo pipefail
@@ -107,6 +107,8 @@ packages=(
   "xz|xz-utils|xz"
   "sway|sway|sway"
   "swaylock|swaylock|swaylock"
+  "swayidle|swayidle|swayidle"
+  "swaybg|swaybg|swaybg"
   "greetd|greetd|greetd"
   "tuigreet|tuigreet|greetd-tuigreet"
   "pipewire|pipewire|pipewire"
@@ -116,6 +118,9 @@ packages=(
   "bluez|bluez|bluez"
   "-|-|bluez-utils"
   "power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
+  "upower|upower|upower"
+  "glib2|libglib2.0-bin|glib2"
+  "gsettings-desktop-schemas|gsettings-desktop-schemas|gsettings-desktop-schemas"
   "lxqt-policykit|lxqt-policykit|lxqt-policykit"
   "-|rfkill|-"
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
@@ -279,7 +284,7 @@ configure_services() {
 
 switch_home() {
   say "Pachete din Nix (.#n4r77)"
-  nix_cmd run home-manager/master -- switch -b backup --flake ".#n4r77"
+  nix_cmd run ".#default" -- switch --flake ".#n4r77"
 
   # Aplicațiile din Nix care folosesc OpenGL/Vulkan au nevoie de driverele GPU
   # expuse în /run/opengl-driver pe distribuții non-NixOS.
@@ -311,29 +316,21 @@ link_configs() {
     fi
   done
 
-  # Directoare de config în ~/.config
-  for dir in "$REPO_DIR"/config/*; do
-    [ -d "$dir" ] || continue
-    name=$(basename "$dir")
-    if [ "$name" = "bash" ]; then continue; fi
-    target="$HOME/.config/$name"
-    if [ -L "$target" ]; then
-      ln -sfn "$dir" "$target"
-    elif [ ! -e "$target" ]; then
-      ln -sfn "$dir" "$target"
-    else
-      # Există ca director normal (ex. gtk-3.0 cu bookmarks); legăm fiecare intrare
-      for item in "$dir"/*; do
-        [ -e "$item" ] || continue
-        ln -sfn "$item" "$target/$(basename "$item")"
-      done
-    fi
-  done
+  # Instalările vechi au legat directoare întregi (ex. ~/.config/sway sau
+  # ~/.config/btop/themes) către repo. Le scoatem: altfel `ln -sf` de mai jos ar
+  # scrie prin ele, chiar peste fișierele din repo.
+  find "$HOME/.config" -maxdepth 3 -type l -xtype d -lname "$REPO_DIR/config/*" -delete 2>/dev/null || true
 
-  # Starship config
-  if [ -f "$REPO_DIR/config/starship.toml" ]; then
-    ln -sfn "$REPO_DIR/config/starship.toml" "$HOME/.config/starship.toml"
-  fi
+  # Fiecare fișier din config/ (în afară de bash/) devine symlink în ~/.config,
+  # păstrând structura de directoare. Un fișier real deja existent se salvează ca .backup.
+  local file rel dest
+  while IFS= read -r -d '' file; do
+    rel="${file#"$REPO_DIR"/config/}"
+    dest="$HOME/.config/$rel"
+    mkdir -p "$(dirname "$dest")"
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then mv "$dest" "$dest.backup"; fi
+    ln -sfn "$file" "$dest"
+  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o -type f -print0)
 
   # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
@@ -354,11 +351,6 @@ link_configs() {
   if ! grep -qE 'bashrc\.d(/dotfiles\.sh|/\*)' "$HOME/.bashrc"; then
     printf '\n# n4r77 dotfiles\n[ -f ~/.bashrc.d/dotfiles.sh ] && . ~/.bashrc.d/dotfiles.sh\n' >> "$HOME/.bashrc"
   fi
-
-  # Timewarrior DB setup
-  say "Inițializare Timewarrior"
-  mkdir -p "$HOME/Sync/timewarrior/data"
-  touch "$HOME/Sync/timewarrior/timewarrior.cfg"
 }
 
 # ------------------------------------------------------------------ rezumat

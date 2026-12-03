@@ -21,9 +21,7 @@
       brightnessctl
       rmpc
       # utilitare & instrumente
-      swaybg
       jq
-      python3
       starship
       timewarrior
       wl-clipboard
@@ -41,7 +39,6 @@
       mako
       swayosd
       gammastep
-      kanshi
       btop
       # fonturi & teme
       nerd-fonts.jetbrains-mono
@@ -58,18 +55,6 @@
   targets.genericLinux.enable = true;
   fonts.fontconfig.enable = true;
   xdg.enable = true;
-
-  # Preferințe GTK / portal (dconf) pentru aplicații GTK 3, GTK 4 / libadwaita și xdg-desktop-portal-gtk
-  dconf.settings = {
-    "org/gnome/desktop/interface" = {
-      color-scheme = "prefer-dark";
-      gtk-theme = "adw-gtk3-dark";
-      icon-theme = "Papirus-Dark";
-      cursor-theme = "Bibata-Modern-Classic";
-      cursor-size = 24;
-      font-name = "JetBrainsMono Nerd Font 11";
-    };
-  };
 
   # ---------------------------------------------------------------- muzică
   services.mpd = {

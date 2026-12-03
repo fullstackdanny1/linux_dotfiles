@@ -9,7 +9,7 @@ menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "$
 ap_state=$(airplane-mode state 2>/dev/null || echo off)
 power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
 
-if systemctl --user is-active --quiet gammastep 2>/dev/null || pgrep -u "$(id -u)" -x gammastep >/dev/null 2>&1; then
+if pgrep -u "$(id -u)" -x gammastep >/dev/null 2>&1; then
   nl_state="on"
 else
   nl_state="off"
@@ -50,12 +50,11 @@ case "$choice" in
     ;;
   '󰖔  Night light'*)
     if [ "$nl_state" = "on" ]; then
-      systemctl --user stop gammastep 2>/dev/null || true
       pkill -u "$(id -u)" -x gammastep 2>/dev/null || true
       notify-send -u low --app-name=gammastep --icon=weather-clear-night \
         "Night light oprit" "Ecranul a revenit la culorile normale"
     else
-      systemctl --user start gammastep 2>/dev/null || gammastep >/dev/null 2>&1 &
+      gammastep >/dev/null 2>&1 &
       notify-send -u low --app-name=gammastep --icon=weather-clear-night \
         "Night light pornit" "Temperatura de culoare e ajustată automat"
     fi

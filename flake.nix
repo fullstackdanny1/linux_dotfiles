@@ -1,5 +1,5 @@
 {
-  description = "n4r77 setup v3.0.0: sway, swaylock, swaybar + i3status-rust, workflow de dev cu helix + tmux";
+  description = "n4r77 setup v3.1.0: sway, swaylock, swaybar + i3status-rust, workflow de dev cu helix + tmux";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -38,6 +38,9 @@
     in
     {
       homeConfigurations = { inherit n4r77; };
+
+      # `nix run .#default -- switch --flake .#n4r77` folosește home-manager din flake.lock.
+      packages.${system}.default = home-manager.packages.${system}.default;
 
       formatter.${system} = pkgs.nixfmt;
     };

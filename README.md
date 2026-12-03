@@ -1,4 +1,4 @@
-# n4r77 setup v3.0.0
+# n4r77 setup v3.1.0
 
 Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
@@ -17,14 +17,13 @@ config/
   mako/           config (daemon notificări)
   swaylock/       config (ecran de blocare)
   swayosd/        style.css (notificări de volum/luminozitate)
-  kanshi/         config (profiluri ecrane laptop/docked)
   swayidle/       config (gestiune idle/suspend/lock)
   gammastep/      config.ini (temperatură culoare zi/noapte)
   tmux/           tmux.conf (prefix, layout, aspect)
   helix/          config.toml și themes/dotfiles.toml
   starship.toml   prompt shell pe două rânduri cu glife inline
   btop/           btop.conf și themes/dotfiles.theme
-  gtk-3.0/, 4.0/  settings.ini (tema adw-gtk3-dark, iconițe Papirus-Dark, cursor Bibata)
+  gtk-3.0/, 4.0/  settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, funcția sleep, variabile sesiune)
 system/
@@ -60,7 +59,8 @@ Ce face, în ordine:
    GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
 5. **Legarea configurilor**: se creează symlink-uri din `config/` către `~/.config/`,
    din `bin/` către `~/.local/bin/`, iar wallpaper-ul este linkat în `~/.config/wallpaper.png`.
-   Baza de date Timewarrior este inițializată în `~/Sync/timewarrior/`.
+   Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup`.
+   Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
 
 După modificări în fișierele de configurare din `config/sway/`:
 - Pentru Sway: `Super+Shift+r` (reload instantaneu, fișierele fiind symlink-uri live).
@@ -69,9 +69,9 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 ## Aspect
 
-- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); Sway folosește `default_orientation auto` cu toggle manual prin `Super+e`.
-- Spațiere: 8 inner și 7 outer, inclusiv când este o singură fereastră pe ecran.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate după index (`1:1` … `10:10`). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); direcția se schimbă manual cu `Super+e`.
+- Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (swaylock): wallpaper-ul ca fundal (`~/.config/wallpaper.png`), inel mare în centru.
 
 ## Schimbarea temei
@@ -89,6 +89,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/helix/themes/dotfiles.toml` (tema editorului)
 - `config/starship.toml` (promptul shell)
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
+- `config/gtk-3.0/gtk.css` și `config/gtk-4.0/gtk.css` (culoarea de accent GTK)
 - `etc/greetd/config.toml` (tema tuigreet)
 - `bin/battery-bar` (culorile treptelor bateriei)
 
@@ -109,7 +110,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
 | `Super+Shift+e` | logout (cu confirmare swaynag) |
 | `Super+Space` | US ⇄ RO |
-| `Super+e` | split direction toggle (`split toggle`) |
+| `Super+e` | schimbă direcția următorului split (`split toggle`) |
 | `Super+f` | fullscreen |
 | `Super+v` | floating toggle |
 | `Super+Tab` | focus tiling ⇄ floating |
@@ -124,6 +125,9 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+Shift+s` | captură zonă directă în fișier și clipboard |
 
 Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
+Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
+
+Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
 
 ## Aliasuri
 
@@ -209,7 +213,7 @@ exportate din container cu `distrobox-export --bin …` (recomandat) sau instala
 
 `timer` (peste timewarrior): proiectele sunt tag-uri. La lock timerul se
 oprește; la deblocare apare o notificare cu „Reia” (sau `retrack` din terminal).
-Baza de date e în `~/Sync/timewarrior`; leagă folderul `~/Sync` între laptopuri
+Baza de date e în `~/Sync/timewarrior` (variabila `TIMEWARRIORDB` e setată în `bin/timer`, ca să meargă și din bară, lock și meniuri); leagă folderul `~/Sync` între laptopuri
 din syncthing (http://127.0.0.1:8384).
 
 ## Idle
@@ -224,16 +228,25 @@ din syncthing (http://127.0.0.1:8384).
 ## Per laptop
 
 Setările specifice hardware-ului se editează direct în fișierele simple de config:
-- Scalarea și rezoluția display-ului: `config/sway/config` (linia `output eDP-1 scale 1.0`) și `config/kanshi/config`.
-- Spațierea ferestrelor: `config/sway/config` (`gaps inner 8`, `gaps outer 7`).
+- Scalarea display-ului: `config/sway/config` (linia `output eDP-1 scale 1.0`). Ecranele externe conectate sunt activate automat de sway.
+- Spațierea ferestrelor: `config/sway/config` (`gaps inner 8`, `gaps outer -1`; vezi explicația de la „Aspect”).
 - Night light: orele și temperaturile de culoare în `config/gammastep/config.ini`.
 
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și `image=...` din `config/swaylock/config`. Fișierul nu mai este dependent de git store.
+Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și calea din `lock()` din `bin/session` (swaylock primește imaginea prin `-i`). Fișierul nu mai este dependent de git store.
 
 ## Changelog
+
+- **v3.1.0**:
+  - Meniul power repornit: opțiunea `exit-on-keyboard-focus-loss=no` din `fuzzel.ini` avea numele greșit (`no-exit-...` e doar flag de linie de comandă), iar `timer` nu găsea baza timewarrior în sesiunea sway și rămânea blocat, deci și `session lock/suspend` rămâneau blocate.
+  - `session` și `power-menu` simplificate: lock cu `swaylock -f`, erorile apar ca notificare.
+  - `airplane-mode` rescris pe starea rfkill (de la ~240 la ~80 de linii), fără fișier de stare.
+  - Fără workspace-uri cu bilute (`1:1`), fără `kanshi`, fără `python3`/`swaybg` în Nix, fără `dconf.settings` (tema GTK se aplică la login din sway), fără `bin/bluetooth-status`.
+  - `gaps outer -1` și `swayosd --top-margin 0.5` restaurate; reguli duplicate din sway scoase.
+  - `btop.conf` minimal (tema `dotfiles`, nu mai e rescris de btop).
+  - `install.sh`: legare pe fișiere (fără legături imbricate), pachete lipsă (`swayidle`, `swaybg`, `upower`, `gsettings`), home-manager din `flake.lock`.
 
 - **v3.0.0**:
   - Migrarea configurațiilor din module Nix în fișiere statice sub `config/`.

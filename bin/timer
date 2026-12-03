@@ -6,6 +6,13 @@
 #   timer pause | resumable | last   folosite de lock
 set -euo pipefail
 
+# Baza de date stă în folderul sincronizat. O setăm aici (nu doar în bash), pentru
+# că bara, lock-ul și meniurile rulează din sway, fără ~/.bashrc. Fără ea timewarrior
+# pune o întrebare interactivă și blochează.
+export TIMEWARRIORDB="${TIMEWARRIORDB:-$HOME/Sync/timewarrior}"
+mkdir -p "$TIMEWARRIORDB/data"
+[ -f "$TIMEWARRIORDB/timewarrior.cfg" ] || : >"$TIMEWARRIORDB/timewarrior.cfg"
+
 state="${XDG_STATE_HOME:-$HOME/.local/state}/timer-paused"
 
 active() { [ "$(timew get dom.active 2>/dev/null)" = 1 ]; }

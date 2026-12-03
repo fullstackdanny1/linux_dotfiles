@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Bash dotfiles environment, aliases and functions
 # Source-uit din ~/.bashrc
 
@@ -5,11 +6,10 @@
 [ -n "${_N4R77_DOTFILES_LOADED:-}" ] && return 0
 _N4R77_DOTFILES_LOADED=1
 
-# Adaugă ~/.local/bin, profilul Nix și directorul bin din repo în PATH dacă nu există deja
+# Adaugă profilul Nix și ~/.local/bin (scripturile din bin/ sunt linkate acolo) în PATH
 for _p in \
   "$HOME/.nix-profile/bin" \
   "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/home-manager/home-path/bin" \
-  "$HOME/linux_dotfiles/bin" \
   "$HOME/.local/bin"; do
   [ -d "$_p" ] || continue
   case ":$PATH:" in

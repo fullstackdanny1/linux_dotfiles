@@ -18,9 +18,6 @@ layer=overlay
 invisible=1
 
 # Bateria critică și verificarea manuală a bateriei trec și de „nu deranja”
-[mode=do-not-disturb app-name=baterie]
-invisible=0
-
 [mode=do-not-disturb app-name=battery]
 invisible=0
 

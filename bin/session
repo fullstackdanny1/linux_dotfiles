@@ -1,96 +1,39 @@
 #!/usr/bin/env bash
 # session {lock|logout|suspend|off|reboot}
-# Variabile de mediu cu default-uri:
-#   LOCKER: comanda de lock (blochează până la deblocare)
-#   LOCK_PROCESS: numele procesului de lock (ca să nu pornim două)
-#   NOTIFY_ON_UNLOCK: 1 = notificare cu reluarea timerului după deblocare
+# Erorile ies pe stderr cu cod != 0; meniul power le arată într-o notificare.
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-TIMER_BIN="${SESSION_TIMER_BIN:-$SCRIPT_DIR/timer}"
-
-LOCKER="${LOCKER:-swaylock}"
-LOCK_PROCESS="${LOCK_PROCESS:-swaylock}"
-NOTIFY_ON_UNLOCK="${NOTIFY_ON_UNLOCK:-1}"
-
-fail() {
-  printf 'session: %s\n' "$*" >&2
-  if command -v notify-send >/dev/null 2>&1; then
-    notify-send -u critical --app-name=session "Sesiune: eroare" "$*" || true
-  fi
-  return 1
-}
-
-run_timer() {
-  [ -x "$TIMER_BIN" ] || return 1
-  "$TIMER_BIN" "$@"
-}
-
-locked() { pgrep -u "$(id -u)" -x "$LOCK_PROCESS" >/dev/null 2>&1; }
+locked() { pgrep -u "$(id -u)" -x swaylock >/dev/null; }
 
 on_unlock() {
-  [ "$NOTIFY_ON_UNLOCK" = 1 ] || return 0
-  run_timer resumable || return 0
+  timer resumable || return 0
   local action
   action=$(notify-send --app-name=timewarrior --expire-time=60000 \
     --action=default=Reia "Timer oprit la lock" \
-    "$(run_timer last) — click pentru reluare" || true)
-  if [ "$action" = default ]; then run_timer continue || true; fi
+    "$(timer last) — click pentru reluare" || true)
+  if [ "$action" = default ]; then timer continue || true; fi
 }
 
 lock() {
   locked && return 0
-  run_timer pause >/dev/null 2>&1 || true
-  local cmd
-  read -ra cmd <<<"$LOCKER"
-  if ! command -v "${cmd[0]}" >/dev/null 2>&1; then
-    fail "comanda de lock '${cmd[0]}' nu a fost găsită"
+  timer pause >/dev/null 2>&1 || true
+  local args=(-f)
+  if [ -f "$HOME/.config/wallpaper.png" ]; then
+    args+=(-i "$HOME/.config/wallpaper.png")
   fi
-  if [ "$(basename "${cmd[0]}")" = "swaylock" ]; then
-    local has_f=0 arg
-    for arg in "${cmd[@]:1}"; do
-      case "$arg" in
-        -f | --daemonize) has_f=1; break ;;
-      esac
-    done
-    local err=""
-    if [ "$has_f" = 1 ]; then
-      err=$("${cmd[@]}" 2>&1) || fail "blocarea ecranului a eșuat${err:+: $err}"
-    else
-      err=$("${cmd[@]}" -f 2>&1) || fail "blocarea ecranului a eșuat${err:+: $err}"
-    fi
-    (
-      local pid
-      pid=$(pgrep -u "$(id -u)" -x "$LOCK_PROCESS" | head -n1 || true)
-      if [ -n "$pid" ]; then
-        tail --pid="$pid" -f /dev/null 2>/dev/null || while locked; do sleep 1; done
-      fi
-      on_unlock
-    ) >/dev/null 2>&1 &
-  else
-    ("${cmd[@]}"; on_unlock) &
-    # Fallback pentru alt locker fără --daemonize: lăsăm lock screen-ul să apară.
-    sleep 1
-  fi
-}
-
-run_systemctl() {
-  local subcmd="$1" err=""
-  command -v systemctl >/dev/null 2>&1 || fail "comanda 'systemctl' lipsește"
-  err=$(systemctl "$subcmd" 2>&1) || fail "systemctl $subcmd a eșuat${err:+: $err}"
-}
-
-logout_sway() {
-  local err=""
-  command -v swaymsg >/dev/null 2>&1 || fail "comanda 'swaymsg' lipsește"
-  err=$(swaymsg exit 2>&1) || fail "swaymsg exit a eșuat${err:+: $err}"
+  # -f: revine abia după ce ecranul e blocat, deci suspend-ul vine după lock.
+  swaylock "${args[@]}"
+  (
+    while locked; do sleep 1; done
+    on_unlock
+  ) >/dev/null 2>&1 &
 }
 
 case "${1:-}" in
   lock) lock ;;
-  logout) run_timer stop >/dev/null 2>&1 || true; logout_sway ;;
-  suspend) lock && run_systemctl suspend ;;
-  off) run_timer stop >/dev/null 2>&1 || true; run_systemctl poweroff ;;
-  reboot) run_timer stop >/dev/null 2>&1 || true; run_systemctl reboot ;;
+  logout) timer stop >/dev/null 2>&1 || true; swaymsg exit ;;
+  suspend) lock; systemctl suspend ;;
+  off) timer stop >/dev/null 2>&1 || true; systemctl poweroff ;;
+  reboot) timer stop >/dev/null 2>&1 || true; systemctl reboot ;;
   *) echo "usage: session {lock|logout|suspend|off|reboot}" >&2; exit 1 ;;
 esac

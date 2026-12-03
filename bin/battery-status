@@ -5,7 +5,7 @@ set -euo pipefail
 info=$(upower -i /org/freedesktop/UPower/devices/battery_BAT1 2>/dev/null || upower -i "$(upower -e 2>/dev/null | grep -i battery | head -n1)" 2>/dev/null || true)
 
 if [ -z "$info" ]; then
-  notify-send --app-name=baterie "Baterie" "Informațiile despre baterie nu sunt disponibile."
+  notify-send --app-name=battery "Baterie" "Informațiile despre baterie nu sunt disponibile."
   exit 0
 fi
 
@@ -25,4 +25,4 @@ case "$state" in
   *) state_ro="${state:-necunoscută}" ;;
 esac
 
-notify-send --app-name=baterie --icon=battery "Stare Baterie: $percentage" "Stare: $state_ro\nTimp estimat: $time_remaining"
+notify-send --app-name=battery --icon=battery "Stare Baterie: $percentage" "Stare: $state_ro\nTimp estimat: $time_remaining"

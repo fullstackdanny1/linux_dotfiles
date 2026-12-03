@@ -15,8 +15,9 @@ cap=$(cat "$bat_dir/capacity" 2>/dev/null || echo "")
 status=$(cat "$bat_dir/status" 2>/dev/null || echo "")
 [ -n "$cap" ] || exit 0
 
-state_file="/tmp/bat_notified"
-shutdown_pid_file="/tmp/bat_shutdown_pid"
+run_dir="${XDG_RUNTIME_DIR:-/tmp}"
+state_file="$run_dir/bat_notified"
+shutdown_pid_file="$run_dir/bat_shutdown_pid"
 last_notified=$(cat "$state_file" 2>/dev/null || echo "")
 
 if [ "$status" = "Discharging" ]; then
