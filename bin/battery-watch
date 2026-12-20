@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Notificări la baterie scăzută (15%) și critică (5%), câte una pe descărcare.
+# Pornit din sway. Oprirea la nivel critic o face UPower (CriticalPowerAction în
+# /etc/UPower/UPower.conf); culorile din bară le dă blocul battery din i3status-rust.
+set -euo pipefail
+
+bat=$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' -print -quit)
+[ -n "$bat" ] || exit 0
+
+warned=100
+while :; do
+  cap=$(<"$bat/capacity")
+  if [ "$(<"$bat/status")" != Discharging ]; then
+    warned=100
+  elif [ "$cap" -le 5 ] && [ "$warned" -gt 5 ]; then
+    notify-send -u critical --app-name=battery --icon=battery-caution \
+      "Baterie critică ($cap%)" "Conectează încărcătorul acum."
+    warned=5
+  elif [ "$cap" -le 15 ] && [ "$warned" -gt 15 ]; then
+    notify-send -u normal --app-name=battery --icon=battery-low \
+      "Baterie scăzută ($cap%)" "Conectează încărcătorul."
+    warned=15
+  fi
+  sleep 60
+done

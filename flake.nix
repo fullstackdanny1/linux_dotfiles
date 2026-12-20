@@ -1,5 +1,5 @@
 {
-  description = "n4r77 setup v3.1.0: sway, swaylock, swaybar + i3status-rust, workflow de dev cu helix + tmux";
+  description = "n4r77 setup v3.2.0: sway, swaylock, swaybar + i3status-rust, workflow de dev cu helix + tmux";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

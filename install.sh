@@ -1,150 +1,79 @@
 #!/usr/bin/env bash
-# n4r77 setup v3.1.0 — instalare.
+# n4r77 setup v3.2.0 — instalare pe Fedora sau Debian/Ubuntu.
 #
-#   ./install.sh [--distro fedora|debian|arch] [--only system|user|configs] [--configs]
+#   ./install.sh [--only system|user|configs]
 #
-# Fără --distro (exceptând --only configs / --configs), scriptul întreabă
-# distribuția (cea detectată e sugestia implicită).
-#
-#   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
-#      pipewire, git, …), doar dacă lipsesc
+#   1. pachetele de sistem care nu vin din Nix (sway, swaylock, greetd, pipewire, …)
 #   2. Nix, dacă lipsește
-#   3. /etc/greetd/config.toml și /usr/local/bin/sway-session, serviciile
+#   3. /etc/greetd/config.toml, /usr/local/bin/sway-session și serviciile
 #   4. pachetele din Nix (home-manager switch)
-#   5. legarea configurilor (symlink-uri)
+#   5. symlink-uri pentru config/, bin/ și wallpaper
 #
-# Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
+#   --only system: pașii 1-3   --only user: pașii 2, 4, 5   --only configs: pasul 5
+#   Distribuția se detectează din /etc/os-release; DISTRO=fedora|debian o forțează.
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")"
 REPO_DIR="$(pwd)"
 
-distro=""
-only=""
-
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
-  exit 1
+  sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+  exit "${1:-1}"
 }
 
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --distro)
-      [ $# -ge 2 ] || usage
-      distro="$2"
-      shift 2
-      ;;
-    --only)
-      [ $# -ge 2 ] || usage
-      only="$2"
-      shift 2
-      ;;
-    --configs)
-      only="configs"
-      shift
-      ;;
-    -h | --help) usage ;;
-    *) usage ;;
-  esac
-done
+only=""
+case "${1:-}" in
+  "") ;;
+  --only) only="${2:-}" ;;
+  -h | --help) usage 0 ;;
+  *) usage ;;
+esac
+case "$only" in "" | system | user | configs) ;; *) usage ;; esac
 
 say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m==>\033[0m %s\n' "$*" >&2; }
 
 detect_distro() {
-  local id="" like=""
-  if [ -r /etc/os-release ]; then
-    # shellcheck disable=SC1091
-    id=$(. /etc/os-release && echo "${ID:-}")
-    # shellcheck disable=SC1091
-    like=$(. /etc/os-release && echo "${ID_LIKE:-}")
-  fi
-  case " $id $like " in
+  local ids=""
+  # shellcheck disable=SC1091
+  [ -r /etc/os-release ] && ids=$(. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}")
+  case " $ids " in
     *" fedora "*) echo fedora ;;
     *" debian "* | *" ubuntu "*) echo debian ;;
-    *" arch "*) echo arch ;;
-    *) echo "" ;;
   esac
 }
 
-choose() {
-  local prompt="$1" default="$2"
-  shift 2
-  local options=("$@") answer
-  echo "$prompt" >&2
-  local i=1
-  for o in "${options[@]}"; do
-    if [ "$o" = "$default" ]; then echo "  $i) $o (implicit)" >&2; else echo "  $i) $o" >&2; fi
-    i=$((i + 1))
-  done
-  read -rp "> " answer
-  if [ -z "$answer" ] && [ -n "$default" ]; then
-    echo "$default"
-  elif [[ "$answer" =~ ^[0-9]+$ ]] && [ "$answer" -ge 1 ] && [ "$answer" -le ${#options[@]} ]; then
-    echo "${options[$((answer - 1))]}"
-  else
-    echo "$answer"
-  fi
-}
-
-# Suport retrocompatibil pentru --only home
-[ "$only" = home ] && only="user"
-
-case "$only" in "" | system | user | configs) ;; *) usage ;; esac
-
+distro="${DISTRO:-}"
 if [ "$only" != configs ]; then
-  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
-  case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
+  [ -n "$distro" ] || distro=$(detect_distro)
+  case "$distro" in
+    fedora | debian) ;;
+    *) warn "distribuție nesuportată (doar Fedora și Debian/Ubuntu); forțează cu DISTRO=fedora|debian"; exit 1 ;;
+  esac
 fi
 
 # ------------------------------------------------------------------ pachete
 
-# Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian|arch;
-# „a/b” = încearcă a, apoi b; „-” = nu e nevoie pe distribuția respectivă.
-packages=(
-  "git|git|git"
-  "curl|curl|curl"
-  "xz|xz-utils|xz"
-  "sway|sway|sway"
-  "swaylock|swaylock|swaylock"
-  "swayidle|swayidle|swayidle"
-  "swaybg|swaybg|swaybg"
-  "greetd|greetd|greetd"
-  "tuigreet|tuigreet|greetd-tuigreet"
-  "pipewire|pipewire|pipewire"
-  "wireplumber|wireplumber|wireplumber"
-  "pipewire-pulseaudio|pipewire-pulse|pipewire-pulse"
-  "iwd|iwd|iwd"
-  "bluez|bluez|bluez"
-  "-|-|bluez-utils"
-  "power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
-  "upower|upower|upower"
-  "glib2|libglib2.0-bin|glib2"
-  "gsettings-desktop-schemas|gsettings-desktop-schemas|gsettings-desktop-schemas"
-  "lxqt-policykit|lxqt-policykit|lxqt-policykit"
-  "-|rfkill|-"
-  "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
-  "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
-  "xdg-utils|xdg-utils|xdg-utils"
-  "firefox|firefox-esr/firefox|firefox"
-  "podman|podman|podman"
-  "distrobox|distrobox|distrobox"
+fedora_pkgs=(
+  git curl xz sway swaylock swayidle swaybg greetd tuigreet
+  pipewire wireplumber pipewire-pulseaudio iwd bluez power-profiles-daemon upower
+  glib2 gsettings-desktop-schemas lxqt-policykit
+  xdg-desktop-portal-wlr xdg-desktop-portal-gtk xdg-utils firefox podman distrobox
+)
+debian_pkgs=(
+  git curl xz-utils sway swaylock swayidle swaybg greetd tuigreet
+  pipewire wireplumber pipewire-pulse iwd bluez power-profiles-daemon upower
+  libglib2.0-bin gsettings-desktop-schemas lxqt-policykit rfkill
+  xdg-desktop-portal-wlr xdg-desktop-portal-gtk xdg-utils firefox-esr podman distrobox
 )
 
-field() {
-  local line="$1" n="$2"
-  cut -d'|' -f"$n" <<<"$line"
-}
+missing_pkgs=()
 
-distro_index() {
-  case "$distro" in fedora) echo 1 ;; debian) echo 2 ;; arch) echo 3 ;; esac
-}
-
-pkg_installed() {
+# shellcheck disable=SC2016  # ${Status} e pentru dpkg-query, nu pentru shell
+installed() {
   case "$distro" in
     fedora) rpm -q "$1" >/dev/null 2>&1 ;;
-    debian) grep -q "install ok installed" < <(dpkg-query -W -f='${Status}' "$1" 2>/dev/null) ;;
-    arch) pacman -Q "$1" >/dev/null 2>&1 ;;
+    debian) [ "$(dpkg-query -W -f='${Status}' "$1" 2>/dev/null)" = "install ok installed" ] ;;
   esac
 }
 
@@ -152,57 +81,28 @@ pkg_install() {
   case "$distro" in
     fedora) sudo dnf install -y "$@" ;;
     debian) sudo apt-get install -y "$@" ;;
-    arch) sudo pacman -S --needed --noconfirm "$@" ;;
   esac
-}
-
-pkg_refresh() {
-  case "$distro" in
-    debian) sudo apt-get update ;;
-    arch) sudo pacman -Syu --noconfirm ;;
-    fedora) : ;;
-  esac
-}
-
-missing_pkgs=()
-
-any_installed() {
-  local alt
-  for alt in ${1//\// }; do pkg_installed "$alt" && return 0; done
-  return 1
-}
-
-install_alternatives() {
-  local alt
-  for alt in ${1//\// }; do pkg_install "$alt" && return 0; done
-  return 1
 }
 
 install_packages() {
-  local idx line name
-  idx=$(distro_index)
   say "Pachete din sistem ($distro)"
-  pkg_refresh
-  local todo=()
-  for line in "${packages[@]}"; do
-    name=$(field "$line" "$idx")
-    [ "$name" = "-" ] && continue
-    any_installed "$name" || todo+=("$name")
-  done
+  local wanted=() todo=() p
+  case "$distro" in
+    fedora) wanted=("${fedora_pkgs[@]}") ;;
+    debian) wanted=("${debian_pkgs[@]}") ;;
+  esac
+  for p in "${wanted[@]}"; do installed "$p" || todo+=("$p"); done
   if [ ${#todo[@]} -eq 0 ]; then
     echo "  toate sunt deja instalate"
     return
   fi
   echo "  de instalat: ${todo[*]}"
-  # întâi toate odată (prima variantă din fiecare); dacă eșuează, pe rând,
-  # cu alternativele, ca să vedem exact ce lipsește
-  local first=()
-  for name in "${todo[@]}"; do first+=("${name%%/*}"); done
-  if ! pkg_install "${first[@]}"; then
-    for name in "${todo[@]}"; do
-      any_installed "$name" || install_alternatives "$name" || missing_pkgs+=("$name")
-    done
-  fi
+  [ "$distro" = debian ] && sudo apt-get update
+  # întâi toate odată; dacă eșuează, pe rând, ca să știm exact ce lipsește
+  pkg_install "${todo[@]}" && return
+  for p in "${todo[@]}"; do
+    installed "$p" || pkg_install "$p" || missing_pkgs+=("$p")
+  done
 }
 
 # ------------------------------------------------------------------ nix
@@ -308,7 +208,7 @@ link_configs() {
     ln -sf "$script" "$HOME/.local/bin/$(basename "$script")"
   done
 
-  # Curăță symlink-urile vechi/rupte din ~/.local/bin care țintesc acest repo
+  # Scoate legăturile rupte către scripturi șterse din repo
   for link in "$HOME/.local/bin"/*; do
     [ -L "$link" ] || continue
     if [ ! -e "$link" ]; then
@@ -317,11 +217,6 @@ link_configs() {
       esac
     fi
   done
-
-  # Instalările vechi au legat directoare întregi (ex. ~/.config/sway sau
-  # ~/.config/btop/themes) către repo. Le scoatem: altfel `ln -sf` de mai jos ar
-  # scrie prin ele, chiar peste fișierele din repo.
-  find "$HOME/.config" -maxdepth 3 -type l -xtype d -lname "$REPO_DIR/config/*" -delete 2>/dev/null || true
 
   # Fiecare fișier din config/ (în afară de bash/) devine symlink în ~/.config,
   # păstrând structura de directoare. Un fișier real deja existent se salvează ca .backup.
@@ -368,8 +263,8 @@ summary() {
   fi
   say "Gata: n4r77 ($distro)"
   if [ ${#missing_pkgs[@]} -gt 0 ]; then
-    warn "Nu s-au putut instala din $distro: ${missing_pkgs[*]}"
-    warn "Instalează-le manual, apoi rulează din nou scriptul."
+    warn "Nu s-au putut instala: ${missing_pkgs[*]}"
+    warn "Instalează-le manual (pe Ubuntu, firefox în loc de firefox-esr), apoi rulează din nou."
   fi
   echo
   echo "  Containerul de dev (o singură dată):  distrobox create -n dev -i <imagine>"
@@ -378,22 +273,10 @@ summary() {
 
 # ------------------------------------------------------------------
 
-if [ "$only" = configs ]; then
-  link_configs
-  summary
-  exit 0
-fi
-
-if [ "$only" != user ]; then
-  install_packages
-  install_nix
-  install_system_files
-  configure_services
-else
-  install_nix
-fi
-if [ "$only" != system ]; then
-  switch_home
-  link_configs
-fi
+case "$only" in
+  configs) link_configs ;;
+  system) install_packages; install_nix; install_system_files; configure_services ;;
+  user) install_nix; switch_home; link_configs ;;
+  "") install_packages; install_nix; install_system_files; configure_services; switch_home; link_configs ;;
+esac
 summary

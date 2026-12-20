@@ -13,6 +13,8 @@ padding=12
 width=360
 default-timeout=5000
 layer=overlay
+max-visible=3
+group-by=app-name
 
 [mode=do-not-disturb]
 invisible=1

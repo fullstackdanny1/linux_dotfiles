@@ -2,7 +2,7 @@
 # Time tracking pe proiect, peste timewarrior. Proiectele sunt tag-uri.
 #   timer start [proiect]  proiectul implicit = numele repo-ului git curent
 #   timer stop | continue | report | pick
-#   timer status [--plain]  pentru bară (JSON pentru waybar, text simplu pentru swaybar)
+#   timer status           pentru bară: „proiect h:mm” sau nimic
 #   timer pause | resumable | last   folosite de lock
 set -euo pipefail
 
@@ -14,6 +14,9 @@ mkdir -p "$TIMEWARRIORDB/data"
 [ -f "$TIMEWARRIORDB/timewarrior.cfg" ] || : >"$TIMEWARRIORDB/timewarrior.cfg"
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/timer-paused"
+
+# Bara (blocul cu signal = 3) se actualizează imediat la orice schimbare.
+refresh_bar() { pkill -SIGRTMIN+3 i3status-rs 2>/dev/null || true; }
 
 active() { [ "$(timew get dom.active 2>/dev/null)" = 1 ]; }
 
@@ -42,12 +45,13 @@ start() {
   fi
   rm -f "$state"
   timew start "$project"
+  refresh_bar
 }
 
 case "${1:-status}" in
   start) shift; start "$@" ;;
-  stop) rm -f "$state"; if active; then timew stop; fi ;;
-  continue) rm -f "$state"; timew continue ;;
+  stop) rm -f "$state"; if active; then timew stop; fi; refresh_bar ;;
+  continue) rm -f "$state"; timew continue; refresh_bar ;;
   pick)
     project=$(timew tags 2>/dev/null | awk 'p && NF { print $1 } /^-+/ { p = 1 }' |
       fuzzel --dmenu --prompt "proiect " --placeholder "alege sau scrie un proiect nou") || exit 0
@@ -64,19 +68,11 @@ case "${1:-status}" in
         mkdir -p "$(dirname "$state")"
         echo "$tags" >"$state"
       fi
+      refresh_bar
     fi
     ;;
   resumable) [ -f "$state" ] ;;
   last) cat "$state" 2>/dev/null || true ;;
-  status)
-    if [ "${2:-}" = --plain ]; then
-      if active; then echo "$(current_tags) $(elapsed)"; fi
-    elif active; then
-      jq -nc --arg t "$(current_tags)" --arg e "$(elapsed)" \
-        '{text: "\($t) \($e)", tooltip: "\($t): \($e) — click: raportul săptămânii, click dreapta: oprire", class: "active"}'
-    else
-      echo '{"text": ""}'
-    fi
-    ;;
+  status) if active; then echo "$(current_tags) $(elapsed)"; fi ;;
   *) echo "usage: timer {start [proiect]|stop|continue|pick|report|status|pause|resumable|last}" >&2; exit 1 ;;
 esac

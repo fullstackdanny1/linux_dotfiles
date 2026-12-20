@@ -39,7 +39,7 @@ default_floating_border pixel 1
 gaps inner 8
 gaps outer -1
 smart_gaps off
-workspace_auto_back_and_forth no
+workspace_auto_back_and_forth yes
 focus_wrapping no
 
 # Colors (class: border background text indicator child_border)
@@ -57,7 +57,7 @@ bindswitch --reload --locked lid:on output eDP-1 disable
 bindswitch --reload --locked lid:off output eDP-1 enable
 
 # Keybindings - Essential
-bindsym $mod+Return exec foot
+bindsym $mod+Return exec footclient
 bindsym $mod+q kill
 bindsym $mod+d exec fuzzel
 bindsym $mod+b exec firefox
@@ -101,7 +101,7 @@ bindsym $mod+Shift+b exec popup bluetooth bluetui
 bindsym $mod+a exec popup audio wiremix
 
 # Dev workflow (tmux)
-bindsym $mod+Shift+p exec foot ts
+bindsym $mod+Shift+p exec footclient ts
 
 # Keyboard layout switch
 bindsym $mod+space input type:keyboard xkb_switch_layout next
@@ -130,9 +130,7 @@ bindsym --locked XF86AudioStop exec playerctl stop
 bindsym Print exec screenshot screen
 bindsym Shift+Print exec screenshot area
 bindsym Ctrl+Print exec screenshot window
-bindsym $mod+Print exec screenshot annotate
 bindsym $mod+s exec screenshot annotate
-bindsym $mod+Shift+s exec screenshot area
 
 # Workspaces 1-10
 bindsym $mod+1 workspace number 1
@@ -157,6 +155,9 @@ bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+0 move container to workspace number 10
 
 # Startup services
+# Un singur proces foot; ferestrele noi (footclient) se deschid instant.
+# exec_always + pgrep: Super+Shift+r îl repornește dacă a căzut.
+exec_always pgrep -x foot >/dev/null || foot --server
 exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
 exec sh -c 'if command -v gsettings >/dev/null 2>&1; then gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"; gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"; gsettings set org.gnome.desktop.interface cursor-theme "Bibata-Modern-Classic"; gsettings set org.gnome.desktop.interface cursor-size 24; gsettings set org.gnome.desktop.interface font-name "JetBrainsMono Nerd Font 11"; fi'
 exec polkit-agent
@@ -164,6 +165,7 @@ exec mako
 exec swayosd-server --top-margin 0.5
 exec gammastep
 exec swayidle -w -C ~/.config/swayidle/config
+exec battery-watch
 
 # Resize mode
 mode "resize" {
@@ -180,10 +182,6 @@ mode "resize" {
 }
 
 # Window rules
-for_window [window_role="pop-up"] floating enable
-for_window [window_role="dialog"] floating enable
-for_window [window_role="bubble"] floating enable
-for_window [window_type="dialog"] floating enable
 for_window [app_id="xdg-desktop-portal-gtk"] floating enable
 for_window [title="(?i)^(open|save|select|choose)( a)? (file|files|folder|as|directory)"] floating enable
 for_window [title="(?i)file upload"] floating enable

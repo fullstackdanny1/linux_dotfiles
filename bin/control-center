@@ -1,115 +1,72 @@
 #!/usr/bin/env bash
-# Control center în launcher: aceleași acțiuni ca bara, plus restul.
-# --no-icons evită lookup-ul asincron al iconițelor tematice; glyph-urile sunt
-# randate direct de JetBrainsMono Nerd Font.
+# Control center în launcher. Starea se citește doar din surse rapide (D-Bus, pgrep,
+# makoctl, rfkill), fără powerprofilesctl (Python), ca meniul să apară instant.
 set -euo pipefail
 
 menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
 
-ap_state=$(airplane-mode state 2>/dev/null || echo off)
-power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
+# power-profiles-daemon direct pe D-Bus
+PPD=(net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile)
 
-if pgrep -u "$(id -u)" -x gammastep >/dev/null 2>&1; then
-  nl_state="on"
-else
-  nl_state="off"
-fi
+# Scurtăturile citite din configul sway, deci lista nu rămâne niciodată în urmă.
+shortcuts() {
+  awk '/^bindsym/ {
+    k = 2; while ($k ~ /^--/) k++
+    key = $k; gsub(/\$mod/, "Super", key)
+    for (i = 1; i <= k; i++) $i = ""
+    sub(/^ +/, ""); sub(/^exec /, "")
+    printf "%-24s %s\n", key, $0
+  }' "$HOME/.config/sway/config"
+}
 
-if grep -qx 'do-not-disturb' < <(makoctl mode 2>/dev/null); then
-  dnd_state="on"
-else
-  dnd_state="off"
-fi
+power=$(busctl get-property "${PPD[@]}" 2>/dev/null | cut -d'"' -f2 || true)
+nl=off; pgrep -xu "$UID" gammastep >/dev/null && nl=on
+dnd=off; grep -qx do-not-disturb < <(makoctl mode 2>/dev/null) && dnd=on
+ap=$(airplane-mode state 2>/dev/null || echo off)
 
 choice=$(printf '%s\n' \
   '󰖩  Wi-Fi' \
   '󰂯  Bluetooth' \
   '󰕾  Audio' \
-  "󰁹  Profil energie ($power_state)" \
-  "󰖔  Night light ($nl_state)" \
-  "󰂛  Nu deranja ($dnd_state)" \
-  "󰀝  Mod avion ($ap_state)" \
+  "󰁹  Profil energie (${power:-?})" \
+  "󰖔  Night light ($nl)" \
+  "󰂛  Nu deranja ($dnd)" \
+  "󰀝  Mod avion ($ap)" \
   '󰍹  Monitor sistem' \
-  '󰌌  Cheatsheet / Scurtături' \
+  '󰌌  Scurtături' \
   '󰔛  Time tracking' |
   menu control 10) || exit 0
 
 case "$choice" in
-  '󰖩  Wi-Fi') popup wifi impala ;;
-  '󰂯  Bluetooth') popup bluetooth bluetui ;;
-  '󰕾  Audio') popup audio wiremix ;;
-  '󰁹  Profil energie'*)
-    current="$power_state"
-    profile=$(printf '%s\n' \
-      '󰁺  power-saver' \
-      '󰁾  balanced' \
-      '󰁹  performance' |
-      menu "$current" 3) || exit 0
-    clean=$(echo "$profile" | awk '{print $2}')
-    [ -n "$clean" ] && powerprofilesctl set "$clean"
+  *Wi-Fi) popup wifi impala ;;
+  *Bluetooth) popup bluetooth bluetui ;;
+  *Audio) popup audio wiremix ;;
+  *"Profil energie"*)
+    profile=$(printf '%s\n' power-saver balanced performance | menu "${power:-profil}" 3) || exit 0
+    busctl set-property "${PPD[@]}" s "$profile"
     ;;
-  '󰖔  Night light'*)
-    if [ "$nl_state" = "on" ]; then
-      pkill -u "$(id -u)" -x gammastep 2>/dev/null || true
-      notify-send -u low --app-name=gammastep --icon=weather-clear-night \
-        "Night light oprit" "Ecranul a revenit la culorile normale"
+  *"Night light"*)
+    if [ "$nl" = on ]; then
+      pkill -xu "$UID" gammastep || true
+      notify-send -u low --app-name=gammastep --icon=weather-clear-night "Night light oprit"
     else
       gammastep >/dev/null 2>&1 &
-      notify-send -u low --app-name=gammastep --icon=weather-clear-night \
-        "Night light pornit" "Temperatura de culoare e ajustată automat"
+      notify-send -u low --app-name=gammastep --icon=weather-clear-night "Night light pornit"
     fi
     ;;
-  '󰂛  Nu deranja'*)
-    if [ "$dnd_state" = "on" ]; then
-      makoctl mode -r do-not-disturb
-      notify-send -u low --app-name=mako "Notificări active" \
-        'Modul „nu deranja” a fost dezactivat'
+  *"Nu deranja"*)
+    if [ "$dnd" = on ]; then
+      makoctl mode -r do-not-disturb >/dev/null
+      notify-send -u low --app-name=mako "Notificări active"
     else
-      notify-send -u low --app-name=mako "Nu deranja" \
-        "Notificările sunt ascunse (bateria critică trece în continuare)"
+      notify-send -u low --app-name=mako "Nu deranja" "Notificările critice trec în continuare"
       sleep 0.5
-      makoctl mode -a do-not-disturb
+      makoctl mode -a do-not-disturb >/dev/null
     fi
     pkill -SIGRTMIN+1 i3status-rs || true
     ;;
-  '󰀝  Mod avion'*)
-    airplane-mode toggle
-    ;;
-  '󰍹  Monitor sistem')
-    popup sysmon btop
-    ;;
-  '󰌌  Cheatsheet / Scurtături')
-    # Cheatsheet rapid într-un popup btop-like: scurtăturile esențiale
-    cheatsheet=$(printf '%s\n' \
-      '--- Aplicații ---' \
-      'Mod+Return       Terminal (foot)' \
-      'Mod+d            Launcher (fuzzel)' \
-      'Mod+b            Browser (firefox)' \
-      'Mod+m            Muzică (rmpc pe ws 10)' \
-      'Mod+c            Control Center' \
-      'Mod+p            Power Menu' \
-      'Mod+`            Scratchpad Terminal' \
-      'Mod+Shift+p      Sesiune de lucru tmux (ts)' \
-      '' \
-      '--- Navigare ---' \
-      'Mod+h/j/k/l      Focus stânga/jos/sus/dreapta' \
-      'Mod+Shift+h/j/k/l Mută fereastra' \
-      'Mod+1..9, 0      Schimbă workspace-ul' \
-      'Mod+Shift+1..9, 0 Mută pe workspace' \
-      'Mod+f            Fullscreen toggle' \
-      'Mod+v            Floating toggle' \
-      'Mod+q            Închide fereastra' \
-      '' \
-      '--- Capturi & Media ---' \
-      'Print            Captură tot ecranul' \
-      'Shift+Print      Captură zonă (salvare directă)' \
-      'Mod+Print / Mod+s Captură cu adnotare (satty)' \
-      'Mod+w / Shift+b / a  Wi-Fi / BT / Audio' \
-      'Mod+Escape       Blocare ecran (lock)')
-    echo "$cheatsheet" | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder shortcuts --lines 20 >/dev/null
-    ;;
-  '󰔛  Time tracking')
-    timer pick
-    pkill -SIGRTMIN+1 i3status-rs || true
-    ;;
+  *"Mod avion"*) airplane-mode toggle ;;
+  *"Monitor sistem") popup sysmon btop ;;
+  *Scurtături) shortcuts | menu scurtături 20 >/dev/null || true ;;
+  *"Time tracking") timer pick ;;
 esac

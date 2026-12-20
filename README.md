@@ -1,4 +1,4 @@
-# n4r77 setup v3.1.0
+# n4r77 setup v3.2.0
 
 Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
@@ -38,18 +38,19 @@ wallpapers/       wallpaper.png
 ```sh
 git clone <repo> ~/linux_dotfiles && cd ~/linux_dotfiles
 # userul e setat în flake.nix (user.name / user.home)
-./install.sh                    # întreabă distribuția (o sugerează pe cea detectată)
-./install.sh --distro fedora    # sau direct
+./install.sh                    # Fedora sau Debian/Ubuntu, detectată din /etc/os-release
+DISTRO=debian ./install.sh      # forțează distribuția
 ```
 
-Opțiuni: `--distro fedora|debian|arch`, `--only system` (doar pachete și fișiere sistem), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
+Opțiuni: `--only system` (doar pachete și fișiere sistem), `--only user` (pachete Nix și legare configuri) sau `--only configs` (doar actualizare symlink-uri pentru configuri și scripturi).
 
 Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
    swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
-   power-profiles-daemon, lxqt-policykit, portals (wlr, gtk), xdg-utils, firefox, podman, distrobox.
-   Ce nu se poate instala e listat la final.
+   power-profiles-daemon, upower, lxqt-policykit, portals (wlr, gtk), xdg-utils,
+   firefox (`firefox-esr` pe Debian), podman, distrobox.
+   Ce nu se poate instala e listat la final (pe Ubuntu instalează `firefox` manual).
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
 3. **Fișiere de sistem și servicii**: `/etc/greetd/config.toml`,
    `/usr/local/bin/sway-session` (backup `*.orig`), iwd (ca backend pentru
@@ -71,7 +72,8 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); direcția se schimbă manual cu `Super+e`.
 - Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (blocul `battery` din i3status-rust prin UPower: verde > 59%, lime 30–59%, galben 15–29%, roșu < 15%), ora & data.
+- Terminal: un singur `foot --server` pornit de sway; `footclient` (Super+Enter, popup-uri, scratchpad, muzică, `ts`) deschide ferestre instant. Dacă serverul cade, `Super+Shift+r` îl repornește.
 - Lock (swaylock): wallpaper-ul ca fundal (`~/.config/wallpaper.png`), inel mare în centru.
 
 ## Schimbarea temei
@@ -91,13 +93,13 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
 - `config/gtk-3.0/gtk.css` și `config/gtk-4.0/gtk.css` (culoarea de accent GTK)
 - `etc/greetd/config.toml` (tema tuigreet)
-- `bin/battery-bar` (culorile treptelor bateriei)
+- `config/i3status-rust/config-top.toml`, `[theme.overrides]` (culorile treptelor bateriei)
 
 ## Taste
 
 | Tastă | Acțiune |
 |---|---|
-| `Super+Enter` | terminal (foot) |
+| `Super+Enter` | terminal (footclient) |
 | `Super+q` | închide fereastra |
 | `Super+d` | launcher (fuzzel) |
 | `Super+b` | browser (Firefox) |
@@ -116,13 +118,12 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+Tab` | focus tiling ⇄ floating |
 | `Super+r` | mod resize (hjkl, Enter/Esc iese) |
 | `Super+h/j/k/l` | focus stânga / jos / sus / dreapta; cu `Shift` mută fereastra |
-| `Super+1…9, 0` | workspace 1..10 (tasta 0 = workspace 10) |
+| `Super+1…9, 0` | workspace 1..10 (tasta 0 = workspace 10; a doua apăsare revine la workspace-ul anterior) |
 | ``Super+` `` | terminal ascuns (scratchpad) |
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
 | `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
 | `Print`, `Shift+Print`, `Ctrl+Print` | captură ecran / zonă / fereastră |
-| `Super+s` / `Super+Print` | captură zonă cu adnotare GUI popup (satty) |
-| `Super+Shift+s` | captură zonă directă în fișier și clipboard |
+| `Super+s` | captură zonă cu adnotare GUI popup (satty) |
 
 Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
@@ -237,7 +238,23 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
 Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și calea din `lock()` din `bin/session` (swaylock primește imaginea prin `-i`). Fișierul nu mai este dependent de git store.
 
+## Baterie
+
+- Bara: blocul `battery` (UPower, actualizat pe evenimente, fără scripturi).
+- Notificări: `battery-watch` (pornit de sway) anunță o dată la 15% și la 5%, verificând la fiecare minut.
+- Nivel critic: îl gestionează UPower (`CriticalPowerAction` în `/etc/UPower/UPower.conf`, implicit la câteva procente).
+- Click pe baterie: `battery-status` (stare și timp estimat).
+
 ## Changelog
+
+- **v3.2.0** (simplitate și viteză):
+  - `foot --server` + `footclient`: terminalele și popup-urile se deschid instant.
+  - Control center: profilul de energie se citește/schimbă prin `busctl` (nu prin `powerprofilesctl`, care e Python); lista de scurtături e generată din configul sway.
+  - Bara nu mai rulează comenzi la 1–2 secunde: nu deranja și modul avion se actualizează pe semnal, timerul pe semnal (îl trimite chiar `timer`) și o dată pe minut; bateria e blocul nativ UPower (`battery-bar` șters).
+  - `popup`, `scratch-term`, `music`: fără `jq`, folosesc codul de ieșire al `swaymsg`.
+  - `install.sh`: doar Fedora și Debian/Ubuntu, distribuția detectată automat, fără cod de migrare vechi (de la 394 la ~280 de linii).
+  - Scurtături duplicate scoase (`Super+Print`, `Super+Shift+s`); `workspace_auto_back_and_forth` pornit; reguli X11 de floating scoase.
+  - mako: maxim 3 notificări vizibile, grupate pe aplicație. Helix și tmux: setări redundante scoase.
 
 - **v3.1.0**:
   - Meniul power repornit: opțiunea `exit-on-keyboard-focus-loss=no` din `fuzzel.ini` avea numele greșit (`no-exit-...` e doar flag de linie de comandă), iar `timer` nu găsea baza timewarrior în sesiunea sway și rămânea blocat, deci și `session lock/suspend` rămâneau blocate.
