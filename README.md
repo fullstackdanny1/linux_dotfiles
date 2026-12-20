@@ -48,7 +48,7 @@ Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
    swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
-   power-profiles-daemon, lxqt-policykit, portals (wlr, gtk), podman, distrobox.
+   power-profiles-daemon, lxqt-policykit, portals (wlr, gtk), xdg-utils, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
 3. **Fișiere de sistem și servicii**: `/etc/greetd/config.toml`,
@@ -59,7 +59,7 @@ Ce face, în ordine:
    GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
 5. **Legarea configurilor**: se creează symlink-uri din `config/` către `~/.config/`,
    din `bin/` către `~/.local/bin/`, iar wallpaper-ul este linkat în `~/.config/wallpaper.png`.
-   Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup`.
+   Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup` (dacă există deja unul, ca `*.backup.<dată>`).
    Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
 
 După modificări în fișierele de configurare din `config/sway/`:

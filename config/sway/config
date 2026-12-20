@@ -66,7 +66,7 @@ bindsym $mod+b exec firefox
 bindsym $mod+c exec control-center
 bindsym $mod+p exec power-menu
 bindsym $mod+m exec music
-bindsym $mod+t exec timer
+bindsym $mod+t exec timer pick
 bindsym $mod+Escape exec session lock
 
 # Sway system
@@ -98,7 +98,7 @@ bindsym $mod+Shift+minus move scratchpad
 # Quick popups
 bindsym $mod+w exec popup wifi impala
 bindsym $mod+Shift+b exec popup bluetooth bluetui
-bindsym $mod+a exec popup audio pulsemixer
+bindsym $mod+a exec popup audio wiremix
 
 # Dev workflow (tmux)
 bindsym $mod+Shift+p exec foot ts
@@ -107,8 +107,8 @@ bindsym $mod+Shift+p exec foot ts
 bindsym $mod+space input type:keyboard xkb_switch_layout next
 
 # Trackpad gestures (workspace switching)
-bindgesture swipe:right workspace prev
-bindgesture swipe:left workspace next
+bindgesture swipe:3:right workspace prev
+bindgesture swipe:3:left workspace next
 
 # Airplane mode (physical key)
 bindsym --locked XF86RFKill exec airplane-mode toggle

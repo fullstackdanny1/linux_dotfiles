@@ -15,7 +15,6 @@
       impala
       bluetui
       wiremix
-      pulsemixer
       # media, luminozitate
       playerctl
       brightnessctl

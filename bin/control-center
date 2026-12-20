@@ -15,7 +15,7 @@ else
   nl_state="off"
 fi
 
-if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
+if grep -qx 'do-not-disturb' < <(makoctl mode 2>/dev/null); then
   dnd_state="on"
 else
   dnd_state="off"
@@ -37,7 +37,7 @@ choice=$(printf '%s\n' \
 case "$choice" in
   '󰖩  Wi-Fi') popup wifi impala ;;
   '󰂯  Bluetooth') popup bluetooth bluetui ;;
-  '󰕾  Audio') popup audio pulsemixer ;;
+  '󰕾  Audio') popup audio wiremix ;;
   '󰁹  Profil energie'*)
     current="$power_state"
     profile=$(printf '%s\n' \

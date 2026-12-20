@@ -11,6 +11,7 @@ theme = "native"
 [[block]]
 block = "custom"
 command = "timer status --plain"
+signal = 1
 interval = 5
 hide_when_empty = true
 format = " <span color='#689d6a'>󰔛</span>$text "

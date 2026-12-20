@@ -125,6 +125,8 @@ packages=(
   "-|rfkill|-"
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
   "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
+  "xdg-utils|xdg-utils|xdg-utils"
+  "firefox|firefox-esr/firefox|firefox"
   "podman|podman|podman"
   "distrobox|distrobox|distrobox"
 )
@@ -141,7 +143,7 @@ distro_index() {
 pkg_installed() {
   case "$distro" in
     fedora) rpm -q "$1" >/dev/null 2>&1 ;;
-    debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed" ;;
+    debian) grep -q "install ok installed" < <(dpkg-query -W -f='${Status}' "$1" 2>/dev/null) ;;
     arch) pacman -Q "$1" >/dev/null 2>&1 ;;
   esac
 }
@@ -157,7 +159,7 @@ pkg_install() {
 pkg_refresh() {
   case "$distro" in
     debian) sudo apt-get update ;;
-    arch) sudo pacman -Sy ;;
+    arch) sudo pacman -Syu --noconfirm ;;
     fedora) : ;;
   esac
 }
@@ -328,7 +330,10 @@ link_configs() {
     rel="${file#"$REPO_DIR"/config/}"
     dest="$HOME/.config/$rel"
     mkdir -p "$(dirname "$dest")"
-    if [ -e "$dest" ] && [ ! -L "$dest" ]; then mv "$dest" "$dest.backup"; fi
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+      # nu suprascrie un backup mai vechi (inclusiv cele făcute de home-manager)
+      if [ -e "$dest.backup" ]; then mv "$dest" "$dest.backup.$(date +%Y%m%d%H%M%S)"; else mv "$dest" "$dest.backup"; fi
+    fi
     ln -sfn "$file" "$dest"
   done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o -type f -print0)
 
