@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Împărțire automată, ca în Hyprland: fereastra nouă se deschide pe latura lungă a
+# celei focalizate (lată → alături, înaltă → dedesubt). Reacționează doar la schimbări
+# de focus/mutare, nu ține nimic în memorie. Super+e inversează manual direcția.
+set -euo pipefail
+
+# Direcția dorită pentru fereastra focalizată, doar dacă diferă de cea curentă.
+# Ignoră ferestrele plutitoare, fullscreen și containerele tabbed/stacked.
+# shellcheck disable=SC2016  # $p, $c sunt variabile jq
+want='first(.. | objects | select(any(.nodes[]?; .focused))) as $p
+  | ($p.nodes[] | select(.focused)) as $c
+  | select($c.type == "con" and $c.fullscreen_mode == 0)
+  | select($p.layout == "splith" or $p.layout == "splitv")
+  | (if $c.rect.width > $c.rect.height then "splith" else "splitv" end)
+  | select(. != $p.layout)'
+
+swaymsg -t subscribe -m '["window"]' |
+  jq --unbuffered -r 'select(.change == "focus" or .change == "move") | .change' |
+  while read -r _; do
+    cmd=$(swaymsg -t get_tree | jq -r "$want") || continue
+    if [ -n "$cmd" ]; then swaymsg "$cmd" >/dev/null || true; fi
+  done

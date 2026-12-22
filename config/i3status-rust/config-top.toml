@@ -6,13 +6,6 @@ icons = "material-nf"
 
 [theme]
 theme = "native"
-# Culorile stărilor (folosite de blocul battery)
-[theme.overrides]
-idle_fg = "#ebdbb2"
-good_fg = "#689d6a"
-info_fg = "#b8bb26"
-warning_fg = "#fabd2f"
-critical_fg = "#fb4934"
 
 # --- Time tracker compact (vizibil doar când rulează) ---
 [[block]]
@@ -68,19 +61,14 @@ format = " $layout "
 "English (US)" = "US"
 "Romanian (standard)" = "RO"
 
-# --- Baterie (UPower, pe evenimente; culori: >59 verde, 30-59 lime, 15-29 galben, <15 roșu) ---
+# --- Baterie (iconiță colorată: verde >= 60%, lime 30-59%, galben 15-29%, roșu < 15%) ---
+# battery-bar rulează permanent și scrie o linie la 5 s; tot el trimite notificările.
 [[block]]
-block = "battery"
-driver = "upower"
-device = "DisplayDevice"
-format = " $icon $percentage "
-full_format = " $icon $percentage "
-not_charging_format = " $icon $percentage "
-missing_format = ""
-good = 59
-info = 59
-warning = 29
-critical = 14
+block = "custom"
+command = "battery-bar"
+persistent = true
+hide_when_empty = true
+format = " $text.pango-str() "
 
 [[block.click]]
 button = "left"

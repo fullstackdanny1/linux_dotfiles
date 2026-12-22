@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# n4r77 setup v3.2.0 — instalare pe Fedora sau Debian/Ubuntu.
+# n4r77 setup v3.3.0 — instalare pe Fedora sau Debian/Ubuntu.
 #
 #   ./install.sh [--only system|user|configs]
 #
@@ -189,12 +189,17 @@ switch_home() {
   nix_cmd run ".#default" -- switch --flake ".#n4r77"
 
   # Aplicațiile din Nix care folosesc OpenGL/Vulkan au nevoie de driverele GPU
-  # expuse în /run/opengl-driver pe distribuții non-NixOS.
-  local setup
-  setup=$(readlink -f "$HOME/.nix-profile/bin/non-nixos-gpu-setup" 2>/dev/null || true)
-  if [ -n "$setup" ] && [ -x "$setup" ]; then
+  # expuse în /run/opengl-driver pe distribuții non-NixOS. Fără ele pornesc greu,
+  # pe randare software. Profilul home-manager poate fi în oricare din cele două locuri.
+  local p setup=""
+  for p in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/home-manager/home-path"; do
+    if [ -x "$p/bin/non-nixos-gpu-setup" ]; then setup=$(readlink -f "$p/bin/non-nixos-gpu-setup"); break; fi
+  done
+  if [ -n "$setup" ]; then
     say "Drivere GPU pentru aplicațiile din Nix"
     sudo "$setup"
+  else
+    warn "non-nixos-gpu-setup nu a fost găsit; aplicațiile GUI din Nix vor folosi randare software"
   fi
 }
 

@@ -74,6 +74,7 @@ bindsym $mod+Shift+r reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 'session logout'
 
 # Layout and window state
+# Împărțirea e automată (autosplit, ca în Hyprland); Super+e o inversează manual.
 bindsym $mod+e split toggle
 bindsym $mod+f fullscreen toggle
 bindsym $mod+v floating toggle
@@ -158,14 +159,8 @@ bindsym $mod+Shift+0 move container to workspace number 10
 # Un singur proces foot; ferestrele noi (footclient) se deschid instant.
 # exec_always + pgrep: Super+Shift+r îl repornește dacă a căzut.
 exec_always pgrep -x foot >/dev/null || foot --server
-exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
-exec sh -c 'if command -v gsettings >/dev/null 2>&1; then gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"; gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"; gsettings set org.gnome.desktop.interface cursor-theme "Bibata-Modern-Classic"; gsettings set org.gnome.desktop.interface cursor-size 24; gsettings set org.gnome.desktop.interface font-name "JetBrainsMono Nerd Font 11"; fi'
-exec polkit-agent
-exec mako
-exec swayosd-server --top-margin 0.5
-exec gammastep
-exec swayidle -w -C ~/.config/swayidle/config
-exec battery-watch
+# Restul pornește în ordine din session-start (mediu D-Bus → temă GTK → daemoni, autosplit)
+exec session-start
 
 # Resize mode
 mode "resize" {

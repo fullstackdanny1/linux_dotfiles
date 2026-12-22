@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Bateria în bară: iconiță colorată + procent. Rulează permanent (i3status-rs,
+# persistent = true) și scrie o linie la fiecare 5 s, citind sysfs fără procese noi.
+# Notifică o dată la 15% și o dată la 5%; oprirea la nivel critic o face UPower.
+set -euo pipefail
+
+GREEN=689d6a LIME=b8bb26 YELLOW=fabd2f RED=fb4934
+
+bat=$(find /sys/class/power_supply -maxdepth 1 -name 'BAT*' -print -quit)
+[ -n "$bat" ] || exit 0
+
+warned=100
+while :; do
+  read -r cap <"$bat/capacity"
+  read -r status <"$bat/status"
+
+  case "$status" in
+    Charging) color=$GREEN glyph=󰂄 ;;
+    Full | "Not charging") color=$GREEN glyph=󰁹 ;;
+    *)
+      if [ "$cap" -ge 60 ]; then color=$GREEN glyph=󰁹
+      elif [ "$cap" -ge 30 ]; then color=$LIME glyph=󰂀
+      elif [ "$cap" -ge 15 ]; then color=$YELLOW glyph=󰁾
+      else color=$RED glyph=󰁺
+      fi
+      ;;
+  esac
+  printf "<span color='#%s'>%s</span> %s%%\n" "$color" "$glyph" "$cap"
+
+  if [ "$status" != Discharging ]; then
+    warned=100
+  elif [ "$cap" -le 5 ] && [ "$warned" -gt 5 ]; then
+    notify-send -u critical --app-name=battery --icon=battery-caution \
+      "Baterie critică ($cap%)" "Conectează încărcătorul acum."
+    warned=5
+  elif [ "$cap" -le 15 ] && [ "$warned" -gt 15 ]; then
+    notify-send -u normal --app-name=battery --icon=battery-low \
+      "Baterie scăzută ($cap%)" "Conectează încărcătorul."
+    warned=15
+  fi
+
+  sleep 5
+done

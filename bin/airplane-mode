@@ -12,12 +12,12 @@ RFKILL_SYSFS="${AIRPLANE_MODE_RFKILL_SYSFS:-/sys/class/rfkill}"
 # Pentru fiecare radio wlan/bluetooth: „tip soft hard" (1 = blocat).
 radios() {
   local dev type soft hard
+  # `read` în loc de `cat`: niciun proces nou (meniul de control așteaptă după asta)
   for dev in "$RFKILL_SYSFS"/rfkill*; do
-    [ -r "$dev/type" ] || continue
-    type=$(cat "$dev/type")
+    read -r type <"$dev/type" 2>/dev/null || continue
     case "$type" in wlan | bluetooth) ;; *) continue ;; esac
-    soft=$(cat "$dev/soft" 2>/dev/null || echo 0)
-    hard=$(cat "$dev/hard" 2>/dev/null || echo 0)
+    read -r soft <"$dev/soft" 2>/dev/null || soft=0
+    read -r hard <"$dev/hard" 2>/dev/null || hard=0
     echo "$type $soft $hard"
   done
 }

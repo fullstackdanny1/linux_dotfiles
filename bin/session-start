@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Pornirea sesiunii, în ordine (sway rulează liniile `exec` în paralel):
+#   1. mediul ajunge la D-Bus/systemd: portalurile (xdg-desktop-portal-gtk) au nevoie de
+#      WAYLAND_DISPLAY, altfel aplicațiile GTK așteaptă după ele zeci de secunde la deschidere
+#   2. tema GTK (gsettings)
+#   3. abia apoi daemonii; se opresc singuri odată cu sway
+set -uo pipefail
+
+dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK \
+  XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
+
+if command -v gsettings >/dev/null; then
+  gs() { gsettings set org.gnome.desktop.interface "$@"; }
+  gs color-scheme prefer-dark
+  gs gtk-theme adw-gtk3-dark
+  gs icon-theme Papirus-Dark
+  gs cursor-theme Bibata-Modern-Classic
+  gs cursor-size 24
+  gs font-name "JetBrainsMono Nerd Font 11"
+fi
+
+mako &
+polkit-agent &
+swayosd-server --top-margin 0.5 &
+gammastep &
+swayidle -w -C "$HOME/.config/swayidle/config" &
+autosplit &

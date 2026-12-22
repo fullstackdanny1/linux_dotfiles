@@ -1,4 +1,4 @@
-# n4r77 setup v3.2.0
+# n4r77 setup v3.3.0
 
 Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
@@ -70,7 +70,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 ## Aspect
 
-- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); direcția se schimbă manual cu `Super+e`.
+- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); direcția se alege automat, ca în Hyprland: fereastra nouă se deschide pe latura lungă a celei focalizate (`bin/autosplit`); `Super+e` o inversează manual până la următoarea schimbare de focus.
 - Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (blocul `battery` din i3status-rust prin UPower: verde > 59%, lime 30–59%, galben 15–29%, roșu < 15%), ora & data.
 - Terminal: un singur `foot --server` pornit de sway; `footclient` (Super+Enter, popup-uri, scratchpad, muzică, `ts`) deschide ferestre instant. Dacă serverul cade, `Super+Shift+r` îl repornește.
@@ -93,7 +93,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
 - `config/gtk-3.0/gtk.css` și `config/gtk-4.0/gtk.css` (culoarea de accent GTK)
 - `etc/greetd/config.toml` (tema tuigreet)
-- `config/i3status-rust/config-top.toml`, `[theme.overrides]` (culorile treptelor bateriei)
+- `bin/battery-bar` (culorile treptelor bateriei)
 
 ## Taste
 
@@ -112,7 +112,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
 | `Super+Shift+e` | logout (cu confirmare swaynag) |
 | `Super+Space` | US ⇄ RO |
-| `Super+e` | schimbă direcția următorului split (`split toggle`) |
+| `Super+e` | inversează direcția următorului split (altfel e automată) |
 | `Super+f` | fullscreen |
 | `Super+v` | floating toggle |
 | `Super+Tab` | focus tiling ⇄ floating |
@@ -221,9 +221,9 @@ din syncthing (http://127.0.0.1:8384).
 
 | Timp | Acțiune |
 |---|---|
-| 4:30 | ecranul se estompează (`brightnessctl`) |
+| 4:50 | ecranul se estompează, ca avertizare (`brightnessctl`) |
 | 5:00 | lock (`session lock`) |
-| 5:30 | ecranul se stinge (`output * power off`) |
+| 8:00 | ecranul se stinge (`output * power off`) |
 | 15:00 | suspend, doar pe baterie (`idle-suspend`) |
 
 ## Per laptop
@@ -240,12 +240,27 @@ Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentr
 
 ## Baterie
 
-- Bara: blocul `battery` (UPower, actualizat pe evenimente, fără scripturi).
-- Notificări: `battery-watch` (pornit de sway) anunță o dată la 15% și la 5%, verificând la fiecare minut.
+- Bara: `battery-bar` rulează permanent (bloc custom cu `persistent = true`) și scrie la 5 s iconița colorată (verde ≥ 60%, lime 30–59%, galben 15–29%, roșu < 15%) și procentul, citind sysfs fără procese noi.
+- Notificări: tot `battery-bar`, câte una la 15% și la 5% pe descărcare.
 - Nivel critic: îl gestionează UPower (`CriticalPowerAction` în `/etc/UPower/UPower.conf`, implicit la câteva procente).
 - Click pe baterie: `battery-status` (stare și timp estimat).
 
+## Pornirea sesiunii
+
+Sway rulează liniile `exec` în paralel, așa că pornirea stă în `bin/session-start`, în ordine:
+mediul ajunge întâi la D-Bus/systemd (portalurile au nevoie de `WAYLAND_DISPLAY`; altfel
+aplicațiile GTK pot aștepta zeci de secunde la deschidere), apoi tema GTK, apoi daemonii
+(mako, polkit, swayosd, gammastep, swayidle, autosplit).
+
 ## Changelog
+
+- **v3.3.0**:
+  - Împărțire automată ca în Hyprland (`bin/autosplit`, bash + jq pe evenimentele sway).
+  - Idle: lock la 5:00, ecran negru la 8:00 (avertizare estompată la 4:50).
+  - Bateria: iconița colorată revine, printr-un singur proces permanent care face și notificările (`battery-watch` șters).
+  - `bin/session-start`: pornire ordonată, ca aplicațiile GUI să nu aștepte după portaluri.
+  - `airplane-mode`: citește rfkill fără procese noi (meniul de control apare mai repede).
+  - `install.sh`: găsește `non-nixos-gpu-setup` și în profilul home-manager din `~/.local/state`, și avertizează dacă lipsește.
 
 - **v3.2.0** (simplitate și viteză):
   - `foot --server` + `footclient`: terminalele și popup-urile se deschid instant.

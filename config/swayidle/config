@@ -1,6 +1,7 @@
-timeout 270 'brightnessctl -s set 10%' resume 'brightnessctl -r'
+# 4:50 avertizare (ecran estompat), 5:00 lock, 8:00 ecran negru, 15:00 suspend (doar pe baterie)
+timeout 290 'brightnessctl -s set 10%' resume 'brightnessctl -r'
 timeout 300 'session lock'
-timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
+timeout 480 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
 timeout 900 'idle-suspend'
 before-sleep 'session lock'
 lock 'session lock'
