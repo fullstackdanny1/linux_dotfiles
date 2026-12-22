@@ -9,13 +9,14 @@ menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "$
 ap_state=$(airplane-mode state 2>/dev/null || echo off)
 power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
 
-if pgrep -u "$(id -u)" -x gammastep >/dev/null 2>&1; then
+# Fără -x: Nix redenumește procesul în „.gammastep-wrapped”.
+if pgrep -u "$(id -u)" gammastep >/dev/null 2>&1; then
   nl_state="on"
 else
   nl_state="off"
 fi
 
-if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
+if grep -qx 'do-not-disturb' <<<"$(makoctl mode 2>/dev/null)"; then
   dnd_state="on"
 else
   dnd_state="off"
@@ -35,9 +36,9 @@ choice=$(printf '%s\n' \
   menu control 10) || exit 0
 
 case "$choice" in
-  '󰖩  Wi-Fi') popup wifi impala ;;
-  '󰂯  Bluetooth') popup bluetooth bluetui ;;
-  '󰕾  Audio') popup audio pulsemixer ;;
+  '󰖩  Wi-Fi') popup popup-wifi kill impala ;;
+  '󰂯  Bluetooth') popup popup-bluetooth kill bluetui ;;
+  '󰕾  Audio') popup popup-audio kill wiremix ;;
   '󰁹  Profil energie'*)
     current="$power_state"
     profile=$(printf '%s\n' \
@@ -50,7 +51,7 @@ case "$choice" in
     ;;
   '󰖔  Night light'*)
     if [ "$nl_state" = "on" ]; then
-      pkill -u "$(id -u)" -x gammastep 2>/dev/null || true
+      pkill -u "$(id -u)" gammastep 2>/dev/null || true
       notify-send -u low --app-name=gammastep --icon=weather-clear-night \
         "Night light oprit" "Ecranul a revenit la culorile normale"
     else
@@ -76,40 +77,16 @@ case "$choice" in
     airplane-mode toggle
     ;;
   '󰍹  Monitor sistem')
-    popup sysmon btop
+    popup popup-sysmon kill btop
     ;;
   '󰌌  Cheatsheet / Scurtături')
-    # Cheatsheet rapid într-un popup btop-like: scurtăturile esențiale
-    cheatsheet=$(printf '%s\n' \
-      '--- Aplicații ---' \
-      'Mod+Return       Terminal (foot)' \
-      'Mod+d            Launcher (fuzzel)' \
-      'Mod+b            Browser (firefox)' \
-      'Mod+m            Muzică (rmpc pe ws 10)' \
-      'Mod+c            Control Center' \
-      'Mod+p            Power Menu' \
-      'Mod+`            Scratchpad Terminal' \
-      'Mod+Shift+p      Sesiune de lucru tmux (ts)' \
-      '' \
-      '--- Navigare ---' \
-      'Mod+h/j/k/l      Focus stânga/jos/sus/dreapta' \
-      'Mod+Shift+h/j/k/l Mută fereastra' \
-      'Mod+1..9, 0      Schimbă workspace-ul' \
-      'Mod+Shift+1..9, 0 Mută pe workspace' \
-      'Mod+f            Fullscreen toggle' \
-      'Mod+v            Floating toggle' \
-      'Mod+q            Închide fereastra' \
-      '' \
-      '--- Capturi & Media ---' \
-      'Print            Captură tot ecranul' \
-      'Shift+Print      Captură zonă (salvare directă)' \
-      'Mod+Print / Mod+s Captură cu adnotare (satty)' \
-      'Mod+w / Shift+b / a  Wi-Fi / BT / Audio' \
-      'Mod+Escape       Blocare ecran (lock)')
-    echo "$cheatsheet" | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder shortcuts --lines 20 >/dev/null
+    # Generat din configul sway, deci mereu la zi (workspace-urile 1-10 sunt omise)
+    # shellcheck disable=SC2016
+    sed -nE '/^bindsym/{/[+][0-9] /d; s/^bindsym (--locked )?//; s/\$mod/Super/; s/ exec / /; p}' \
+      ~/.config/sway/config | awk '{ key = $1; $1 = ""; printf "%-24s%s\n", key, $0 }' |
+      fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder shortcuts --lines 20 --width 70 >/dev/null || true
     ;;
   '󰔛  Time tracking')
     timer pick
-    pkill -SIGRTMIN+1 i3status-rs || true
     ;;
 esac

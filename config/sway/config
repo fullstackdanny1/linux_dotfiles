@@ -65,8 +65,8 @@ bindsym $mod+b exec firefox
 # Menus and tools
 bindsym $mod+c exec control-center
 bindsym $mod+p exec power-menu
-bindsym $mod+m exec music
-bindsym $mod+t exec timer
+bindsym $mod+m workspace number 10; exec popup rmpc focus rmpc
+bindsym $mod+t exec timer pick
 bindsym $mod+Escape exec session lock
 
 # Sway system
@@ -91,14 +91,14 @@ bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
 
 # Scratchpad
-bindsym $mod+grave exec scratch-term
+bindsym $mod+grave exec popup scratchpad 'scratchpad show'
 bindsym $mod+minus scratchpad show
 bindsym $mod+Shift+minus move scratchpad
 
 # Quick popups
-bindsym $mod+w exec popup wifi impala
-bindsym $mod+Shift+b exec popup bluetooth bluetui
-bindsym $mod+a exec popup audio pulsemixer
+bindsym $mod+w exec popup popup-wifi kill impala
+bindsym $mod+Shift+b exec popup popup-bluetooth kill bluetui
+bindsym $mod+a exec popup popup-audio kill wiremix
 
 # Dev workflow (tmux)
 bindsym $mod+Shift+p exec foot ts
@@ -163,6 +163,7 @@ exec polkit-agent
 exec mako
 exec swayosd-server --top-margin 0.5
 exec gammastep
+exec battery-warn
 exec swayidle -w -C ~/.config/swayidle/config
 
 # Resize mode

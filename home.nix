@@ -15,12 +15,12 @@
       impala
       bluetui
       wiremix
-      pulsemixer
       # media, luminozitate
       playerctl
       brightnessctl
       rmpc
       # utilitare & instrumente
+      power-profiles-daemon # doar comanda powerprofilesctl; serviciul e din distribuție
       jq
       starship
       timewarrior

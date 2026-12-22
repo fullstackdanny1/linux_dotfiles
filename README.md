@@ -1,4 +1,4 @@
-# n4r77 setup v3.1.0
+# n4r77 setup
 
 Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
@@ -23,7 +23,7 @@ config/
   helix/          config.toml și themes/dotfiles.toml
   starship.toml   prompt shell pe două rânduri cu glife inline
   btop/           btop.conf și themes/dotfiles.theme
-  gtk-3.0/, 4.0/  settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
+  gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, funcția sleep, variabile sesiune)
 system/
@@ -48,19 +48,21 @@ Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
    swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
-   power-profiles-daemon, lxqt-policykit, portals (wlr, gtk), podman, distrobox.
+   power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
+   firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
-3. **Fișiere de sistem și servicii**: `/etc/greetd/config.toml`,
-   `/usr/local/bin/sway-session` (backup `*.orig`), iwd (ca backend pentru
-   NetworkManager, dacă există), bluetooth, power-profiles-daemon, greetd ca
-   display manager.
+3. **Fișiere de sistem**: `/etc/greetd/config.toml`, `/usr/local/bin/sway-session`
+   și pragurile de baterie din `/etc/UPower/UPower.conf` (backup `*.orig`).
 4. **Pachetele din Nix**: `home-manager switch --flake .#n4r77` și driverele
    GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
 5. **Legarea configurilor**: se creează symlink-uri din `config/` către `~/.config/`,
    din `bin/` către `~/.local/bin/`, iar wallpaper-ul este linkat în `~/.config/wallpaper.png`.
    Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup`.
    Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
+6. **Servicii**: iwd (ca backend pentru NetworkManager, dacă există), bluetooth,
+   profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
+   că trecerea pe iwd poate întrerupe Wi-Fi-ul.
 
 După modificări în fișierele de configurare din `config/sway/`:
 - Pentru Sway: `Super+Shift+r` (reload instantaneu, fișierele fiind symlink-uri live).
@@ -79,7 +81,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 Există o singură temă configurată implicit (**Gruvbox dark hard**), iar paleta de culori este scrisă direct în fișierele de configurare. Dacă dorești să o personalizezi, culorile sunt definite în:
 
 - `config/sway/config` (borduri ferestre, culori swaybar)
-- `config/i3status-rust/config-top.toml` (iconițe colorate Pango în bară)
+- `config/i3status-rust/config-top.toml` (iconițele din bară și treptele bateriei)
 - `config/foot/foot.ini` (culorile terminalului și transparența)
 - `config/fuzzel/fuzzel.ini` (paleta meniului de lansare)
 - `config/mako/config` (notificări)
@@ -89,9 +91,8 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/helix/themes/dotfiles.toml` (tema editorului)
 - `config/starship.toml` (promptul shell)
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
-- `config/gtk-3.0/gtk.css` și `config/gtk-4.0/gtk.css` (culoarea de accent GTK)
+- `config/gtk-3.0/gtk.css`, folosit și de GTK 4 prin symlink (culoarea de accent GTK)
 - `etc/greetd/config.toml` (tema tuigreet)
-- `bin/battery-bar` (culorile treptelor bateriei)
 
 ## Taste
 
@@ -104,7 +105,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Timer) |
 | `Super+p` | meniu power |
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
-| `Super+t` | time tracking |
+| `Super+t` | time tracking: alegi proiectul și pornește timerul |
 | `Super+Shift+p` | proiect: sesiune tmux cu Helix (vezi „Workflow de programare”) |
 | `Super+Escape` | lock (swaylock) |
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
@@ -225,6 +226,11 @@ din syncthing (http://127.0.0.1:8384).
 | 5:30 | ecranul se stinge (`output * power off`) |
 | 15:00 | suspend, doar pe baterie (`idle-suspend`) |
 
+## Baterie
+
+Notificări la 29%, 14% și 6% (`bin/battery-warn`). La 6% UPower oprește laptopul
+după 20 de secunde, dacă nu conectezi încărcătorul. Pragurile sunt în `/etc/UPower/UPower.conf`.
+
 ## Per laptop
 
 Setările specifice hardware-ului se editează direct în fișierele simple de config:
@@ -236,22 +242,3 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
 Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și calea din `lock()` din `bin/session` (swaylock primește imaginea prin `-i`). Fișierul nu mai este dependent de git store.
-
-## Changelog
-
-- **v3.1.0**:
-  - Meniul power repornit: opțiunea `exit-on-keyboard-focus-loss=no` din `fuzzel.ini` avea numele greșit (`no-exit-...` e doar flag de linie de comandă), iar `timer` nu găsea baza timewarrior în sesiunea sway și rămânea blocat, deci și `session lock/suspend` rămâneau blocate.
-  - `session` și `power-menu` simplificate: lock cu `swaylock -f`, erorile apar ca notificare.
-  - `airplane-mode` rescris pe starea rfkill (de la ~240 la ~80 de linii), fără fișier de stare.
-  - Fără workspace-uri cu bilute (`1:1`), fără `kanshi`, fără `python3`/`swaybg` în Nix, fără `dconf.settings` (tema GTK se aplică la login din sway), fără `bin/bluetooth-status`.
-  - `gaps outer -1` și `swayosd --top-margin 0.5` restaurate; reguli duplicate din sway scoase.
-  - `btop.conf` minimal (tema `dotfiles`, nu mai e rescris de btop).
-  - `install.sh`: legare pe fișiere (fără legături imbricate), pachete lipsă (`swayidle`, `swaybg`, `upower`, `gsettings`), home-manager din `flake.lock`.
-
-- **v3.0.0**:
-  - Migrarea configurațiilor din module Nix în fișiere statice sub `config/`.
-  - Eliminarea dependenței de Stylix și a opțiunilor `dotfiles.*`.
-  - Migrarea scripturilor din `home/scripts/*.sh` în `bin/` ca executabile de sine stătătoare conforme cu `shellcheck`.
-  - Simplificarea `flake.nix` și reducerea `home/` la un singur `home.nix` curat pentru pachete.
-  - Eliminarea `system/default.nix` și generării statice din Nix; fișierele de sistem sunt gestionate direct în `system/` și `etc/`.
-  - Scoaterea temei light și a ramurilor fără wallpaper: se folosește exclusiv Gruvbox dark hard.

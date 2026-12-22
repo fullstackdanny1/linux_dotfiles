@@ -2,7 +2,7 @@
 # Notificare rapidă cu starea bateriei (declanșată la click pe modulul de baterie)
 set -euo pipefail
 
-info=$(upower -i /org/freedesktop/UPower/devices/battery_BAT1 2>/dev/null || upower -i "$(upower -e 2>/dev/null | grep -i battery | head -n1)" 2>/dev/null || true)
+info=$(upower -i /org/freedesktop/UPower/devices/DisplayDevice 2>/dev/null || true)
 
 if [ -z "$info" ]; then
   notify-send --app-name=battery "Baterie" "Informațiile despre baterie nu sunt disponibile."

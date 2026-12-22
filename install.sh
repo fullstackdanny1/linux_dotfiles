@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# n4r77 setup v3.1.0 — instalare.
+# n4r77 setup — instalare.
 #
 #   ./install.sh [--distro fedora|debian|arch] [--only system|user|configs] [--configs]
 #
-# Fără --distro (exceptând --only configs / --configs), scriptul întreabă
+# Fără --distro (exceptând --only user și --only configs), scriptul întreabă
 # distribuția (cea detectată e sugestia implicită).
 #
 #   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
 #      pipewire, git, …), doar dacă lipsesc
 #   2. Nix, dacă lipsește
-#   3. /etc/greetd/config.toml și /usr/local/bin/sway-session, serviciile
+#   3. fișiere de sistem: greetd, sway-session, pragurile UPower
 #   4. pachetele din Nix (home-manager switch)
 #   5. legarea configurilor (symlink-uri)
+#   6. serviciile (la final, pentru că trecerea pe iwd poate întrerupe Wi-Fi-ul)
 #
 # Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
 set -euo pipefail
@@ -23,7 +24,7 @@ distro=""
 only=""
 
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
@@ -92,7 +93,7 @@ choose() {
 
 case "$only" in "" | system | user | configs) ;; *) usage ;; esac
 
-if [ "$only" != configs ]; then
+if [ "$only" != configs ] && [ "$only" != user ]; then
   [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
   case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
 fi
@@ -117,7 +118,7 @@ packages=(
   "iwd|iwd|iwd"
   "bluez|bluez|bluez"
   "-|-|bluez-utils"
-  "power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
+  "tuned-ppd/power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
   "upower|upower|upower"
   "glib2|libglib2.0-bin|glib2"
   "gsettings-desktop-schemas|gsettings-desktop-schemas|gsettings-desktop-schemas"
@@ -125,6 +126,7 @@ packages=(
   "-|rfkill|-"
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
   "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
+  "firefox|firefox-esr/firefox|firefox"
   "podman|podman|podman"
   "distrobox|distrobox|distrobox"
 )
@@ -141,7 +143,7 @@ distro_index() {
 pkg_installed() {
   case "$distro" in
     fedora) rpm -q "$1" >/dev/null 2>&1 ;;
-    debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed" ;;
+    debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep "install ok installed" >/dev/null ;;
     arch) pacman -Q "$1" >/dev/null 2>&1 ;;
   esac
 }
@@ -157,7 +159,7 @@ pkg_install() {
 pkg_refresh() {
   case "$distro" in
     debian) sudo apt-get update ;;
-    arch) sudo pacman -Sy ;;
+    arch) sudo pacman -Syu --noconfirm ;; # -Sy singur ar face upgrade parțial
     fedora) : ;;
   esac
 }
@@ -180,7 +182,6 @@ install_packages() {
   local idx line name
   idx=$(distro_index)
   say "Pachete din sistem ($distro)"
-  pkg_refresh
   local todo=()
   for line in "${packages[@]}"; do
     name=$(field "$line" "$idx")
@@ -192,6 +193,7 @@ install_packages() {
     return
   fi
   echo "  de instalat: ${todo[*]}"
+  pkg_refresh
   # întâi toate odată (prima variantă din fiecare); dacă eșuează, pe rând,
   # cu alternativele, ca să vedem exact ce lipsește
   local first=()
@@ -243,7 +245,7 @@ greeter_user() {
 }
 
 install_system_files() {
-  say "Fișiere de sistem (greetd, sway-session)"
+  say "Fișiere de sistem (greetd, sway-session, UPower)"
   sudo install -Dm755 system/sway-session /usr/local/bin/sway-session
   echo "  /usr/local/bin/sway-session"
 
@@ -253,6 +255,22 @@ install_system_files() {
   sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml
   sudo sed -i "s/@GREETER_USER@/$(greeter_user)/" /etc/greetd/config.toml
   echo "  /etc/greetd/config.toml"
+
+  # La 6% UPower așteaptă 20 s, apoi oprește laptopul (renunță dacă pui încărcătorul).
+  # Edităm fișierul principal: UPower.conf.d e citit abia de la versiunea 1.91.
+  local conf=/etc/UPower/UPower.conf
+  if [ -f "$conf" ]; then
+    [ -e "$conf.orig" ] || sudo cp -a "$conf" "$conf.orig"
+    sudo sed -i -E \
+      -e 's/^UsePercentageForPolicy=.*/UsePercentageForPolicy=true/' \
+      -e 's/^PercentageLow=.*/PercentageLow=29/' \
+      -e 's/^PercentageCritical=.*/PercentageCritical=14/' \
+      -e 's/^PercentageAction=.*/PercentageAction=6/' \
+      -e 's/^CriticalPowerAction=.*/CriticalPowerAction=PowerOff/' "$conf"
+    echo "  $conf"
+  else
+    warn "$conf lipsește; oprirea la baterie critică rămâne pe valorile implicite"
+  fi
 }
 
 configure_services() {
@@ -273,7 +291,10 @@ configure_services() {
   fi
 
   sudo systemctl enable --now bluetooth || warn "bluetooth nu a putut fi pornit"
-  sudo systemctl enable --now power-profiles-daemon || warn "power-profiles-daemon nu a putut fi pornit"
+  local ppd=power-profiles-daemon
+  if [ "$distro" = fedora ] && pkg_installed tuned-ppd; then ppd=tuned-ppd; fi
+  sudo systemctl enable --now "$ppd" || warn "$ppd nu a putut fi pornit"
+  sudo systemctl restart upower || warn "upower nu a putut fi repornit"
 
   # greetd devine display manager-ul (înlocuiește gdm/sddm/lightdm).
   sudo systemctl enable --force greetd
@@ -330,7 +351,7 @@ link_configs() {
     mkdir -p "$(dirname "$dest")"
     if [ -e "$dest" ] && [ ! -L "$dest" ]; then mv "$dest" "$dest.backup"; fi
     ln -sfn "$file" "$dest"
-  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o -type f -print0)
+  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o ! -type d -print0)
 
   # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
@@ -361,7 +382,7 @@ summary() {
     say "Gata: configuri actualizate"
     return
   fi
-  say "Gata: n4r77 ($distro)"
+  say "Gata: n4r77${distro:+ ($distro)}"
   if [ ${#missing_pkgs[@]} -gt 0 ]; then
     warn "Nu s-au putut instala din $distro: ${missing_pkgs[*]}"
     warn "Instalează-le manual, apoi rulează din nou scriptul."
@@ -383,7 +404,6 @@ if [ "$only" != user ]; then
   install_packages
   install_nix
   install_system_files
-  configure_services
 else
   install_nix
 fi
@@ -391,4 +411,5 @@ if [ "$only" != system ]; then
   switch_home
   link_configs
 fi
+if [ "$only" != user ]; then configure_services; fi
 summary

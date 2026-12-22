@@ -1,0 +1,25 @@
+# Changelog
+
+- **v3.2.0**:
+  - Reparat: `Super+t` deschide alegerea proiectului; Night light își vede corect starea și se poate opri din meniu; proiectele cu spații în nume apar întregi.
+  - Bateria: blocul nativ din i3status-rust în locul `battery-bar`; avertizările sunt în `battery-warn`, iar oprirea la 6% o face UPower (nu mai e anulată de un reload sway).
+  - Bara: nu deranja, modul avion și timerul se actualizează prin semnal, nu prin interogare la 1-2 secunde.
+  - `music` și `scratch-term` unite în `popup`; `pulsemixer` scos (rămâne `wiremix`); cheatsheet-ul se generează din configul sway; gtk-4.0 e symlink la gtk-3.0.
+  - `install.sh`: serviciile se configurează la final, `pacman -Syu`, `tuned-ppd` pe Fedora, Firefox inclus, `--only user` nu mai întreabă distribuția.
+
+- **v3.1.0**:
+  - Meniul power repornit: opțiunea `exit-on-keyboard-focus-loss=no` din `fuzzel.ini` avea numele greșit (`no-exit-...` e doar flag de linie de comandă), iar `timer` nu găsea baza timewarrior în sesiunea sway și rămânea blocat, deci și `session lock/suspend` rămâneau blocate.
+  - `session` și `power-menu` simplificate: lock cu `swaylock -f`, erorile apar ca notificare.
+  - `airplane-mode` rescris pe starea rfkill (de la ~240 la ~80 de linii), fără fișier de stare.
+  - Fără workspace-uri cu bilute (`1:1`), fără `kanshi`, fără `python3`/`swaybg` în Nix, fără `dconf.settings` (tema GTK se aplică la login din sway), fără `bin/bluetooth-status`.
+  - `gaps outer -1` și `swayosd --top-margin 0.5` restaurate; reguli duplicate din sway scoase.
+  - `btop.conf` minimal (tema `dotfiles`, nu mai e rescris de btop).
+  - `install.sh`: legare pe fișiere (fără legături imbricate), pachete lipsă (`swayidle`, `swaybg`, `upower`, `gsettings`), home-manager din `flake.lock`.
+
+- **v3.0.0**:
+  - Migrarea configurațiilor din module Nix în fișiere statice sub `config/`.
+  - Eliminarea dependenței de Stylix și a opțiunilor `dotfiles.*`.
+  - Migrarea scripturilor din `home/scripts/*.sh` în `bin/` ca executabile de sine stătătoare conforme cu `shellcheck`.
+  - Simplificarea `flake.nix` și reducerea `home/` la un singur `home.nix` curat pentru pachete.
+  - Eliminarea `system/default.nix` și generării statice din Nix; fișierele de sistem sunt gestionate direct în `system/` și `etc/`.
+  - Scoaterea temei light și a ramurilor fără wallpaper: se folosește exclusiv Gruvbox dark hard.
