@@ -1,4 +1,5 @@
-/* Gruvbox dark hard; imaginea de fundal e dată de bin/session */
+/* Gruvbox dark hard: inel cu ceas peste wallpaper-ul blurat (wallpapers/lock.jpg).
+   Atenție: o fereastră mai înaltă decât ecranul face gtklock să pice, deci fără margini mari. */
 window {
   background-size: cover;
   background-position: center;
@@ -7,41 +8,44 @@ window {
   font-family: "JetBrainsMono Nerd Font";
 }
 
+/* înălțimea + padding = lățimea, ca inelul să rămână rotund */
 #window-box {
-  background-color: #1d2021;
-  border: 1px solid #689d6a;
-  padding: 32px 48px;
+  min-width: 385px;
+  min-height: 265px;
+  padding-top: 120px;
+  border: 8px solid #3c3836;
+  border-radius: 50%;
+  background-color: rgba(29, 32, 33, 0.85);
 }
+
+/* verde când tastezi parola */
+window.focused:not(.hidden) #window-box { border-color: #689d6a; }
 
 window #clock-label,
-window.focused:not(.hidden) #clock-label {
-  font-size: 72pt;
-  font-weight: bold;
-}
+window.focused:not(.hidden) #clock-label { font-size: 48pt; }
 
 window #date-label,
-window.focused:not(.hidden) #date-label {
-  font-size: 14pt;
-  color: #bdae93;
+window.focused:not(.hidden) #date-label { font-size: 13pt; color: #bdae93; }
+
+/* doar câmpul de parolă: Enter deblochează */
+#input-label,
+#unlock-button {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  font-size: 0;
+  opacity: 0;
 }
 
 #input-field {
+  margin: 0 60px;
   background: #282828;
   color: #ebdbb2;
   border: 1px solid #665c54;
   border-radius: 0;
   box-shadow: none;
-}
-
-#input-field:focus { border-color: #689d6a; }
-
-#unlock-button {
-  background: #689d6a;
-  color: #1d2021;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  text-shadow: none;
 }
 
 #warning-label { color: #fabd2f; }

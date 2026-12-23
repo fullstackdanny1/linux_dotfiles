@@ -1,5 +1,10 @@
 # Changelog
 
+- **v3.6.0**:
+  - Ecranul de blocare: inel cu ceas peste wallpaper-ul blurat (`gtklock`); parola apare la prima tastă.
+  - Volum și luminozitate prin `mako` (`bin/osd`), fără `swayosd`; `satty` scos. Nimic din setup nu mai folosește GTK 4.
+  - Capturi: `Super+s` zonă, cu `Shift` ecran, cu `Ctrl` fereastră.
+
 - **v3.5.0**:
   - Ecran de blocare cu ceas și dată: `gtklock`, cu `swaylock` ca rezervă.
   - Meniul de control se deschide mai repede: profilul de energie se citește direct prin D-Bus, nu cu `powerprofilesctl` (Python, ~100 ms).

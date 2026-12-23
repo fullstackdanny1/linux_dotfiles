@@ -17,7 +17,6 @@ config/
   mako/           config (daemon notificări)
   gtklock/        config.ini și style.css (ecran de blocare cu ceas)
   swaylock/       config (rezerva, dacă gtklock nu pornește)
-  swayosd/        style.css (notificări de volum/luminozitate)
   swayidle/       config (gestiune idle/suspend/lock)
   gammastep/      config.ini (temperatură culoare zi/noapte)
   tmux/           tmux.conf (prefix, layout, aspect)
@@ -32,7 +31,7 @@ system/
   sway-session    pornește sway cu mediul Nix și ~/.local/bin în PATH
 etc/
   greetd/         config.toml (tuigreet)
-wallpapers/       wallpaper.png
+wallpapers/       wallpaper.png și lock.jpg (același, blurat)
 ```
 
 ## Instalare
@@ -76,7 +75,8 @@ După modificări în fișierele de configurare din `config/sway/`:
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
-- Lock (gtklock): wallpaper-ul ca fundal, cu ceas, dată și parolă în centru.
+- Lock (gtklock): wallpaper-ul blurat, un inel cu ceas și dată; câmpul de parolă apare când începi să tastezi.
+- Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
 ## Schimbarea temei
 
@@ -88,7 +88,6 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/fuzzel/fuzzel.ini` (paleta meniului de lansare)
 - `config/mako/config` (notificări)
 - `config/gtklock/style.css` și `config/swaylock/config` (ecranul de blocare)
-- `config/swayosd/style.css` (bara de progres OSD)
 - `config/tmux/tmux.conf` (bara de status și bordurile panourilor)
 - `config/helix/themes/dotfiles.toml` (tema editorului)
 - `config/starship.toml` (promptul shell)
@@ -126,8 +125,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | ``Super+` `` | terminal ascuns (scratchpad) |
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
 | `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
-| `Super+Shift+s` / `Super+Ctrl+s` / `Super+Alt+s` | captură zonă / ecran / fereastră (fișier și clipboard) |
-| `Super+s` | captură zonă cu adnotare GUI popup (satty) |
+| `Super+s` / `Super+Shift+s` / `Super+Ctrl+s` | captură zonă / ecran / fereastră (fișier și clipboard) |
 | `Super+Shift+v` | istoricul clipboard-ului (ultimele 100, ținut doar în RAM) |
 | `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
 
@@ -250,4 +248,8 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Este folosită de `sway` și de ecranul de blocare. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și calea din `lock()` din `bin/session` (variabila `bg`). Fișierul nu mai este dependent de git store.
+Pentru alt wallpaper, înlocuiește fișierul și refă varianta blurată pentru ecranul de blocare:
+
+```sh
+nix run nixpkgs#imagemagick -- wallpapers/wallpaper.png -blur 0x7 wallpapers/lock.jpg
+```

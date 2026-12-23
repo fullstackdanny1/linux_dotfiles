@@ -28,7 +28,6 @@
       udiskie
       grim
       slurp
-      satty
       libnotify
       fzf
       lazygit
@@ -38,7 +37,6 @@
       foot
       fuzzel
       mako
-      swayosd
       gammastep
       autotiling-rs
       btop

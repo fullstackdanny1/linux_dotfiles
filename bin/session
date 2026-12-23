@@ -17,7 +17,7 @@ on_unlock() {
 lock() {
   locked && return 0
   timer pause >/dev/null 2>&1 || true
-  local bg="$HOME/.config/wallpaper.png" ready="$XDG_RUNTIME_DIR/locked" pid
+  local bg="$HOME/.config/lock.jpg" ready="$XDG_RUNTIME_DIR/locked" pid
   rm -f "$ready"
   # Așteptăm confirmarea că ecranul e blocat (-L), ca suspend-ul să vină după lock.
   # Nu folosim `gtklock -d`: renunță după 1 s, chiar dacă blocarea încă pornește.
