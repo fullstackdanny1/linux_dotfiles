@@ -72,7 +72,7 @@ format = " $layout "
 block = "net"
 device = "^wl"
 interval = 5
-format = " $icon "
+format = " <span color='#458588'>$icon</span> "
 inactive_format = " <span color='#928374'>󰖪</span> "
 missing_format = ""
 
