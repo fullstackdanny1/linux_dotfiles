@@ -257,4 +257,4 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Are 3840x2160, fundalul terminalului (`#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --only system` (login-ul are o copie în `/etc/greetd/`).
+Are 3840x2160, fundal `#282828` (puțin mai deschis decât bara și terminalele, `#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --only system` (login-ul are o copie în `/etc/greetd/`).

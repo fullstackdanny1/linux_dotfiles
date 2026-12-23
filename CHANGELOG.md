@@ -1,5 +1,8 @@
 # Changelog
 
+- **v3.8.4**:
+  - Două tonuri: bara și terminalele închise (`#1d2021`, terminale 90% opace), wallpaper-ul puțin mai deschis (`#282828`). Workspace-ul curent e doar cu cifra verde.
+
 - **v3.8.3**:
   - Textul din wallpaper e centrat vizual, în spațiul de sub bară.
   - Bara: tot textul în același gri (`#bdae93`), doar ora e deschisă la culoare.
