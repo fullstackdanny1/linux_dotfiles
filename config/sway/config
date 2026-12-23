@@ -68,7 +68,6 @@ bindsym $mod+b exec firefox
 # Menus and tools
 bindsym $mod+c exec control-center
 bindsym $mod+p exec power-menu
-bindsym $mod+m workspace number 10; exec popup rmpc focus rmpc
 bindsym $mod+t exec timer pick
 bindsym $mod+Escape exec session lock
 
@@ -167,6 +166,8 @@ bindsym $mod+9 workspace number 9
 bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+0 move container to workspace number 10
+# După workspace-ul 1: sway pornește pe primul workspace din lista de taste
+bindsym $mod+m workspace number 10; exec popup rmpc focus rmpc
 
 # Startup services
 exec autostart
