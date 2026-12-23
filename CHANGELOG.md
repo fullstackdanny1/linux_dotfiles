@@ -1,5 +1,9 @@
 # Changelog
 
+- **v3.8.2**:
+  - Bara: fundal puțin mai deschis decât ferestrele, workspace-ul curent pe verde, ora accentuată.
+  - Dacă `gtklock` nu pornește, o notificare spune de ce s-a folosit `swaylock`.
+
 - **v3.8.1**:
   - Tasta fizică pentru modul avion: o tratează kernelul, scriptul nu o mai inversează încă o dată.
   - `Super+t` poate opri timerul. Bara de volum/luminozitate redesenată, în culoarea chenarului.
