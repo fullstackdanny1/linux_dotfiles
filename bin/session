@@ -28,7 +28,12 @@ lock() {
     sleep 0.05
   done
   # Rezerva, dacă gtklock lipsește sau nu a blocat ecranul în 5 s (motivul: gtklock.log).
-  [ -e "$ready" ] || swaylock -f -i "$HOME/.config/wallpaper.png"
+  if [ ! -e "$ready" ]; then
+    swaylock -f -i "$HOME/.config/wallpaper.png"
+    # rămâne pe ecran după deblocare
+    notify-send -u critical --app-name=session "gtklock nu a pornit" \
+      "$(tail -n 3 "$XDG_RUNTIME_DIR/gtklock.log")" || true
+  fi
   (
     while locked; do sleep 1; done
     on_unlock

@@ -1,0 +1,32 @@
+/* Același aspect ca ecranul de blocare (config/gtklock/style.css).
+   Userul greeter nu vede ~/.config, deci wallpaper-ul e copiat aici de install.sh. */
+window {
+  background-image: linear-gradient(rgba(29, 32, 33, 0.73), rgba(29, 32, 33, 0.73)), url("/etc/greetd/wallpaper.png");
+  background-size: cover;
+  background-position: center;
+  background-color: #1d2021;
+  color: #ebdbb2;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13pt;
+}
+
+#clock { font-weight: bold; }
+
+entry,
+button {
+  background: rgba(40, 40, 40, 0.9);
+  color: #ebdbb2;
+  border: 1px solid #665c54;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+entry:focus,
+button:focus { border-color: #689d6a; }
+
+button.suggested-action {
+  background: #689d6a;
+  color: #1d2021;
+  border-color: #689d6a;
+}

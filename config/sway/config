@@ -250,18 +250,19 @@ bar {
     tray_output none
     height 30
     status_padding 2
-    status_edge_padding 3
+    status_edge_padding 7
     separator_symbol ""
     workspace_buttons yes
+    workspace_min_width 30
     pango_markup enabled
 
     colors {
-        background #1d2021
+        background #282828
         statusline #ebdbb2
-        separator #1d2021
-        focused_workspace  #1d2021 #1d2021 #689d6a
-        active_workspace   #1d2021 #1d2021 #ebdbb2
-        inactive_workspace #1d2021 #1d2021 #928374
+        separator #282828
+        focused_workspace  #689d6a #689d6a #1d2021
+        active_workspace   #282828 #282828 #ebdbb2
+        inactive_workspace #282828 #282828 #a89984
         urgent_workspace   #fb4934 #fb4934 #ebdbb2
         binding_mode       #fabd2f #fabd2f #1d2021
     }

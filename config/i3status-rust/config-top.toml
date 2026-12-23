@@ -62,7 +62,7 @@ update = true
 [[block]]
 block = "keyboard_layout"
 driver = "sway"
-format = " <span color='#bdae93'>$layout</span> "
+format = " $layout "
 [block.mappings]
 "English (US)" = "US"
 "Romanian (standard)" = "RO"
@@ -89,17 +89,17 @@ info = 59
 warning = 29
 critical = 14
 empty_threshold = 0 # altfel sub 7.5% dispare procentul
-format = " $icon <span color='#bdae93'>$percentage</span> "
-full_format = " <span color='#689d6a'>$icon</span> <span color='#bdae93'>$percentage</span> "
-not_charging_format = " <span color='#689d6a'>$icon</span> <span color='#bdae93'>$percentage</span> "
+format = " $icon $percentage "
+full_format = " <span color='#689d6a'>$icon</span> $percentage "
+not_charging_format = " <span color='#689d6a'>$icon</span> $percentage "
 missing_format = ""
 
 [[block.click]]
 button = "left"
 cmd = "battery-status"
 
-# --- Ceas & Dată (fără iconiță, culoarea implicită a barei) ---
+# --- Ceas & Dată (data discretă, ora accentuată) ---
 [[block]]
 block = "time"
 interval = 1
-format = " $timestamp.datetime(f:'%a, %d %b  %H:%M') "
+format = " <span color='#a89984'>$timestamp.datetime(f:'%a, %d %b')</span>  <b>$timestamp.datetime(f:'%H:%M')</b> "
