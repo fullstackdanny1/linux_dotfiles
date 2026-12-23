@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# osd {volume|brightness} {up|down}, osd {volume|mic} mute
+# Schimbă volumul/luminozitatea și arată nivelul ca bară într-o notificare mako
+# (mereu aceeași, prin hint-ul synchronous).
+set -euo pipefail
+
+show() {
+  notify-send --app-name=osd -h "int:value:$2" -h string:x-canonical-private-synchronous:osd "$1"
+}
+
+show_audio() { # <dispozitiv wpctl> <iconiță> <iconiță mut>
+  local vol muted
+  read -r _ vol muted < <(wpctl get-volume "$1") # „Volume: 0.45 [MUTED]”
+  vol=$(awk -v v="$vol" 'BEGIN { printf "%d", v * 100 + 0.5 }')
+  if [ -n "$muted" ]; then show "$3  mut" 0; else show "$2  $vol%" "$vol"; fi
+}
+
+sink=@DEFAULT_AUDIO_SINK@
+mic=@DEFAULT_AUDIO_SOURCE@
+
+case "${1:-} ${2:-}" in
+  "volume up") wpctl set-mute $sink 0; wpctl set-volume -l 1 $sink 5%+; show_audio $sink 󰕾 󰝟 ;;
+  "volume down") wpctl set-volume $sink 5%-; show_audio $sink 󰕾 󰝟 ;;
+  "volume mute") wpctl set-mute $sink toggle; show_audio $sink 󰕾 󰝟 ;;
+  "mic mute") wpctl set-mute $mic toggle; show_audio $mic 󰍬 󰍭 ;;
+  "brightness up" | "brightness down")
+    if [ "$2" = up ]; then step=5%+; else step=5%-; fi
+    # minimum 1, ca ecranul să nu se stingă de tot
+    level=$(brightnessctl -m -c backlight --min-value=1 set "$step" | cut -d, -f4)
+    show "󰃠  $level" "${level%\%}"
+    ;;
+  *) echo "usage: osd {volume|brightness} {up|down} | osd {volume|mic} mute" >&2; exit 1 ;;
+esac

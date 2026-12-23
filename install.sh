@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# n4r77 setup v3.1.0 — instalare.
+# n4r77 setup — instalare.
 #
-#   ./install.sh [--distro fedora|debian|arch] [--only system|user|configs] [--configs]
+#   ./install.sh [--distro fedora|debian] [--only system|user|configs] [--configs]
 #
-# Fără --distro (exceptând --only configs / --configs), scriptul întreabă
+# Fără --distro (exceptând --only user și --only configs), scriptul întreabă
 # distribuția (cea detectată e sugestia implicită).
 #
 #   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
 #      pipewire, git, …), doar dacă lipsesc
 #   2. Nix, dacă lipsește
-#   3. /etc/greetd/config.toml și /usr/local/bin/sway-session
+#   3. fișiere de sistem: greetd, sway-session, pragurile UPower
 #   4. pachetele din Nix (home-manager switch)
 #   5. legarea configurilor (symlink-uri)
-#   6. serviciile (la final, pentru că pot întrerupe Wi-Fi-ul)
+#   6. serviciile (la final, pentru că trecerea pe iwd poate întrerupe Wi-Fi-ul)
 #
 # Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
 set -euo pipefail
@@ -24,7 +24,7 @@ distro=""
 only=""
 
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
@@ -63,7 +63,6 @@ detect_distro() {
   case " $id $like " in
     *" fedora "*) echo fedora ;;
     *" debian "* | *" ubuntu "*) echo debian ;;
-    *" arch "*) echo arch ;;
     *) echo "" ;;
   esac
 }
@@ -90,42 +89,43 @@ choose() {
 
 case "$only" in "" | system | user | configs) ;; *) usage ;; esac
 
-if [ "$only" != configs ]; then
-  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
-  case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
+if [ "$only" != configs ] && [ "$only" != user ]; then
+  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian)
+  case "$distro" in fedora | debian) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
 fi
 
 # ------------------------------------------------------------------ pachete
 
-# Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian|arch;
+# Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian;
 # „a/b” = încearcă a, apoi b; „-” = nu e nevoie pe distribuția respectivă.
 packages=(
-  "git|git|git"
-  "curl|curl|curl"
-  "xz|xz-utils|xz"
-  "sway|sway|sway"
-  "swaylock|swaylock|swaylock"
-  "swayidle|swayidle|swayidle"
-  "swaybg|swaybg|swaybg"
-  "greetd|greetd|greetd"
-  "tuigreet|tuigreet|greetd-tuigreet"
-  "pipewire|pipewire|pipewire"
-  "wireplumber|wireplumber|wireplumber"
-  "pipewire-pulseaudio|pipewire-pulse|pipewire-pulse"
-  "iwd|iwd|iwd"
-  "bluez|bluez|bluez"
-  "-|-|bluez-utils"
-  "firefox|firefox-esr/firefox|firefox"
-  "power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
-  "upower|upower|upower"
-  "glib2|libglib2.0-bin|glib2"
-  "gsettings-desktop-schemas|gsettings-desktop-schemas|gsettings-desktop-schemas"
-  "lxqt-policykit|lxqt-policykit|lxqt-policykit"
-  "-|rfkill|-"
-  "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
-  "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
-  "podman|podman|podman"
-  "distrobox|distrobox|distrobox"
+  "git|git"
+  "curl|curl"
+  "xz|xz-utils"
+  "sway|sway"
+  "gtklock|gtklock"
+  "swaylock|swaylock"
+  "swayidle|swayidle"
+  "swaybg|swaybg"
+  "greetd|greetd"
+  "tuigreet|tuigreet"
+  "pipewire|pipewire"
+  "wireplumber|wireplumber"
+  "pipewire-pulseaudio|pipewire-pulse"
+  "iwd|iwd"
+  "bluez|bluez"
+  "tuned-ppd/power-profiles-daemon|power-profiles-daemon"
+  "upower|upower"
+  "udisks2|udisks2"
+  "glib2|libglib2.0-bin"
+  "gsettings-desktop-schemas|gsettings-desktop-schemas"
+  "lxqt-policykit|lxqt-policykit"
+  "-|rfkill"
+  "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
+  "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
+  "firefox|firefox-esr/firefox"
+  "podman|podman"
+  "distrobox|distrobox"
 )
 
 field() {
@@ -134,14 +134,13 @@ field() {
 }
 
 distro_index() {
-  case "$distro" in fedora) echo 1 ;; debian) echo 2 ;; arch) echo 3 ;; esac
+  case "$distro" in fedora) echo 1 ;; debian) echo 2 ;; esac
 }
 
 pkg_installed() {
   case "$distro" in
     fedora) rpm -q "$1" >/dev/null 2>&1 ;;
-    debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q "install ok installed" ;;
-    arch) pacman -Q "$1" >/dev/null 2>&1 ;;
+    debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep "install ok installed" >/dev/null ;;
   esac
 }
 
@@ -149,15 +148,12 @@ pkg_install() {
   case "$distro" in
     fedora) sudo dnf install -y "$@" ;;
     debian) sudo apt-get install -y "$@" ;;
-    arch) sudo pacman -S --needed --noconfirm "$@" ;;
   esac
 }
 
 pkg_refresh() {
   case "$distro" in
     debian) sudo apt-get update ;;
-    # Arch nu suportă upgrade parțial: actualizăm tot sistemul înainte de instalare.
-    arch) sudo pacman -Syu --noconfirm ;;
     fedora) : ;;
   esac
 }
@@ -243,7 +239,7 @@ greeter_user() {
 }
 
 install_system_files() {
-  say "Fișiere de sistem (greetd, sway-session)"
+  say "Fișiere de sistem (greetd, sway-session, UPower)"
   sudo install -Dm755 system/sway-session /usr/local/bin/sway-session
   echo "  /usr/local/bin/sway-session"
 
@@ -253,6 +249,22 @@ install_system_files() {
   sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml
   sudo sed -i "s/@GREETER_USER@/$(greeter_user)/" /etc/greetd/config.toml
   echo "  /etc/greetd/config.toml"
+
+  # La 6% UPower așteaptă 20 s, apoi oprește laptopul (renunță dacă pui încărcătorul).
+  # Edităm fișierul principal: UPower.conf.d e citit abia de la versiunea 1.91.
+  local conf=/etc/UPower/UPower.conf
+  if [ -f "$conf" ]; then
+    [ -e "$conf.orig" ] || sudo cp -a "$conf" "$conf.orig"
+    sudo sed -i -E \
+      -e 's/^UsePercentageForPolicy=.*/UsePercentageForPolicy=true/' \
+      -e 's/^PercentageLow=.*/PercentageLow=29/' \
+      -e 's/^PercentageCritical=.*/PercentageCritical=14/' \
+      -e 's/^PercentageAction=.*/PercentageAction=6/' \
+      -e 's/^CriticalPowerAction=.*/CriticalPowerAction=PowerOff/' "$conf"
+    echo "  $conf"
+  else
+    warn "$conf lipsește; oprirea la baterie critică rămâne pe valorile implicite"
+  fi
 }
 
 configure_services() {
@@ -273,7 +285,10 @@ configure_services() {
   fi
 
   sudo systemctl enable --now bluetooth || warn "bluetooth nu a putut fi pornit"
-  sudo systemctl enable --now power-profiles-daemon || warn "power-profiles-daemon nu a putut fi pornit"
+  local ppd=power-profiles-daemon
+  if [ "$distro" = fedora ] && pkg_installed tuned-ppd; then ppd=tuned-ppd; fi
+  sudo systemctl enable --now "$ppd" || warn "$ppd nu a putut fi pornit"
+  sudo systemctl restart upower || warn "upower nu a putut fi repornit"
 
   # greetd devine display manager-ul (înlocuiește gdm/sddm/lightdm).
   sudo systemctl enable --force greetd
@@ -330,7 +345,7 @@ link_configs() {
     mkdir -p "$(dirname "$dest")"
     if [ -e "$dest" ] && [ ! -L "$dest" ]; then mv "$dest" "$dest.backup"; fi
     ln -sfn "$file" "$dest"
-  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o \( -type f -o -type l \) -print0)
+  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o ! -type d -print0)
 
   # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
@@ -361,7 +376,7 @@ summary() {
     say "Gata: configuri actualizate"
     return
   fi
-  say "Gata: n4r77 ($distro)"
+  say "Gata: n4r77${distro:+ ($distro)}"
   if [ ${#missing_pkgs[@]} -gt 0 ]; then
     warn "Nu s-au putut instala din $distro: ${missing_pkgs[*]}"
     warn "Instalează-le manual, apoi rulează din nou scriptul."
@@ -390,8 +405,5 @@ if [ "$only" != system ]; then
   switch_home
   link_configs
 fi
-# La final: schimbarea backend-ului Wi-Fi poate întrerupe rețeaua.
-if [ "$only" != user ]; then
-  configure_services
-fi
+if [ "$only" != user ]; then configure_services; fi
 summary

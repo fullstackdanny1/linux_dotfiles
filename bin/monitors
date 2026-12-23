@@ -45,6 +45,10 @@ if grep -qs closed /proc/acpi/button/lid/*/state; then
 fi
 
 current=$(workspaces '.[] | select(.focused) | .name')
+# Dacă focusul e pe o oglindă, revenim pe ecranul laptopului, nu pe workspace-ul ei.
+if [[ $current == oglinda-* ]]; then
+  current=$(workspaces --arg o "$internal" '.[] | select(.output == $o and .visible) | .name')
+fi
 pkill -x wl-mirror && sleep 0.3 || true
 
 # Pornim mereu de la „Separat”: ecranele în rând, fiecare cu un workspace numerotat.

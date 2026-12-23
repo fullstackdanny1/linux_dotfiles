@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# clipboard {watch|pick}: istoricul clipboard-ului (cliphist).
+#   watch  rulează în fundal, pornit din autostart
+#   pick   alege din launcher un element mai vechi și îl copiază din nou
+# Istoricul stă doar în RAM ($XDG_RUNTIME_DIR), deci dispare la logout și nu ajunge
+# pe disc, chiar dacă ai copiat o parolă.
+set -euo pipefail
+
+export CLIPHIST_DB_PATH="$XDG_RUNTIME_DIR/cliphist.db"
+
+case "${1:-pick}" in
+  watch) exec wl-paste --watch cliphist -max-items 100 store ;;
+  pick)
+    item=$(cliphist list | fuzzel --dmenu --no-icons --with-nth 2 --width 70 --prompt '❯ ' --placeholder clipboard) || exit 0
+    [ -n "$item" ] || exit 0
+    cliphist decode <<<"$item" | wl-copy
+    ;;
+  *) echo "usage: clipboard {watch|pick}" >&2; exit 1 ;;
+esac

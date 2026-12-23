@@ -7,13 +7,20 @@ icons = "material-nf"
 [theme]
 theme = "native"
 
+[theme.overrides]
+good_fg = "#689d6a"
+info_fg = "#b8bb26"
+warning_fg = "#fabd2f"
+critical_fg = "#fb4934"
+
 # --- Time tracker compact (vizibil doar când rulează) ---
 [[block]]
 block = "custom"
+signal = 3
 command = "timer status"
-interval = 5
+interval = 30
 hide_when_empty = true
-format = " <span color='#689d6a'>󰔛</span>$text "
+format = " <span color='#689d6a'>󰔛</span>  $text "
 
 [[block.click]]
 button = "left"
@@ -21,8 +28,7 @@ cmd = "toggle popup-timer kill timer report"
 
 [[block.click]]
 button = "right"
-cmd = "timer stop; pkill -SIGRTMIN+1 i3status-rs || true"
-update = true
+cmd = "timer stop"
 
 # --- Nu deranja (vizibil doar când e pornit) ---
 [[block]]
@@ -31,7 +37,7 @@ signal = 1
 command = "makoctl mode | grep -qx 'do-not-disturb' && echo 'on' || true"
 interval = "once"
 hide_when_empty = true
-format = " <span color='#fb4934'>󰂛</span> $text "
+format = " <span color='#fb4934'>󰂛</span> "
 
 [[block.click]]
 button = "left"
@@ -43,9 +49,9 @@ update = true
 block = "custom"
 signal = 2
 command = "airplane-mode status"
-interval = 2
+interval = 30
 hide_when_empty = true
-format = " <span color='#fabd2f'>󰀝</span> $text "
+format = " <span color='#fabd2f'>󰀝</span> "
 
 [[block.click]]
 button = "left"
@@ -61,13 +67,32 @@ format = " <span color='#bdae93'>$layout</span> "
 "English (US)" = "US"
 "Romanian (standard)" = "RO"
 
-# --- Baterie (script separat: 4 culori + notificări + auto-poweroff la 6%) ---
+# --- Wi-Fi (iconiță după semnal, gri când nu e conectat; click: impala) ---
 [[block]]
-block = "custom"
-command = "battery-bar"
-interval = 2
-hide_when_empty = true
-format = " $text.pango-str() "
+block = "net"
+device = "^wl"
+interval = 5
+format = " <span color='#458588'>$icon</span> "
+inactive_format = " <span color='#928374'>󰤭</span> "
+missing_format = ""
+
+[[block.click]]
+button = "left"
+cmd = "toggle popup-wifi kill impala"
+
+# --- Baterie (culoarea iconiței după nivel; avertizări: battery-warn, oprire: UPower) ---
+[[block]]
+block = "battery"
+interval = 10
+good = 59
+info = 59
+warning = 29
+critical = 14
+empty_threshold = 0 # altfel sub 7.5% dispare procentul
+format = " $icon <span color='#bdae93'>$percentage</span> "
+full_format = " <span color='#689d6a'>$icon</span> <span color='#bdae93'>$percentage</span> "
+not_charging_format = " <span color='#689d6a'>$icon</span> <span color='#bdae93'>$percentage</span> "
+missing_format = ""
 
 [[block.click]]
 button = "left"

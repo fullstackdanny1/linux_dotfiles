@@ -17,11 +17,7 @@ insert = "bar"
 normal = "block"
 
 [keys.normal]
-y = ["yank", ":clipboard-yank"]
 "space"."R" = ":reload-all"
-
-[keys.select]
-y = ["yank", ":clipboard-yank"]
 
 [editor.file-picker]
 hidden = false

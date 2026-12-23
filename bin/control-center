@@ -6,8 +6,16 @@ set -euo pipefail
 
 menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
 
+# Direct prin D-Bus: comanda powerprofilesctl e în Python și întârzia meniul cu ~100 ms.
+profiles() {
+  local action="$1"
+  shift
+  busctl --system --timeout=1 "$action" org.freedesktop.UPower.PowerProfiles \
+    /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile "$@"
+}
+
 ap_state=$(airplane-mode status 2>/dev/null || true)
-power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
+power_state=$(profiles get-property 2>/dev/null | cut -d'"' -f2) || true
 
 # Nix rulează gammastep prin wrapper (procesul e „.gammastep-wrapped”), deci căutăm
 # în linia de comandă, nu după numele exact al procesului.
@@ -19,7 +27,7 @@ case "$nl_args" in
   *) nl_state="auto" ;;
 esac
 
-if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
+if grep -qx 'do-not-disturb' <<<"$(makoctl mode 2>/dev/null)"; then
   dnd_state="on"
 else
   dnd_state="off"
@@ -29,7 +37,7 @@ choice=$(printf '%s\n' \
   '󰖩  Wi-Fi' \
   '󰂯  Bluetooth' \
   '󰕾  Audio' \
-  "󰁹  Profil energie ($power_state)" \
+  "󰁹  Profil energie (${power_state:-necunoscut})" \
   "󰖔  Night light ($nl_state)" \
   "󰂛  Nu deranja ($dnd_state)" \
   "󰀝  Mod avion (${ap_state:-off})" \
@@ -51,7 +59,7 @@ case "$choice" in
       '󰁹  performance' |
       menu "$current" 3) || exit 0
     clean=$(echo "$profile" | awk '{print $2}')
-    [ -n "$clean" ] && powerprofilesctl set "$clean"
+    [ -n "$clean" ] && profiles set-property s "$clean"
     ;;
   '󰖔  Night light'*)
     mode=$(printf '%s\n' 'auto (după oră)' 'pornit (cald acum)' 'oprit' |

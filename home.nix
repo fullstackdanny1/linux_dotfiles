@@ -24,10 +24,11 @@
       starship
       timewarrior
       wl-clipboard
+      cliphist
+      udiskie
       grim
-      wl-mirror
+      wl-mirror # monitoare externe în oglindă (bin/monitors)
       slurp
-      satty
       libnotify
       fzf
       lazygit
@@ -37,11 +38,12 @@
       foot
       fuzzel
       mako
-      swayosd
       gammastep
+      autotiling-rs
       btop
       # fonturi & teme
       nerd-fonts.jetbrains-mono
+      inter # fontul aplicațiilor GTK
       noto-fonts-color-emoji
       papirus-icon-theme
       bibata-cursors
@@ -50,6 +52,12 @@
   };
 
   programs.home-manager.enable = true;
+
+  # Șterge săptămânal versiunile de pachete mai vechi de 30 de zile.
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 30d";
+  };
 
   # Distribuție non-NixOS: XDG_DATA_DIRS, drivere GPU pentru aplicațiile din Nix etc.
   targets.genericLinux.enable = true;

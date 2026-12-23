@@ -80,7 +80,7 @@ bindsym $mod+p exec power-menu
 #: Muzică (rmpc, workspace 10)
 bindsym $mod+m exec toggle rmpc focus rmpc
 #: Time tracking
-bindsym $mod+t exec timer
+bindsym $mod+t exec timer pick
 #: Blochează ecranul
 bindsym $mod+Escape exec session lock
 
@@ -97,6 +97,8 @@ bindsym $mod+e split toggle
 bindsym $mod+f fullscreen toggle
 #: Fereastră flotantă
 bindsym $mod+v floating toggle
+#: Grup cu taburi / split
+bindsym $mod+g layout toggle tabbed split
 #: Focus tiling / flotant
 bindsym $mod+Tab focus mode_toggle
 #: Mod resize (hjkl, Enter/Esc iese)
@@ -114,6 +116,13 @@ bindsym $mod+Shift+j move down
 bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
 
+# Schimbă locul cu vecina, păstrând layout-ul (move, mai sus, îl restructurează)
+#: SUPER + CTRL + H/J/K/L | Schimbă locul cu fereastra vecină
+bindsym $mod+Ctrl+h mark --add _swap; focus left; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+bindsym $mod+Ctrl+j mark --add _swap; focus down; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+bindsym $mod+Ctrl+k mark --add _swap; focus up; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+bindsym $mod+Ctrl+l mark --add _swap; focus right; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+
 # Scratchpad
 #: Terminal ascuns
 bindsym $mod+grave exec toggle scratchpad 'scratchpad show'
@@ -129,6 +138,14 @@ bindsym $mod+w exec toggle popup-wifi kill impala
 bindsym $mod+Shift+b exec toggle popup-bluetooth kill bluetui
 #: Audio
 bindsym $mod+a exec toggle popup-audio kill pulsemixer
+
+# Clipboard history and notifications
+#: Istoric clipboard
+bindsym $mod+Shift+v exec clipboard pick
+#: Închide notificarea
+bindsym $mod+n exec makoctl dismiss
+#: Readu ultima notificare
+bindsym $mod+Shift+n exec makoctl restore
 
 # Dev workflow (tmux)
 #: Proiect (tmux + Helix)
@@ -146,13 +163,13 @@ bindgesture swipe:left workspace next
 # Airplane mode (physical key)
 bindsym --locked XF86RFKill exec airplane-mode toggle
 
-# Volume, brightness, media (swayosd & playerctl)
-bindsym --locked XF86AudioRaiseVolume exec swayosd-client --output-volume raise
-bindsym --locked XF86AudioLowerVolume exec swayosd-client --output-volume lower
-bindsym --locked XF86AudioMute exec swayosd-client --output-volume mute-toggle
-bindsym --locked XF86AudioMicMute exec swayosd-client --input-volume mute-toggle
-bindsym --locked XF86MonBrightnessUp exec swayosd-client --brightness raise
-bindsym --locked XF86MonBrightnessDown exec swayosd-client --brightness lower
+# Volume, brightness, media (osd & playerctl)
+bindsym --locked XF86AudioRaiseVolume exec osd volume up
+bindsym --locked XF86AudioLowerVolume exec osd volume down
+bindsym --locked XF86AudioMute exec osd volume mute
+bindsym --locked XF86AudioMicMute exec osd mic mute
+bindsym --locked XF86MonBrightnessUp exec osd brightness up
+bindsym --locked XF86MonBrightnessDown exec osd brightness down
 bindsym --locked XF86AudioPlay exec playerctl play-pause
 bindsym --locked XF86AudioPause exec playerctl pause
 bindsym --locked XF86AudioNext exec playerctl next
@@ -160,17 +177,12 @@ bindsym --locked XF86AudioPrev exec playerctl previous
 bindsym --locked XF86AudioStop exec playerctl stop
 
 # Screenshots
+#: Captură zonă
+bindsym $mod+s exec screenshot area
 #: Captură ecran
-bindsym Print exec screenshot screen
-#: Captură zonă
-bindsym Shift+Print exec screenshot area
+bindsym $mod+Shift+s exec screenshot screen
 #: Captură fereastră
-bindsym Ctrl+Print exec screenshot window
-bindsym $mod+Print exec screenshot annotate
-#: Captură cu adnotare
-bindsym $mod+s exec screenshot annotate
-#: Captură zonă
-bindsym $mod+Shift+s exec screenshot area
+bindsym $mod+Ctrl+s exec screenshot window
 
 # Workspaces 1-10
 #: SUPER + 1..0 | Workspace 1..10
@@ -197,13 +209,7 @@ bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+0 move container to workspace number 10
 
 # Startup services
-exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
-exec sh -c 'if command -v gsettings >/dev/null 2>&1; then gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"; gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"; gsettings set org.gnome.desktop.interface cursor-theme "Bibata-Modern-Classic"; gsettings set org.gnome.desktop.interface cursor-size 24; gsettings set org.gnome.desktop.interface font-name "JetBrainsMono Nerd Font 11"; fi'
-exec polkit-agent
-exec mako
-exec swayosd-server --top-margin 0.5
-exec gammastep
-exec swayidle -w -C ~/.config/swayidle/config
+exec autostart
 
 # Resize mode
 mode "resize" {
@@ -232,8 +238,6 @@ for_window [app_id="^scratchpad$"] floating enable, resize set width 70 ppt heig
 
 for_window [app_id="^popup-"] floating enable, resize set width 900 px height 560 px, move position center
 for_window [app_id="^popup-sysmon$"] floating enable, resize set width 80 ppt height 80 ppt, move position center
-
-for_window [app_id="(?i)satty"] floating enable, move position center, resize set width 960 px height 640 px
 
 for_window [all] inhibit_idle fullscreen
 

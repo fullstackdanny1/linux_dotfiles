@@ -8,17 +8,31 @@ border-color=#689d6a
 border-size=1
 border-radius=0
 anchor=top-right
-margin=10
+# 7 px, ca marginea ferestrelor
+margin=7
 padding=12
 width=360
 default-timeout=5000
 layer=overlay
+
+# Volum și luminozitate (bin/osd): bară scurtă, jos în centru
+[app-name=osd]
+anchor=bottom-center
+outer-margin=0,0,60
+width=260
+text-alignment=center
+default-timeout=1200
+history=0
+progress-color=over #689d6a66
 
 [mode=do-not-disturb]
 invisible=1
 
 # Bateria critică și verificarea manuală a bateriei trec și de „nu deranja”
 [mode=do-not-disturb app-name=battery]
+invisible=0
+
+[mode=do-not-disturb app-name=osd]
 invisible=0
 
 [mode=do-not-disturb urgency=critical]
