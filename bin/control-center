@@ -82,7 +82,7 @@ case "$choice" in
   '󰌌  Cheatsheet / Scurtături')
     # Generat din configul sway, deci mereu la zi (workspace-urile 1-10 sunt omise)
     # shellcheck disable=SC2016
-    sed -nE '/^bindsym/{/[+][0-9] /d; s/^bindsym (--locked )?//; s/\$mod/Super/; s/ exec / /; p}' \
+    sed -nE '/^bindsym/{/[+][0-9] /d; s/^bindsym (--locked )?//; s/\$mod/Super/; s/ exec / /; s/ mark --add _swap; focus ([a-z]+);.*/ swap \1/; p}' \
       ~/.config/sway/config | awk '{ key = $1; $1 = ""; printf "%-24s%s\n", key, $0 }' |
       fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder shortcuts --lines 20 --width 70 >/dev/null || true
     ;;

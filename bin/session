@@ -31,7 +31,11 @@ lock() {
 
 case "${1:-}" in
   lock) lock ;;
-  logout) timer stop >/dev/null 2>&1 || true; swaymsg exit ;;
+  logout)
+    timer stop >/dev/null 2>&1 || true
+    systemctl --user stop sway-session.target || true # portalurile nu rămân cu mediul vechi
+    swaymsg exit
+    ;;
   suspend) lock; systemctl suspend ;;
   off) timer stop >/dev/null 2>&1 || true; systemctl poweroff ;;
   reboot) timer stop >/dev/null 2>&1 || true; systemctl reboot ;;

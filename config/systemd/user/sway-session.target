@@ -1,0 +1,7 @@
+# Pornește graphical-session.target, fără de care versiunile noi de
+# xdg-desktop-portal refuză să pornească (și aplicațiile GTK/Firefox le așteaptă).
+[Unit]
+Description=Sesiunea sway
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

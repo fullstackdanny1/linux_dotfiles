@@ -22,6 +22,7 @@ config/
   tmux/           tmux.conf (prefix, layout, aspect)
   helix/          config.toml și themes/dotfiles.toml
   starship.toml   prompt shell pe două rânduri cu glife inline
+  systemd/user/   sway-session.target (pornește graphical-session.target pentru portaluri)
   btop/           btop.conf și themes/dotfiles.theme
   gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
@@ -71,7 +72,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 ## Aspect
 
-- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); direcția se schimbă manual cu `Super+e`.
+- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (swaylock): wallpaper-ul ca fundal (`~/.config/wallpaper.png`), inel mare în centru.
@@ -111,7 +112,10 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
 | `Super+Shift+e` | logout (cu confirmare swaynag) |
 | `Super+Space` | US ⇄ RO |
-| `Super+e` | schimbă direcția următorului split (`split toggle`) |
+| `Super+Ctrl+h/j/k/l` | schimbă locul cu fereastra vecină, fără să strice layout-ul |
+| `Super`+drag stânga / dreapta | mută / redimensionează fereastra cu mouse-ul |
+| `Super+g` | grup cu taburi ⇄ split |
+| `Super+e` | schimbă manual direcția următorului split (`split toggle`) |
 | `Super+f` | fullscreen |
 | `Super+v` | floating toggle |
 | `Super+Tab` | focus tiling ⇄ floating |

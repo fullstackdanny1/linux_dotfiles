@@ -24,6 +24,9 @@ input "type:touchpad" {
     scroll_factor 0.5
 }
 
+# Super + drag: move (left button) or resize (right button) any window
+floating_modifier $mod normal
+
 # Output configuration
 output * bg ~/.config/wallpaper.png fill #1d2021
 output eDP-1 scale 1.0
@@ -77,6 +80,7 @@ bindsym $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 
 bindsym $mod+e split toggle
 bindsym $mod+f fullscreen toggle
 bindsym $mod+v floating toggle
+bindsym $mod+g layout toggle tabbed split
 bindsym $mod+Tab focus mode_toggle
 bindsym $mod+r mode resize
 
@@ -89,6 +93,12 @@ bindsym $mod+Shift+h move left
 bindsym $mod+Shift+j move down
 bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
+
+# Swap with the neighbour, keeping the layout (move, above, restructures it)
+bindsym $mod+Ctrl+h mark --add _swap; focus left; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+bindsym $mod+Ctrl+j mark --add _swap; focus down; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+bindsym $mod+Ctrl+k mark --add _swap; focus up; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
+bindsym $mod+Ctrl+l mark --add _swap; focus right; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 
 # Scratchpad
 bindsym $mod+grave exec popup scratchpad 'scratchpad show'
@@ -157,14 +167,7 @@ bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+0 move container to workspace number 10
 
 # Startup services
-exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
-exec sh -c 'if command -v gsettings >/dev/null 2>&1; then gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"; gsettings set org.gnome.desktop.interface gtk-theme "adw-gtk3-dark"; gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark"; gsettings set org.gnome.desktop.interface cursor-theme "Bibata-Modern-Classic"; gsettings set org.gnome.desktop.interface cursor-size 24; gsettings set org.gnome.desktop.interface font-name "JetBrainsMono Nerd Font 11"; fi'
-exec polkit-agent
-exec mako
-exec swayosd-server --top-margin 0.5
-exec gammastep
-exec battery-warn
-exec swayidle -w -C ~/.config/swayidle/config
+exec autostart
 
 # Resize mode
 mode "resize" {

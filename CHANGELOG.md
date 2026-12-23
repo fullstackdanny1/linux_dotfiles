@@ -1,5 +1,9 @@
 # Changelog
 
+- **v3.3.0**:
+  - Layout automat cu `autotiling-rs`; `Super+Ctrl+hjkl` schimbă ferestrele între ele, `Super+g` grup cu taburi, `Super`+drag mută/redimensionează.
+  - Pornirea sesiunii în `bin/autostart`, în ordine: mediul, `sway-session.target`, apoi aplicațiile (portalurile nu mai întârzie deschiderea aplicațiilor GTK).
+
 - **v3.2.0**:
   - Reparat: `Super+t` deschide alegerea proiectului; Night light își vede corect starea și se poate opri din meniu; proiectele cu spații în nume apar întregi.
   - Bateria: blocul nativ din i3status-rust în locul `battery-bar`; avertizările sunt în `battery-warn`, iar oprirea la 6% o face UPower (nu mai e anulată de un reload sway).

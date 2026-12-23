@@ -39,6 +39,7 @@
       mako
       swayosd
       gammastep
+      autotiling-rs
       btop
       # fonturi & teme
       nerd-fonts.jetbrains-mono
