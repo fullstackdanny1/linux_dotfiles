@@ -1,7 +1,7 @@
 # Changelog
 
 - **v3.6.0**:
-  - Ecranul de blocare: inel cu ceas peste wallpaper-ul blurat (`gtklock`); parola apare la prima tastă.
+  - Ecranul de blocare: ceas și dată peste wallpaper-ul estompat (`gtklock`).
   - Volum și luminozitate prin `mako` (`bin/osd`), fără `swayosd`; `satty` scos. Nimic din setup nu mai folosește GTK 4.
   - Capturi: `Super+s` zonă, cu `Shift` ecran, cu `Ctrl` fereastră.
 

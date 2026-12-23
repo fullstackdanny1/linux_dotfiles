@@ -31,7 +31,7 @@ system/
   sway-session    pornește sway cu mediul Nix și ~/.local/bin în PATH
 etc/
   greetd/         config.toml (tuigreet)
-wallpapers/       wallpaper.png și lock.jpg (același, blurat)
+wallpapers/       wallpaper.png
 ```
 
 ## Instalare
@@ -75,7 +75,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
-- Lock (gtklock): wallpaper-ul blurat, un inel cu ceas și dată; câmpul de parolă apare când începi să tastezi.
+- Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
 ## Schimbarea temei
@@ -248,8 +248,4 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Pentru alt wallpaper, înlocuiește fișierul și refă varianta blurată pentru ecranul de blocare:
-
-```sh
-nix run nixpkgs#imagemagick -- wallpapers/wallpaper.png -blur 0x7 wallpapers/lock.jpg
-```
+Este folosită de `sway` și, estompată, de ecranul de blocare. Pentru alt wallpaper, înlocuiește fișierul.

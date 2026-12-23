@@ -350,9 +350,8 @@ link_configs() {
     ln -sfn "$file" "$dest"
   done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o ! -type d -print0)
 
-  # Wallpaper și varianta blurată pentru ecranul de blocare
+  # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
-  ln -sfn "$REPO_DIR/wallpapers/lock.jpg" "$HOME/.config/lock.jpg"
 
   # Bash integrat
   mkdir -p "$HOME/.bashrc.d"
