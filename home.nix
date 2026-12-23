@@ -42,6 +42,7 @@
       btop
       # fonturi & teme
       nerd-fonts.jetbrains-mono
+      inter # fontul aplicațiilor GTK
       noto-fonts-color-emoji
       papirus-icon-theme
       bibata-cursors

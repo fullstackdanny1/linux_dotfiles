@@ -20,7 +20,7 @@ signal = 3
 command = "timer status"
 interval = 30
 hide_when_empty = true
-format = " <span color='#689d6a'>󰔛</span>$text "
+format = " <span color='#689d6a'>󰔛</span>  $text "
 
 [[block.click]]
 button = "left"
@@ -37,7 +37,7 @@ signal = 1
 command = "makoctl mode | grep -qx 'do-not-disturb' && echo 'on' || true"
 interval = "once"
 hide_when_empty = true
-format = " <span color='#fb4934'>󰂛</span> $text "
+format = " <span color='#fb4934'>󰂛</span> "
 
 [[block.click]]
 button = "left"
@@ -51,7 +51,7 @@ signal = 2
 command = "airplane-mode status"
 interval = 30
 hide_when_empty = true
-format = " <span color='#fabd2f'>󰀝</span> $text "
+format = " <span color='#fabd2f'>󰀝</span> "
 
 [[block.click]]
 button = "left"
@@ -66,6 +66,19 @@ format = " $layout "
 [block.mappings]
 "English (US)" = "US"
 "Romanian (standard)" = "RO"
+
+# --- Wi-Fi (iconiță după semnal, gri când nu e conectat; click: impala) ---
+[[block]]
+block = "net"
+device = "^wl"
+interval = 5
+format = " $icon "
+inactive_format = " <span color='#928374'>󰖪</span> "
+missing_format = ""
+
+[[block.click]]
+button = "left"
+cmd = "popup popup-wifi kill impala"
 
 # --- Baterie (culoarea iconiței după nivel; avertizări: battery-warn, oprire: UPower) ---
 [[block]]

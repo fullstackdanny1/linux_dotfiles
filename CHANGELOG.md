@@ -1,5 +1,10 @@
 # Changelog
 
+- **v3.7.0**:
+  - Wallpaper redesenat la 4K, estompat, pe fundalul terminalului; terminale mai transparente, cu padding de 12 px.
+  - Bara: iconiță Wi-Fi; nu deranja și modul avion doar ca iconițe. Prompt fără user și host în afara SSH.
+  - Fontul Inter în aplicațiile GTK; notificările aliniate cu ferestrele.
+
 - **v3.6.0**:
   - Ecranul de blocare: ceas și dată peste wallpaper-ul estompat (`gtklock`).
   - Volum și luminozitate prin `mako` (`bin/osd`), fără `swayosd`; `satty` scos. Nimic din setup nu mai folosește GTK 4.

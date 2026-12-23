@@ -1,8 +1,8 @@
 /* Gruvbox dark hard: ceas peste wallpaper-ul estompat.
    Atenție: o fereastră mai înaltă decât ecranul face gtklock să pice, deci fără margini mari. */
 window {
-  /* 0.88 = cât de tare e estompat wallpaper-ul (~/.config/wallpaper.png) */
-  background-image: linear-gradient(rgba(29, 32, 33, 0.88), rgba(29, 32, 33, 0.88)), url("../wallpaper.png");
+  /* 0.73 = cât de tare e estompat wallpaper-ul (~/.config/wallpaper.png) */
+  background-image: linear-gradient(rgba(29, 32, 33, 0.73), rgba(29, 32, 33, 0.73)), url("../wallpaper.png");
   background-size: cover;
   background-position: center;
   background-color: #1d2021;
