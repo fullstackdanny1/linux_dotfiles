@@ -108,7 +108,9 @@ packages=(
   "swayidle|swayidle"
   "swaybg|swaybg"
   "greetd|greetd"
+  "gtkgreet|gtkgreet"
   "tuigreet|tuigreet"
+  "jetbrains-mono-fonts|fonts-jetbrains-mono"
   "pipewire|pipewire"
   "wireplumber|wireplumber"
   "pipewire-pulseaudio|pipewire-pulse"
@@ -239,16 +241,18 @@ greeter_user() {
 }
 
 install_system_files() {
-  say "Fișiere de sistem (greetd, sway-session, UPower)"
+  say "Fișiere de sistem (greetd, greeter, sway-session, UPower)"
   sudo install -Dm755 system/sway-session /usr/local/bin/sway-session
-  echo "  /usr/local/bin/sway-session"
+  sudo install -Dm755 system/greeter /usr/local/bin/greeter
+  echo "  /usr/local/bin/sway-session, /usr/local/bin/greeter"
 
   if [ -e /etc/greetd/config.toml ] && [ ! -e /etc/greetd/config.toml.orig ]; then
     sudo cp -a /etc/greetd/config.toml /etc/greetd/config.toml.orig
   fi
   sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml
   sudo sed -i "s/@GREETER_USER@/$(greeter_user)/" /etc/greetd/config.toml
-  echo "  /etc/greetd/config.toml"
+  sudo install -m644 etc/greetd/sway.conf etc/greetd/gtkgreet.css wallpapers/wallpaper.png /etc/greetd/
+  echo "  /etc/greetd: config.toml, sway.conf, gtkgreet.css, wallpaper.png"
 
   # La 6% UPower așteaptă 20 s, apoi oprește laptopul (renunță dacă pui încărcătorul).
   # Edităm fișierul principal: UPower.conf.d e citit abia de la versiunea 1.91.

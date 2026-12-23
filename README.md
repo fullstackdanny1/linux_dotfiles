@@ -28,9 +28,10 @@ config/
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, variabile sesiune)
 system/
+  greeter         ecranul de login: gtkgreet, cu tuigreet ca rezervă
   sway-session    pornește sway cu mediul Nix și ~/.local/bin în PATH
 etc/
-  greetd/         config.toml (tuigreet)
+  greetd/         config.toml, sway.conf și gtkgreet.css (ecranul de login)
 wallpapers/       wallpaper.png
 ```
 
@@ -48,12 +49,12 @@ Opțiuni: `--distro fedora|debian`, `--only system` (doar pachete și fișiere s
 Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
-   gtklock, swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
+   gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire, wireplumber, iwd, bluez,
    power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
    udisks2, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
-3. **Fișiere de sistem**: `/etc/greetd/config.toml`, `/usr/local/bin/sway-session`
+3. **Fișiere de sistem**: `/etc/greetd/`, `/usr/local/bin/sway-session`, `/usr/local/bin/greeter`
    și pragurile de baterie din `/etc/UPower/UPower.conf` (backup `*.orig`).
 4. **Pachetele din Nix**: `home-manager switch --flake .#n4r77` și driverele
    GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
@@ -93,7 +94,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/starship.toml` (promptul shell)
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
 - `config/gtk-3.0/gtk.css`, folosit și de GTK 4 prin symlink (culoarea de accent GTK)
-- `etc/greetd/config.toml` (tema tuigreet)
+- `etc/greetd/gtkgreet.css` (ecranul de login) și `system/greeter` (tema tuigreet, rezerva)
 
 ## Taste
 
@@ -256,4 +257,4 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Are 3840x2160, fundalul terminalului (`#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway` și de ecranul de blocare. Pentru alt wallpaper, înlocuiește fișierul.
+Are 3840x2160, fundalul terminalului (`#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --only system` (login-ul are o copie în `/etc/greetd/`).
