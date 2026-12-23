@@ -1,5 +1,8 @@
 # Changelog
 
+- **v3.8.5**:
+  - Bara: workspace-urile și ora sunt aliniate cu marginile ferestrelor; butoane mai înguste, cifrele inactive mai estompate.
+
 - **v3.8.4**:
   - Două tonuri: bara și terminalele închise (`#1d2021`, terminale 90% opace), wallpaper-ul puțin mai deschis (`#282828`). Workspace-ul curent e doar cu cifra verde.
 

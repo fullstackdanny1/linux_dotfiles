@@ -98,8 +98,8 @@ missing_format = ""
 button = "left"
 cmd = "battery-status"
 
-# --- Ceas & Dată (ora accentuată; restul barei ia culoarea statusline din configul sway) ---
+# --- Ceas & Dată (fără spațiu la final, ca ora să fie aliniată cu ferestrele) ---
 [[block]]
 block = "time"
 interval = 1
-format = " $timestamp.datetime(f:'%a, %d %b')  <span color='#ebdbb2'><b>$timestamp.datetime(f:'%H:%M')</b></span> "
+format = " $timestamp.datetime(f:'%a, %d %b')  <span color='#ebdbb2'><b>$timestamp.datetime(f:'%H:%M')</b></span>"
