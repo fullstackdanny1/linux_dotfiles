@@ -1,6 +1,6 @@
 # n4r77 setup
 
-Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
+Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și gtklock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
 ## Structură
 
@@ -15,7 +15,8 @@ config/
   foot/           foot.ini (terminal, culori, osc52)
   fuzzel/         fuzzel.ini (launcher aplicații)
   mako/           config (daemon notificări)
-  swaylock/       config (ecran de blocare)
+  gtklock/        config.ini și style.css (ecran de blocare cu ceas)
+  swaylock/       config (rezerva, dacă gtklock nu pornește)
   swayosd/        style.css (notificări de volum/luminozitate)
   swayidle/       config (gestiune idle/suspend/lock)
   gammastep/      config.ini (temperatură culoare zi/noapte)
@@ -48,7 +49,7 @@ Opțiuni: `--distro fedora|debian`, `--only system` (doar pachete și fișiere s
 Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
-   swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
+   gtklock, swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
    power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
    udisks2, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
@@ -75,7 +76,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 8 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer -1` (8 + -1 = 7).
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
-- Lock (swaylock): wallpaper-ul ca fundal (`~/.config/wallpaper.png`), inel mare în centru.
+- Lock (gtklock): wallpaper-ul ca fundal, cu ceas, dată și parolă în centru.
 
 ## Schimbarea temei
 
@@ -86,7 +87,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/foot/foot.ini` (culorile terminalului și transparența)
 - `config/fuzzel/fuzzel.ini` (paleta meniului de lansare)
 - `config/mako/config` (notificări)
-- `config/swaylock/config` (culorile inelului de deblocare)
+- `config/gtklock/style.css` și `config/swaylock/config` (ecranul de blocare)
 - `config/swayosd/style.css` (bara de progres OSD)
 - `config/tmux/tmux.conf` (bara de status și bordurile panourilor)
 - `config/helix/themes/dotfiles.toml` (tema editorului)
@@ -108,7 +109,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
 | `Super+t` | time tracking: alegi proiectul și pornește timerul |
 | `Super+Shift+p` | proiect: sesiune tmux cu Helix (vezi „Workflow de programare”) |
-| `Super+Escape` | lock (swaylock) |
+| `Super+Escape` | lock (gtklock) |
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
 | `Super+Shift+e` | logout (cu confirmare swaynag) |
 | `Super+Space` | US ⇄ RO |
@@ -249,4 +250,4 @@ Setările specifice hardware-ului se editează direct în fișierele simple de c
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Este folosită de `sway` și `swaylock`. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și calea din `lock()` din `bin/session` (swaylock primește imaginea prin `-i`). Fișierul nu mai este dependent de git store.
+Este folosită de `sway` și de ecranul de blocare. Pentru a schimba wallpaper-ul sau pentru a rula fără wallpaper, editează linia `output * bg ...` din `config/sway/config` și calea din `lock()` din `bin/session` (variabila `bg`). Fișierul nu mai este dependent de git store.

@@ -106,6 +106,7 @@ packages=(
   "curl|curl"
   "xz|xz-utils"
   "sway|sway"
+  "gtklock|gtklock"
   "swaylock|swaylock"
   "swayidle|swayidle"
   "swaybg|swaybg"

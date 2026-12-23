@@ -3,7 +3,7 @@
 # Erorile ies pe stderr cu cod != 0; meniul power le arată într-o notificare.
 set -euo pipefail
 
-locked() { pgrep -u "$(id -u)" -x swaylock >/dev/null; }
+locked() { pgrep -u "$(id -u)" -x 'gtklock|swaylock' >/dev/null; }
 
 on_unlock() {
   timer resumable || return 0
@@ -17,12 +17,18 @@ on_unlock() {
 lock() {
   locked && return 0
   timer pause >/dev/null 2>&1 || true
-  local args=(-f)
-  if [ -f "$HOME/.config/wallpaper.png" ]; then
-    args+=(-i "$HOME/.config/wallpaper.png")
-  fi
-  # -f: revine abia după ce ecranul e blocat, deci suspend-ul vine după lock.
-  swaylock "${args[@]}"
+  local bg="$HOME/.config/wallpaper.png" ready="$XDG_RUNTIME_DIR/locked" pid
+  rm -f "$ready"
+  # Așteptăm confirmarea că ecranul e blocat (-L), ca suspend-ul să vină după lock.
+  # Nu folosim `gtklock -d`: renunță după 1 s, chiar dacă blocarea încă pornește.
+  setsid gtklock -b "$bg" -L "touch $ready" >/dev/null 2>&1 &
+  pid=$!
+  for _ in {1..100}; do
+    if [ -e "$ready" ] || ! kill -0 "$pid" 2>/dev/null; then break; fi
+    sleep 0.05
+  done
+  # Rezerva, dacă gtklock lipsește sau nu a blocat ecranul în 5 s.
+  [ -e "$ready" ] || swaylock -f -i "$bg"
   (
     while locked; do sleep 1; done
     on_unlock

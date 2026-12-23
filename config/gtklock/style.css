@@ -1,0 +1,48 @@
+/* Gruvbox dark hard; imaginea de fundal e dată de bin/session */
+window {
+  background-size: cover;
+  background-position: center;
+  background-color: #1d2021;
+  color: #ebdbb2;
+  font-family: "JetBrainsMono Nerd Font";
+}
+
+#window-box {
+  background-color: #1d2021;
+  border: 1px solid #689d6a;
+  padding: 32px 48px;
+}
+
+window #clock-label,
+window.focused:not(.hidden) #clock-label {
+  font-size: 72pt;
+  font-weight: bold;
+}
+
+window #date-label,
+window.focused:not(.hidden) #date-label {
+  font-size: 14pt;
+  color: #bdae93;
+}
+
+#input-field {
+  background: #282828;
+  color: #ebdbb2;
+  border: 1px solid #665c54;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+#input-field:focus { border-color: #689d6a; }
+
+#unlock-button {
+  background: #689d6a;
+  color: #1d2021;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#warning-label { color: #fabd2f; }
+#error-label { color: #fb4934; }

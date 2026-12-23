@@ -6,8 +6,16 @@ set -euo pipefail
 
 menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
 
+# Direct prin D-Bus: comanda powerprofilesctl e în Python și întârzia meniul cu ~100 ms.
+profiles() {
+  local action="$1"
+  shift
+  busctl --system --timeout=1 "$action" org.freedesktop.UPower.PowerProfiles \
+    /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile "$@"
+}
+
 ap_state=$(airplane-mode state 2>/dev/null || echo off)
-power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
+power_state=$(profiles get-property 2>/dev/null | cut -d'"' -f2)
 
 # Fără -x: Nix redenumește procesul în „.gammastep-wrapped”.
 if pgrep -u "$(id -u)" gammastep >/dev/null 2>&1; then
@@ -26,7 +34,7 @@ choice=$(printf '%s\n' \
   '󰖩  Wi-Fi' \
   '󰂯  Bluetooth' \
   '󰕾  Audio' \
-  "󰁹  Profil energie ($power_state)" \
+  "󰁹  Profil energie (${power_state:-necunoscut})" \
   "󰖔  Night light ($nl_state)" \
   "󰂛  Nu deranja ($dnd_state)" \
   "󰀝  Mod avion ($ap_state)" \
@@ -47,7 +55,7 @@ case "$choice" in
       '󰁹  performance' |
       menu "$current" 3) || exit 0
     clean=$(echo "$profile" | awk '{print $2}')
-    [ -n "$clean" ] && powerprofilesctl set "$clean"
+    [ -n "$clean" ] && profiles set-property s "$clean"
     ;;
   '󰖔  Night light'*)
     if [ "$nl_state" = "on" ]; then
