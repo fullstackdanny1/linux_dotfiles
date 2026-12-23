@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# airplane-mode {toggle|status}
+# airplane-mode {toggle|key|status}
 # Modul avion = Wi-Fi și Bluetooth blocate prin rfkill. Starea se citește mereu din
 # rfkill (nu dintr-un fișier propriu), deci tasta fizică, meniul și bara sunt
 # de acord oricând.
+#   toggle  pornește/oprește (meniu, bară)
+#   key     tasta fizică: o tratează deja kernelul, aici doar anunțăm rezultatul
 #   status  scrie „on" când e activ, altfel nimic (pentru bară și meniu)
 set -euo pipefail
 
@@ -40,28 +42,17 @@ hard_blocked() {
 notify() { notify-send -u low --app-name=airplane --icon="$1" "$2" "$3" 2>/dev/null || true; }
 refresh_bar() { pkill -SIGRTMIN+2 i3status-rs 2>/dev/null || true; }
 
-enable() {
-  rfkill block wlan || true
-  rfkill block bluetooth || true
-  refresh_bar
-  if is_on; then
-    notify airplane-mode-symbolic "Mod avion activat" "Wi-Fi și Bluetooth sunt dezactivate"
-  else
-    echo "airplane-mode: nu am putut bloca radiourile (rfkill lipsește sau nu ai drepturi pe /dev/rfkill)" >&2
-    exit 1
-  fi
-}
-
-disable() {
-  rfkill unblock wlan || true
-  rfkill unblock bluetooth || true
-  # bluez poate lăsa adaptorul oprit după deblocare
-  if command -v bluetoothctl >/dev/null 2>&1; then
+# Actualizează bara și anunță starea în care au ajuns radiourile.
+announce() {
+  if ! is_on && command -v bluetoothctl >/dev/null 2>&1; then
+    # bluez poate lăsa adaptorul oprit după deblocare
     sleep 0.3
     bluetoothctl power on >/dev/null 2>&1 || true
   fi
   refresh_bar
-  if hard_blocked; then
+  if is_on; then
+    notify airplane-mode-symbolic "Mod avion activat" "Wi-Fi și Bluetooth sunt dezactivate"
+  elif hard_blocked; then
     notify airplane-mode-symbolic "Mod avion dezactivat (blocat hardware)" \
       "Comutatorul hardware blochează încă un radio wireless"
   else
@@ -69,8 +60,21 @@ disable() {
   fi
 }
 
+toggle() {
+  local action=block
+  if is_on; then action=unblock; fi
+  # „all” ține la zi și starea globală din kernel, pe care o inversează tasta fizică.
+  rfkill "$action" all || true
+  if [ "$action" = block ] && ! is_on; then
+    echo "airplane-mode: nu am putut bloca radiourile (rfkill lipsește sau nu ai drepturi pe /dev/rfkill)" >&2
+    exit 1
+  fi
+  announce
+}
+
 case "${1:-toggle}" in
   status) if is_on; then echo on; fi ;;
-  toggle) if is_on; then disable; else enable; fi ;;
-  *) echo "usage: airplane-mode {toggle|status}" >&2; exit 1 ;;
+  toggle) toggle ;;
+  key) sleep 0.5; announce ;; # kernelul aplică tasta cu până la 200 ms întârziere
+  *) echo "usage: airplane-mode {toggle|key|status}" >&2; exit 1 ;;
 esac

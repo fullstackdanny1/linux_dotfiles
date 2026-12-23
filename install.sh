@@ -350,6 +350,9 @@ link_configs() {
   # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
 
+  # mako nu își recitește singur configul
+  makoctl reload 2>/dev/null || true
+
   # Bash integrat
   mkdir -p "$HOME/.bashrc.d"
   ln -sfn "$REPO_DIR/config/bash/dotfiles.sh" "$HOME/.bashrc.d/dotfiles.sh"
@@ -374,6 +377,7 @@ summary() {
   echo
   if [ "$only" = configs ]; then
     say "Gata: configuri actualizate"
+    echo "  Sway: Super+Shift+r. Programele pornite la login (layout automat etc.) cer relogare."
     return
   fi
   say "Gata: n4r77${distro:+ ($distro)}"

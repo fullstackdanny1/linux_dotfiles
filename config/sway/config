@@ -79,7 +79,7 @@ bindsym $mod+c exec control-center
 bindsym $mod+p exec power-menu
 #: Muzică (rmpc, workspace 10)
 bindsym $mod+m exec toggle rmpc focus rmpc
-#: Time tracking
+#: Time tracking (pornește / oprește)
 bindsym $mod+t exec timer pick
 #: Blochează ecranul
 bindsym $mod+Escape exec session lock
@@ -161,7 +161,7 @@ bindgesture swipe:right workspace prev
 bindgesture swipe:left workspace next
 
 # Airplane mode (physical key)
-bindsym --locked XF86RFKill exec airplane-mode toggle
+bindsym --locked XF86RFKill exec airplane-mode key
 
 # Volume, brightness, media (osd & playerctl)
 bindsym --locked XF86AudioRaiseVolume exec osd volume up

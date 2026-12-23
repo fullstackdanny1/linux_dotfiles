@@ -106,7 +106,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Monitoare externe, Monitor sistem, Cheatsheet, Timer) |
 | `Super+p` | meniu power |
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
-| `Super+t` | time tracking: alegi proiectul și pornește timerul |
+| `Super+t` | time tracking: alegi proiectul și pornește timerul; cât rulează, prima opțiune îl oprește |
 | `Super+Shift+p` | proiect: sesiune tmux cu Helix (vezi „Workflow de programare”) |
 | `Super+Escape` | lock (gtklock) |
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
