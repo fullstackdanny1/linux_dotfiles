@@ -24,4 +24,6 @@ swayosd-server --top-margin 0.5 &
 gammastep &
 swayidle -w -C ~/.config/swayidle/config &
 battery-warn &
+clipboard watch &
+udiskie --no-tray & # montează automat stick-urile USB
 autotiling-rs & # împarte fereastra focalizată pe latura mai lungă

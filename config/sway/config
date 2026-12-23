@@ -110,6 +110,11 @@ bindsym $mod+w exec popup popup-wifi kill impala
 bindsym $mod+Shift+b exec popup popup-bluetooth kill bluetui
 bindsym $mod+a exec popup popup-audio kill wiremix
 
+# Clipboard history and notifications
+bindsym $mod+Shift+v exec clipboard pick
+bindsym $mod+n exec makoctl dismiss
+bindsym $mod+Shift+n exec makoctl restore
+
 # Dev workflow (tmux)
 bindsym $mod+Shift+p exec foot ts
 
@@ -141,8 +146,6 @@ bindsym Print exec screenshot screen
 bindsym Shift+Print exec screenshot area
 bindsym Ctrl+Print exec screenshot window
 bindsym $mod+Print exec screenshot annotate
-bindsym $mod+s exec screenshot annotate
-bindsym $mod+Shift+s exec screenshot area
 
 # Workspaces 1-10
 bindsym $mod+1 workspace number 1

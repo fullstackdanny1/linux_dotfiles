@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # n4r77 setup — instalare.
 #
-#   ./install.sh [--distro fedora|debian|arch] [--only system|user|configs] [--configs]
+#   ./install.sh [--distro fedora|debian] [--only system|user|configs] [--configs]
 #
 # Fără --distro (exceptând --only user și --only configs), scriptul întreabă
 # distribuția (cea detectată e sugestia implicită).
@@ -63,7 +63,6 @@ detect_distro() {
   case " $id $like " in
     *" fedora "*) echo fedora ;;
     *" debian "* | *" ubuntu "*) echo debian ;;
-    *" arch "*) echo arch ;;
     *) echo "" ;;
   esac
 }
@@ -94,41 +93,41 @@ choose() {
 case "$only" in "" | system | user | configs) ;; *) usage ;; esac
 
 if [ "$only" != configs ] && [ "$only" != user ]; then
-  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian arch)
-  case "$distro" in fedora | debian | arch) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
+  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian)
+  case "$distro" in fedora | debian) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
 fi
 
 # ------------------------------------------------------------------ pachete
 
-# Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian|arch;
+# Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian;
 # „a/b” = încearcă a, apoi b; „-” = nu e nevoie pe distribuția respectivă.
 packages=(
-  "git|git|git"
-  "curl|curl|curl"
-  "xz|xz-utils|xz"
-  "sway|sway|sway"
-  "swaylock|swaylock|swaylock"
-  "swayidle|swayidle|swayidle"
-  "swaybg|swaybg|swaybg"
-  "greetd|greetd|greetd"
-  "tuigreet|tuigreet|greetd-tuigreet"
-  "pipewire|pipewire|pipewire"
-  "wireplumber|wireplumber|wireplumber"
-  "pipewire-pulseaudio|pipewire-pulse|pipewire-pulse"
-  "iwd|iwd|iwd"
-  "bluez|bluez|bluez"
-  "-|-|bluez-utils"
-  "tuned-ppd/power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
-  "upower|upower|upower"
-  "glib2|libglib2.0-bin|glib2"
-  "gsettings-desktop-schemas|gsettings-desktop-schemas|gsettings-desktop-schemas"
-  "lxqt-policykit|lxqt-policykit|lxqt-policykit"
-  "-|rfkill|-"
-  "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
-  "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
-  "firefox|firefox-esr/firefox|firefox"
-  "podman|podman|podman"
-  "distrobox|distrobox|distrobox"
+  "git|git"
+  "curl|curl"
+  "xz|xz-utils"
+  "sway|sway"
+  "swaylock|swaylock"
+  "swayidle|swayidle"
+  "swaybg|swaybg"
+  "greetd|greetd"
+  "tuigreet|tuigreet"
+  "pipewire|pipewire"
+  "wireplumber|wireplumber"
+  "pipewire-pulseaudio|pipewire-pulse"
+  "iwd|iwd"
+  "bluez|bluez"
+  "tuned-ppd/power-profiles-daemon|power-profiles-daemon"
+  "upower|upower"
+  "udisks2|udisks2"
+  "glib2|libglib2.0-bin"
+  "gsettings-desktop-schemas|gsettings-desktop-schemas"
+  "lxqt-policykit|lxqt-policykit"
+  "-|rfkill"
+  "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
+  "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
+  "firefox|firefox-esr/firefox"
+  "podman|podman"
+  "distrobox|distrobox"
 )
 
 field() {
@@ -137,14 +136,13 @@ field() {
 }
 
 distro_index() {
-  case "$distro" in fedora) echo 1 ;; debian) echo 2 ;; arch) echo 3 ;; esac
+  case "$distro" in fedora) echo 1 ;; debian) echo 2 ;; esac
 }
 
 pkg_installed() {
   case "$distro" in
     fedora) rpm -q "$1" >/dev/null 2>&1 ;;
     debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep "install ok installed" >/dev/null ;;
-    arch) pacman -Q "$1" >/dev/null 2>&1 ;;
   esac
 }
 
@@ -152,14 +150,12 @@ pkg_install() {
   case "$distro" in
     fedora) sudo dnf install -y "$@" ;;
     debian) sudo apt-get install -y "$@" ;;
-    arch) sudo pacman -S --needed --noconfirm "$@" ;;
   esac
 }
 
 pkg_refresh() {
   case "$distro" in
     debian) sudo apt-get update ;;
-    arch) sudo pacman -Syu --noconfirm ;; # -Sy singur ar face upgrade parțial
     fedora) : ;;
   esac
 }

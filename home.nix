@@ -25,6 +25,8 @@
       starship
       timewarrior
       wl-clipboard
+      cliphist
+      udiskie
       grim
       slurp
       satty
@@ -51,6 +53,12 @@
   };
 
   programs.home-manager.enable = true;
+
+  # Șterge săptămânal versiunile de pachete mai vechi de 30 de zile.
+  nix.gc = {
+    automatic = true;
+    options = "--delete-older-than 30d";
+  };
 
   # Distribuție non-NixOS: XDG_DATA_DIRS, drivere GPU pentru aplicațiile din Nix etc.
   targets.genericLinux.enable = true;

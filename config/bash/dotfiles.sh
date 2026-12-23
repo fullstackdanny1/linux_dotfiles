@@ -33,16 +33,11 @@ esac
 export HISTCONTROL=ignoredups:erasedups
 
 # Aliasuri
-alias wifi="impala"
-alias bt="bluetui"
-alias audio="wiremix"
-alias sysmon="btop"
 alias track="timer start"
 alias untrack="timer stop"
 alias retrack="timer continue"
 alias off="session off"
 alias reboot="session reboot"
-alias logout="session logout"
 alias lock="session lock"
 
 # Funcție sleep: fără argumente suspendă sistemul; cu argumente funcționează normal

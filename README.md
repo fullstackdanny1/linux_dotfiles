@@ -43,14 +43,14 @@ git clone <repo> ~/linux_dotfiles && cd ~/linux_dotfiles
 ./install.sh --distro fedora    # sau direct
 ```
 
-Opțiuni: `--distro fedora|debian|arch`, `--only system` (doar pachete și fișiere sistem), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
+Opțiuni: `--distro fedora|debian`, `--only system` (doar pachete și fișiere sistem), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
 
 Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
    swaylock, greetd, tuigreet, pipewire, wireplumber, iwd, bluez,
    power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
-   firefox, podman, distrobox.
+   udisks2, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
 3. **Fișiere de sistem**: `/etc/greetd/config.toml`, `/usr/local/bin/sway-session`
@@ -126,8 +126,9 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
 | `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
 | `Print`, `Shift+Print`, `Ctrl+Print` | captură ecran / zonă / fereastră |
-| `Super+s` / `Super+Print` | captură zonă cu adnotare GUI popup (satty) |
-| `Super+Shift+s` | captură zonă directă în fișier și clipboard |
+| `Super+Print` | captură zonă cu adnotare GUI popup (satty) |
+| `Super+Shift+v` | istoricul clipboard-ului (ultimele 100, ținut doar în RAM) |
+| `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
 
 Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
@@ -138,12 +139,10 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 
 | Alias | Acțiune |
 |---|---|
-| `wifi` / `bt` / `audio` | impala / bluetui / wiremix |
-| `sysmon` | btop |
 | `ts [dir]` | sesiunea tmux a unui proiect (fără argument: alegi din fzf) |
 | `track [proiect]` | pornește timerul (implicit: numele repo-ului git curent) |
 | `untrack` / `retrack` | oprește / reia timerul |
-| `off`, `reboot`, `sleep`, `logout`, `lock` | acțiuni de sesiune (`sleep 5` rămâne comanda obișnuită) |
+| `off`, `reboot`, `sleep`, `lock` | acțiuni de sesiune (`sleep 5` rămâne comanda obișnuită) |
 
 ## Prompt
 
@@ -229,6 +228,11 @@ din syncthing (http://127.0.0.1:8384).
 | 5:00 | lock (`session lock`) |
 | 5:30 | ecranul se stinge (`output * power off`) |
 | 15:00 | suspend, doar pe baterie (`idle-suspend`) |
+
+## Stick-uri USB
+
+Se montează automat (`udiskie`) în `/run/media/$USER` sau `/media/$USER`.
+Înainte să scoți stick-ul: `udiskie-umount -a`.
 
 ## Baterie
 

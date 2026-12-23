@@ -1,5 +1,9 @@
 # Changelog
 
+- **v3.4.0**:
+  - Adăugat: istoric clipboard (`Super+Shift+v`), taste pentru notificări (`Super+n`, `Super+Shift+n`), montare automată USB (`udiskie`), curățare săptămânală Nix.
+  - Scos: suportul pentru Arch, `Super+s` și `Super+Shift+s` (rămân `Super+Print` și `Shift+Print`), aliasurile `wifi`, `bt`, `audio`, `sysmon`, `logout`.
+
 - **v3.3.0**:
   - Layout automat cu `autotiling-rs`; `Super+Ctrl+hjkl` schimbă ferestrele între ele, `Super+g` grup cu taburi, `Super`+drag mută/redimensionează.
   - Pornirea sesiunii în `bin/autostart`, în ordine: mediul, `sway-session.target`, apoi aplicațiile (portalurile nu mai întârzie deschiderea aplicațiilor GTK).
