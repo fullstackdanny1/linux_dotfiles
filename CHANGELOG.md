@@ -1,5 +1,9 @@
 # Changelog
 
+- **v3.8.3**:
+  - Textul din wallpaper e centrat vizual, în spațiul de sub bară.
+  - Bara: tot textul în același gri (`#bdae93`), doar ora e deschisă la culoare.
+
 - **v3.8.2**:
   - Ecranul de login: `gtkgreet`, în stilul ecranului de blocare; `tuigreet` rămâne ca rezervă automată.
   - Bara: fundal puțin mai deschis decât ferestrele, workspace-ul curent pe verde, ora accentuată.
