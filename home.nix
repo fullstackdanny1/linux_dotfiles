@@ -14,7 +14,6 @@
       # rețea, bluetooth, audio
       impala
       bluetui
-      wiremix
       pulsemixer
       # media, luminozitate
       playerctl
@@ -26,6 +25,7 @@
       timewarrior
       wl-clipboard
       grim
+      wl-mirror
       slurp
       satty
       libnotify

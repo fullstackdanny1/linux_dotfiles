@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# monitors: alege ce arată ecranele externe.
+#   Oglindă     toate arată ecranul laptopului
+#   Al doilea   toate arată același al doilea workspace
+#   Separat     fiecare ecran are workspace-ul lui (implicit în sway)
+# shellcheck disable=SC2016  # $o, $n, $re sunt variabile jq
+set -euo pipefail
+
+say() { notify-send --app-name=monitors "Monitoare" "$1"; }
+outputs() { swaymsg -t get_outputs | jq -r "$@"; }
+workspaces() { swaymsg -t get_workspaces | jq -r "$@"; }
+
+# mirror <sursă> <ecran…>: fiecare ecran dat afișează sursa, prin wl-mirror.
+mirror() {
+  local source="$1" target ws
+  shift
+  for target in "$@"; do
+    # Workspace-urile de pe ecranul oglindit se mută la sursă, să rămână vizibile.
+    for ws in $(workspaces --arg o "$target" '.[] | select(.output == $o) | .name'); do
+      swaymsg "workspace $ws; move workspace to output $source" >/dev/null
+    done
+    swaymsg "focus output $target; workspace oglinda-$target" >/dev/null
+    swaymsg "exec wl-mirror --fullscreen-output $target $source" >/dev/null
+    sleep 0.5 # fereastra trebuie să apară înainte să mutăm focusul
+  done
+}
+
+# Ecranul laptopului primul, apoi cele externe (inclusiv cele dezactivate).
+laptop='^(eDP|LVDS|DSI)'
+internal=$(outputs --arg re "$laptop" 'first(.[] | .name | select(test($re))) // empty')
+mapfile -t external < <(outputs --arg re "$laptop" '.[] | .name | select(test($re) | not)')
+
+if [ -z "$internal" ] || [ ${#external[@]} -eq 0 ]; then
+  pkill -x wl-mirror || true # oprește o oglindă rămasă după deconectare
+  say "Niciun monitor extern detectat."
+  exit 0
+fi
+
+choice=$(printf '%s\n' 'Oglindă' 'Al doilea' 'Separat' |
+  fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "${external[*]}" --lines 3) || exit 0
+
+if grep -qs closed /proc/acpi/button/lid/*/state; then
+  say "Deschide capacul laptopului."
+  exit 0
+fi
+
+current=$(workspaces '.[] | select(.focused) | .name')
+pkill -x wl-mirror && sleep 0.3 || true
+
+# Pornim mereu de la „Separat”: ecranele în rând, fiecare cu un workspace numerotat.
+x=0
+for screen in "$internal" "${external[@]}"; do
+  swaymsg "output $screen enable position $x 0" >/dev/null
+  x=$((x + $(outputs --arg n "$screen" '.[] | select(.name == $n) | .rect.width')))
+  if [[ $(workspaces --arg o "$screen" '.[] | select(.output == $o and .visible) | .name') == oglinda-* ]]; then
+    free=$(workspaces '[range(1; 100)] - [.[].num] | first')
+    swaymsg "focus output $screen; workspace number $free" >/dev/null
+  fi
+done
+
+case "$choice" in
+  'Oglindă') mirror "$internal" "${external[@]}" ;;
+  'Al doilea') mirror "${external[0]}" "${external[@]:1}" ;;
+esac
+
+swaymsg "workspace $current" >/dev/null

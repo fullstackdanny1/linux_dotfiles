@@ -35,6 +35,11 @@ seat * xcursor_theme Bibata-Modern-Classic 24
 default_border pixel 1
 default_floating_border pixel 1
 
+# Cu SUPER apăsat: click stânga mută fereastra, click dreapta o redimensionează
+#: SUPER + MOUSE 1 | Trage fereastra (ține click)
+#: SUPER + MOUSE 2 | Redimensionează cu mouse-ul
+floating_modifier $mod normal
+
 # Gaps (8 inner, 7 outer: outer -1 + inner 8 = 7px la margine)
 gaps inner 8
 gaps outer -1
@@ -51,62 +56,90 @@ client.urgent           #fb4934 #fb4934 #ebdbb2 #fb4934 #fb4934
 
 # Assigns
 assign [app_id="^rmpc$"] workspace number 10
+for_window [app_id="^rmpc$"] focus
 
 # Lid switch
 bindswitch --reload --locked lid:on output eDP-1 disable
 bindswitch --reload --locked lid:off output eDP-1 enable
 
 # Keybindings - Essential
+#: Terminal
 bindsym $mod+Return exec foot
+#: Închide fereastra
 bindsym $mod+q kill
+#: Lansator de aplicații
 bindsym $mod+d exec fuzzel
+#: Browser
 bindsym $mod+b exec firefox
 
 # Menus and tools
+#: Control center
 bindsym $mod+c exec control-center
+#: Meniu power
 bindsym $mod+p exec power-menu
-bindsym $mod+m exec music
+#: Muzică (rmpc, workspace 10)
+bindsym $mod+m exec toggle rmpc focus rmpc
+#: Time tracking
 bindsym $mod+t exec timer
+#: Blochează ecranul
 bindsym $mod+Escape exec session lock
 
 # Sway system
+#: Reload sway
 bindsym $mod+Shift+r reload
+#: Logout
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 'session logout'
 
 # Layout and window state
+#: Schimbă direcția split-ului
 bindsym $mod+e split toggle
+#: Fullscreen
 bindsym $mod+f fullscreen toggle
+#: Fereastră flotantă
 bindsym $mod+v floating toggle
+#: Focus tiling / flotant
 bindsym $mod+Tab focus mode_toggle
+#: Mod resize (hjkl, Enter/Esc iese)
 bindsym $mod+r mode resize
 
 # Navigation and movement (Vim keys)
+#: SUPER + H/J/K/L | Focus stânga / jos / sus / dreapta
 bindsym $mod+h focus left
 bindsym $mod+j focus down
 bindsym $mod+k focus up
 bindsym $mod+l focus right
+#: SUPER + SHIFT + H/J/K/L | Mută fereastra
 bindsym $mod+Shift+h move left
 bindsym $mod+Shift+j move down
 bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
 
 # Scratchpad
-bindsym $mod+grave exec scratch-term
+#: Terminal ascuns
+bindsym $mod+grave exec toggle scratchpad 'scratchpad show'
+#: Arată scratchpad
 bindsym $mod+minus scratchpad show
+#: Mută în scratchpad
 bindsym $mod+Shift+minus move scratchpad
 
 # Quick popups
-bindsym $mod+w exec popup wifi impala
-bindsym $mod+Shift+b exec popup bluetooth bluetui
-bindsym $mod+a exec popup audio pulsemixer
+#: Wi-Fi
+bindsym $mod+w exec toggle popup-wifi kill impala
+#: Bluetooth
+bindsym $mod+Shift+b exec toggle popup-bluetooth kill bluetui
+#: Audio
+bindsym $mod+a exec toggle popup-audio kill pulsemixer
 
 # Dev workflow (tmux)
+#: Proiect (tmux + Helix)
 bindsym $mod+Shift+p exec foot ts
 
 # Keyboard layout switch
+#: Tastatură US / RO
 bindsym $mod+space input type:keyboard xkb_switch_layout next
 
 # Trackpad gestures (workspace switching)
+#: Swipe 3 degete | Schimbă workspace-ul
 bindgesture swipe:right workspace prev
 bindgesture swipe:left workspace next
 
@@ -127,15 +160,22 @@ bindsym --locked XF86AudioPrev exec playerctl previous
 bindsym --locked XF86AudioStop exec playerctl stop
 
 # Screenshots
+#: Captură ecran
 bindsym Print exec screenshot screen
+#: Captură zonă
 bindsym Shift+Print exec screenshot area
+#: Captură fereastră
 bindsym Ctrl+Print exec screenshot window
 bindsym $mod+Print exec screenshot annotate
+#: Captură cu adnotare
 bindsym $mod+s exec screenshot annotate
+#: Captură zonă
 bindsym $mod+Shift+s exec screenshot area
 
 # Workspaces 1-10
+#: SUPER + 1..0 | Workspace 1..10
 bindsym $mod+1 workspace number 1
+#: SUPER + SHIFT + 1..0 | Mută pe workspace 1..10
 bindsym $mod+Shift+1 move container to workspace number 1
 bindsym $mod+2 workspace number 2
 bindsym $mod+Shift+2 move container to workspace number 2

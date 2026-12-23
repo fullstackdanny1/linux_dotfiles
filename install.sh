@@ -9,9 +9,10 @@
 #   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
 #      pipewire, git, …), doar dacă lipsesc
 #   2. Nix, dacă lipsește
-#   3. /etc/greetd/config.toml și /usr/local/bin/sway-session, serviciile
+#   3. /etc/greetd/config.toml și /usr/local/bin/sway-session
 #   4. pachetele din Nix (home-manager switch)
 #   5. legarea configurilor (symlink-uri)
+#   6. serviciile (la final, pentru că pot întrerupe Wi-Fi-ul)
 #
 # Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
 set -euo pipefail
@@ -87,9 +88,6 @@ choose() {
   fi
 }
 
-# Suport retrocompatibil pentru --only home
-[ "$only" = home ] && only="user"
-
 case "$only" in "" | system | user | configs) ;; *) usage ;; esac
 
 if [ "$only" != configs ]; then
@@ -117,6 +115,7 @@ packages=(
   "iwd|iwd|iwd"
   "bluez|bluez|bluez"
   "-|-|bluez-utils"
+  "firefox|firefox-esr/firefox|firefox"
   "power-profiles-daemon|power-profiles-daemon|power-profiles-daemon"
   "upower|upower|upower"
   "glib2|libglib2.0-bin|glib2"
@@ -157,7 +156,8 @@ pkg_install() {
 pkg_refresh() {
   case "$distro" in
     debian) sudo apt-get update ;;
-    arch) sudo pacman -Sy ;;
+    # Arch nu suportă upgrade parțial: actualizăm tot sistemul înainte de instalare.
+    arch) sudo pacman -Syu --noconfirm ;;
     fedora) : ;;
   esac
 }
@@ -180,7 +180,6 @@ install_packages() {
   local idx line name
   idx=$(distro_index)
   say "Pachete din sistem ($distro)"
-  pkg_refresh
   local todo=()
   for line in "${packages[@]}"; do
     name=$(field "$line" "$idx")
@@ -192,6 +191,7 @@ install_packages() {
     return
   fi
   echo "  de instalat: ${todo[*]}"
+  pkg_refresh
   # întâi toate odată (prima variantă din fiecare); dacă eșuează, pe rând,
   # cu alternativele, ca să vedem exact ce lipsește
   local first=()
@@ -330,7 +330,7 @@ link_configs() {
     mkdir -p "$(dirname "$dest")"
     if [ -e "$dest" ] && [ ! -L "$dest" ]; then mv "$dest" "$dest.backup"; fi
     ln -sfn "$file" "$dest"
-  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o -type f -print0)
+  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o \( -type f -o -type l \) -print0)
 
   # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
@@ -383,12 +383,15 @@ if [ "$only" != user ]; then
   install_packages
   install_nix
   install_system_files
-  configure_services
 else
   install_nix
 fi
 if [ "$only" != system ]; then
   switch_home
   link_configs
+fi
+# La final: schimbarea backend-ului Wi-Fi poate întrerupe rețeaua.
+if [ "$only" != user ]; then
+  configure_services
 fi
 summary

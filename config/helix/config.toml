@@ -22,3 +22,6 @@ y = ["yank", ":clipboard-yank"]
 
 [keys.select]
 y = ["yank", ":clipboard-yank"]
+
+[editor.file-picker]
+hidden = false

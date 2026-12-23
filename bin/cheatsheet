@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# cheatsheet [--print]: lista scurtăturilor, generată din configul sway.
+# Un rând „#: Descriere” documentează bindsym-ul de sub el (tasta se ia din bind);
+# „#: TASTE | Descriere” scrie tastele explicit (pentru grupuri).
+set -euo pipefail
+
+list() {
+  awk '
+    function row(keys, text) { printf "%-28s → %s\n", keys, text }
+    /^[ \t]*#: / {
+      sub(/^[ \t]*#: /, "")
+      i = index($0, " | ")
+      if (i) { row(substr($0, 1, i - 1), substr($0, i + 3)); doc = "" } else doc = $0
+      next
+    }
+    doc != "" && /^bindsym / {
+      i = 2
+      while ($i ~ /^--/) i++
+      keys = $i
+      sub(/\$mod/, "SUPER", keys)
+      sub(/grave$/, "`", keys)
+      sub(/minus$/, "-", keys)
+      gsub(/\+/, " + ", keys)
+      row(toupper(keys), doc)
+      doc = ""
+    }
+  ' "${XDG_CONFIG_HOME:-$HOME/.config}/sway/config"
+}
+
+if [ "${1:-}" = --print ]; then
+  list
+else
+  list | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "caută o scurtătură" \
+    --width 80 --lines 24 >/dev/null || true
+fi

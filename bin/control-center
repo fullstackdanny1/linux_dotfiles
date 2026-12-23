@@ -6,14 +6,18 @@ set -euo pipefail
 
 menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
 
-ap_state=$(airplane-mode state 2>/dev/null || echo off)
+ap_state=$(airplane-mode status 2>/dev/null || true)
 power_state=$(powerprofilesctl get 2>/dev/null || echo unknown)
 
-if pgrep -u "$(id -u)" -x gammastep >/dev/null 2>&1; then
-  nl_state="on"
-else
-  nl_state="off"
-fi
+# Nix rulează gammastep prin wrapper (procesul e „.gammastep-wrapped”), deci căutăm
+# în linia de comandă, nu după numele exact al procesului.
+nl_match='(^|/)\.?gammastep(-wrapped)?( |$)'
+nl_args=$(pgrep -u "$(id -u)" -af "$nl_match" || true)
+case "$nl_args" in
+  '') nl_state="off" ;;
+  *' -O '*) nl_state="on" ;;
+  *) nl_state="auto" ;;
+esac
 
 if makoctl mode 2>/dev/null | grep -qx 'do-not-disturb'; then
   dnd_state="on"
@@ -28,16 +32,17 @@ choice=$(printf '%s\n' \
   "󰁹  Profil energie ($power_state)" \
   "󰖔  Night light ($nl_state)" \
   "󰂛  Nu deranja ($dnd_state)" \
-  "󰀝  Mod avion ($ap_state)" \
+  "󰀝  Mod avion (${ap_state:-off})" \
+  '󰍺  Monitoare externe' \
   '󰍹  Monitor sistem' \
   '󰌌  Cheatsheet / Scurtături' \
   '󰔛  Time tracking' |
-  menu control 10) || exit 0
+  menu control 11) || exit 0
 
 case "$choice" in
-  '󰖩  Wi-Fi') popup wifi impala ;;
-  '󰂯  Bluetooth') popup bluetooth bluetui ;;
-  '󰕾  Audio') popup audio pulsemixer ;;
+  '󰖩  Wi-Fi') toggle popup-wifi kill impala ;;
+  '󰂯  Bluetooth') toggle popup-bluetooth kill bluetui ;;
+  '󰕾  Audio') toggle popup-audio kill pulsemixer ;;
   '󰁹  Profil energie'*)
     current="$power_state"
     profile=$(printf '%s\n' \
@@ -49,14 +54,27 @@ case "$choice" in
     [ -n "$clean" ] && powerprofilesctl set "$clean"
     ;;
   '󰖔  Night light'*)
-    if [ "$nl_state" = "on" ]; then
-      pkill -u "$(id -u)" -x gammastep 2>/dev/null || true
-      notify-send -u low --app-name=gammastep --icon=weather-clear-night \
-        "Night light oprit" "Ecranul a revenit la culorile normale"
-    else
-      gammastep >/dev/null 2>&1 &
-      notify-send -u low --app-name=gammastep --icon=weather-clear-night \
-        "Night light pornit" "Temperatura de culoare e ajustată automat"
+    mode=$(printf '%s\n' 'auto (după oră)' 'pornit (cald acum)' 'oprit' |
+      menu "night light: $nl_state" 3) || exit 0
+    pkill -u "$(id -u)" -f "$nl_match" || true
+    # Un singur proces poate controla culorile: așteptăm să se închidă cel vechi.
+    for _ in {1..100}; do
+      pgrep -u "$(id -u)" -f "$nl_match" >/dev/null || break
+      sleep 0.1
+    done
+    case "$mode" in
+      auto*) cmd=(gammastep) ;;
+      pornit*)
+        temp=$(sed -n 's/^temp-night=//p' "$HOME/.config/gammastep/config.ini")
+        cmd=(gammastep -O "${temp:-3800}")
+        ;;
+      *) exit 0 ;;
+    esac
+    log="${XDG_RUNTIME_DIR:-/tmp}/gammastep.log"
+    "${cmd[@]}" >"$log" 2>&1 &
+    sleep 1
+    if ! kill -0 $! 2>/dev/null; then
+      notify-send -u critical --app-name=gammastep "Night light nu a pornit" "$(tail -n 3 "$log")"
     fi
     ;;
   '󰂛  Nu deranja'*)
@@ -75,38 +93,14 @@ case "$choice" in
   '󰀝  Mod avion'*)
     airplane-mode toggle
     ;;
+  '󰍺  Monitoare externe')
+    monitors
+    ;;
   '󰍹  Monitor sistem')
-    popup sysmon btop
+    toggle popup-sysmon kill btop
     ;;
   '󰌌  Cheatsheet / Scurtături')
-    # Cheatsheet rapid într-un popup btop-like: scurtăturile esențiale
-    cheatsheet=$(printf '%s\n' \
-      '--- Aplicații ---' \
-      'Mod+Return       Terminal (foot)' \
-      'Mod+d            Launcher (fuzzel)' \
-      'Mod+b            Browser (firefox)' \
-      'Mod+m            Muzică (rmpc pe ws 10)' \
-      'Mod+c            Control Center' \
-      'Mod+p            Power Menu' \
-      'Mod+`            Scratchpad Terminal' \
-      'Mod+Shift+p      Sesiune de lucru tmux (ts)' \
-      '' \
-      '--- Navigare ---' \
-      'Mod+h/j/k/l      Focus stânga/jos/sus/dreapta' \
-      'Mod+Shift+h/j/k/l Mută fereastra' \
-      'Mod+1..9, 0      Schimbă workspace-ul' \
-      'Mod+Shift+1..9, 0 Mută pe workspace' \
-      'Mod+f            Fullscreen toggle' \
-      'Mod+v            Floating toggle' \
-      'Mod+q            Închide fereastra' \
-      '' \
-      '--- Capturi & Media ---' \
-      'Print            Captură tot ecranul' \
-      'Shift+Print      Captură zonă (salvare directă)' \
-      'Mod+Print / Mod+s Captură cu adnotare (satty)' \
-      'Mod+w / Shift+b / a  Wi-Fi / BT / Audio' \
-      'Mod+Escape       Blocare ecran (lock)')
-    echo "$cheatsheet" | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder shortcuts --lines 20 >/dev/null
+    cheatsheet
     ;;
   '󰔛  Time tracking')
     timer pick

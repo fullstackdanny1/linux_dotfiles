@@ -1,18 +1,15 @@
 #!/usr/bin/env bash
-# airplane-mode {toggle|on|off|status|state}
+# airplane-mode {toggle|status}
 # Modul avion = Wi-Fi și Bluetooth blocate prin rfkill. Starea se citește mereu din
 # rfkill (nu dintr-un fișier propriu), deci tasta fizică, meniul și bara sunt
 # de acord oricând.
-#   status  scrie „on" când e activ, altfel nimic (pentru bară)
-#   state   scrie on sau off (pentru meniu)
+#   status  scrie „on" când e activ, altfel nimic (pentru bară și meniu)
 set -euo pipefail
-
-RFKILL_SYSFS="${AIRPLANE_MODE_RFKILL_SYSFS:-/sys/class/rfkill}"
 
 # Pentru fiecare radio wlan/bluetooth: „tip soft hard" (1 = blocat).
 radios() {
   local dev type soft hard
-  for dev in "$RFKILL_SYSFS"/rfkill*; do
+  for dev in /sys/class/rfkill/rfkill*; do
     [ -r "$dev/type" ] || continue
     type=$(cat "$dev/type")
     case "$type" in wlan | bluetooth) ;; *) continue ;; esac
@@ -74,9 +71,6 @@ disable() {
 
 case "${1:-toggle}" in
   status) if is_on; then echo on; fi ;;
-  state) if is_on; then echo on; else echo off; fi ;;
-  on) enable ;;
-  off) disable ;;
   toggle) if is_on; then disable; else enable; fi ;;
-  *) echo "usage: airplane-mode {toggle|on|off|status|state}" >&2; exit 1 ;;
+  *) echo "usage: airplane-mode {toggle|status}" >&2; exit 1 ;;
 esac

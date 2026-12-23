@@ -10,14 +10,14 @@ theme = "native"
 # --- Time tracker compact (vizibil doar când rulează) ---
 [[block]]
 block = "custom"
-command = "timer status --plain"
+command = "timer status"
 interval = 5
 hide_when_empty = true
 format = " <span color='#689d6a'>󰔛</span>$text "
 
 [[block.click]]
 button = "left"
-cmd = "popup timer timer report"
+cmd = "toggle popup-timer kill timer report"
 
 [[block.click]]
 button = "right"
@@ -29,7 +29,7 @@ update = true
 block = "custom"
 signal = 1
 command = "makoctl mode | grep -qx 'do-not-disturb' && echo 'on' || true"
-interval = 1
+interval = "once"
 hide_when_empty = true
 format = " <span color='#fb4934'>󰂛</span> $text "
 
@@ -56,7 +56,7 @@ update = true
 [[block]]
 block = "keyboard_layout"
 driver = "sway"
-format = " $layout "
+format = " <span color='#bdae93'>$layout</span> "
 [block.mappings]
 "English (US)" = "US"
 "Romanian (standard)" = "RO"
@@ -73,8 +73,8 @@ format = " $text.pango-str() "
 button = "left"
 cmd = "battery-status"
 
-# --- Ceas & Dată (fără iconiță, nuanță Gruvbox mai discretă în colțul drept) ---
+# --- Ceas & Dată (fără iconiță, culoarea implicită a barei) ---
 [[block]]
 block = "time"
 interval = 1
-format = " <span color='#bdae93'>$timestamp.datetime(f:'%a, %d %b  %H:%M')</span> "
+format = " $timestamp.datetime(f:'%a, %d %b  %H:%M') "

@@ -2,7 +2,7 @@
 # Time tracking pe proiect, peste timewarrior. Proiectele sunt tag-uri.
 #   timer start [proiect]  proiectul implicit = numele repo-ului git curent
 #   timer stop | continue | report | pick
-#   timer status [--plain]  pentru bară (JSON pentru waybar, text simplu pentru swaybar)
+#   timer status           text pentru bară (nimic dacă nu rulează)
 #   timer pause | resumable | last   folosite de lock
 set -euo pipefail
 
@@ -68,15 +68,6 @@ case "${1:-status}" in
     ;;
   resumable) [ -f "$state" ] ;;
   last) cat "$state" 2>/dev/null || true ;;
-  status)
-    if [ "${2:-}" = --plain ]; then
-      if active; then echo "$(current_tags) $(elapsed)"; fi
-    elif active; then
-      jq -nc --arg t "$(current_tags)" --arg e "$(elapsed)" \
-        '{text: "\($t) \($e)", tooltip: "\($t): \($e) — click: raportul săptămânii, click dreapta: oprire", class: "active"}'
-    else
-      echo '{"text": ""}'
-    fi
-    ;;
+  status) if active; then echo "$(current_tags) $(elapsed)"; fi ;;
   *) echo "usage: timer {start [proiect]|stop|continue|pick|report|status|pause|resumable|last}" >&2; exit 1 ;;
 esac

@@ -81,4 +81,4 @@ else
   glyph="󰁺"
 fi
 
-printf "<span color='#%s'>%s</span> %s%%\n" "$color" "$glyph" "$cap"
+printf "<span color='#%s'>%s</span> <span color='#bdae93'>%s%%</span>\n" "$color" "$glyph" "$cap"
