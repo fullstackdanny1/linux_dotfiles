@@ -2,7 +2,7 @@
 
 - **v3.4.0**:
   - Adăugat: istoric clipboard (`Super+Shift+v`), taste pentru notificări (`Super+n`, `Super+Shift+n`), montare automată USB (`udiskie`), curățare săptămânală Nix.
-  - Scos: suportul pentru Arch, `Super+s` și `Super+Shift+s` (rămân `Super+Print` și `Shift+Print`), aliasurile `wifi`, `bt`, `audio`, `sysmon`, `logout`.
+  - Scos: suportul pentru Arch, tastele `Print` (capturile sunt acum pe `Super+s`, cu `Shift` / `Ctrl` / `Alt`), aliasurile `wifi`, `bt`, `audio`, `sysmon`, `logout`.
 
 - **v3.3.0**:
   - Layout automat cu `autotiling-rs`; `Super+Ctrl+hjkl` schimbă ferestrele între ele, `Super+g` grup cu taburi, `Super`+drag mută/redimensionează.

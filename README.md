@@ -125,8 +125,8 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | ``Super+` `` | terminal ascuns (scratchpad) |
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
 | `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
-| `Print`, `Shift+Print`, `Ctrl+Print` | captură ecran / zonă / fereastră |
-| `Super+Print` | captură zonă cu adnotare GUI popup (satty) |
+| `Super+Shift+s` / `Super+Ctrl+s` / `Super+Alt+s` | captură zonă / ecran / fereastră (fișier și clipboard) |
+| `Super+s` | captură zonă cu adnotare GUI popup (satty) |
 | `Super+Shift+v` | istoricul clipboard-ului (ultimele 100, ținut doar în RAM) |
 | `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
 

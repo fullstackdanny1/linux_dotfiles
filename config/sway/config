@@ -142,10 +142,10 @@ bindsym --locked XF86AudioPrev exec playerctl previous
 bindsym --locked XF86AudioStop exec playerctl stop
 
 # Screenshots
-bindsym Print exec screenshot screen
-bindsym Shift+Print exec screenshot area
-bindsym Ctrl+Print exec screenshot window
-bindsym $mod+Print exec screenshot annotate
+bindsym $mod+s exec screenshot annotate
+bindsym $mod+Shift+s exec screenshot area
+bindsym $mod+Ctrl+s exec screenshot screen
+bindsym $mod+Alt+s exec screenshot window
 
 # Workspaces 1-10
 bindsym $mod+1 workspace number 1
