@@ -40,9 +40,9 @@ default_floating_border pixel 1
 #: SUPER + MOUSE 2 | Redimensionează cu mouse-ul
 floating_modifier $mod normal
 
-# Gaps (8 inner, 7 outer: outer -1 + inner 8 = 7px la margine)
-gaps inner 8
-gaps outer -1
+# Gaps: 4px între ferestre, 7px la margine (inner 4 + outer 3), aliniat cu bara
+gaps inner 4
+gaps outer 3
 smart_gaps off
 workspace_auto_back_and_forth no
 focus_wrapping no
@@ -250,10 +250,10 @@ bar {
     tray_output none
     height 30
     status_padding 2
+    # 7 = marginea ferestrelor, unde se termină ora
     status_edge_padding 7
     separator_symbol ""
     workspace_buttons yes
-    workspace_min_width 30
     pango_markup enabled
 
     colors {
@@ -262,7 +262,7 @@ bar {
         separator #1d2021
         focused_workspace  #1d2021 #1d2021 #689d6a
         active_workspace   #1d2021 #1d2021 #ebdbb2
-        inactive_workspace #1d2021 #1d2021 #bdae93
+        inactive_workspace #1d2021 #1d2021 #928374
         urgent_workspace   #fb4934 #fb4934 #ebdbb2
         binding_mode       #fabd2f #fabd2f #1d2021
     }
