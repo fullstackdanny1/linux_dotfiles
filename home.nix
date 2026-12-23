@@ -14,7 +14,7 @@
       # rețea, bluetooth, audio
       impala
       bluetui
-      wiremix
+      pulsemixer
       # media, luminozitate
       playerctl
       brightnessctl
@@ -27,6 +27,7 @@
       cliphist
       udiskie
       grim
+      wl-mirror # monitoare externe în oglindă (bin/monitors)
       slurp
       libnotify
       fzf

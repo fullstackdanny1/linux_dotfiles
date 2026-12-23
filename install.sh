@@ -87,9 +87,6 @@ choose() {
   fi
 }
 
-# Suport retrocompatibil pentru --only home
-[ "$only" = home ] && only="user"
-
 case "$only" in "" | system | user | configs) ;; *) usage ;; esac
 
 if [ "$only" != configs ] && [ "$only" != user ]; then

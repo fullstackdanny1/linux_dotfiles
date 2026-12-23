@@ -24,7 +24,7 @@ format = " <span color='#689d6a'>󰔛</span>  $text "
 
 [[block.click]]
 button = "left"
-cmd = "popup popup-timer kill timer report"
+cmd = "toggle popup-timer kill timer report"
 
 [[block.click]]
 button = "right"
@@ -62,7 +62,7 @@ update = true
 [[block]]
 block = "keyboard_layout"
 driver = "sway"
-format = " $layout "
+format = " <span color='#bdae93'>$layout</span> "
 [block.mappings]
 "English (US)" = "US"
 "Romanian (standard)" = "RO"
@@ -78,7 +78,7 @@ missing_format = ""
 
 [[block.click]]
 button = "left"
-cmd = "popup popup-wifi kill impala"
+cmd = "toggle popup-wifi kill impala"
 
 # --- Baterie (culoarea iconiței după nivel; avertizări: battery-warn, oprire: UPower) ---
 [[block]]
@@ -89,17 +89,17 @@ info = 59
 warning = 29
 critical = 14
 empty_threshold = 0 # altfel sub 7.5% dispare procentul
-format = " $icon <span color='#ebdbb2'>$percentage</span> "
-full_format = " <span color='#689d6a'>$icon</span> $percentage "
-not_charging_format = " <span color='#689d6a'>$icon</span> $percentage "
+format = " $icon <span color='#bdae93'>$percentage</span> "
+full_format = " <span color='#689d6a'>$icon</span> <span color='#bdae93'>$percentage</span> "
+not_charging_format = " <span color='#689d6a'>$icon</span> <span color='#bdae93'>$percentage</span> "
 missing_format = ""
 
 [[block.click]]
 button = "left"
 cmd = "battery-status"
 
-# --- Ceas & Dată (fără iconiță, nuanță Gruvbox mai discretă în colțul drept) ---
+# --- Ceas & Dată (fără iconiță, culoarea implicită a barei) ---
 [[block]]
 block = "time"
 interval = 1
-format = " <span color='#bdae93'>$timestamp.datetime(f:'%a, %d %b  %H:%M')</span> "
+format = " $timestamp.datetime(f:'%a, %d %b  %H:%M') "

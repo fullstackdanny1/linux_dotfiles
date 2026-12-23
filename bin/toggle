@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# toggle <app_id> <acțiune sway> [comandă…]
+# Aplică acțiunea pe fereastra cu app_id-ul dat. Dacă nu există, deschide foot.
+set -euo pipefail
+
+id="$1" action="$2"
+shift 2
+swaymsg "[app_id=\"^$id\$\"] $action" >/dev/null 2>&1 || exec foot --app-id="$id" "$@"

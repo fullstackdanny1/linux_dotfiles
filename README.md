@@ -26,7 +26,7 @@ config/
   btop/           btop.conf și themes/dotfiles.theme
   gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
-  bash/           dotfiles.sh (aliasuri, funcția sleep, variabile sesiune)
+  bash/           dotfiles.sh (aliasuri, variabile sesiune)
 system/
   sway-session    pornește sway cu mediul Nix și ~/.local/bin în PATH
 etc/
@@ -103,7 +103,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+q` | închide fereastra |
 | `Super+d` | launcher (fuzzel) |
 | `Super+b` | browser (Firefox) |
-| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Timer) |
+| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Monitoare externe, Monitor sistem, Cheatsheet, Timer) |
 | `Super+p` | meniu power |
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
 | `Super+t` | time tracking: alegi proiectul și pornește timerul |
@@ -134,14 +134,22 @@ Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgestur
 
 Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
 
+**Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
+
+**Night light**: `auto` (după orele din `config/gammastep/config.ini`, implicit la login), `pornit` (culori calde imediat) sau `oprit`.
+
+**Cheatsheet** (`bin/cheatsheet`): generat din comentariile `#:` din `config/sway/config`.
+
 ## Aliasuri
 
 | Alias | Acțiune |
 |---|---|
+| `wifi` / `bt` / `audio` | impala / bluetui / pulsemixer |
+| `sysmon` | btop |
 | `ts [dir]` | sesiunea tmux a unui proiect (fără argument: alegi din fzf) |
 | `track [proiect]` | pornește timerul (implicit: numele repo-ului git curent) |
 | `untrack` / `retrack` | oprește / reia timerul |
-| `off`, `reboot`, `sleep`, `lock` | acțiuni de sesiune (`sleep 5` rămâne comanda obișnuită) |
+| `off`, `reboot`, `lock` | acțiuni de sesiune |
 
 ## Prompt
 

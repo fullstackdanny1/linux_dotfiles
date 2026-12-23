@@ -33,21 +33,16 @@ esac
 export HISTCONTROL=ignoredups:erasedups
 
 # Aliasuri
+alias wifi="impala"
+alias bt="bluetui"
+alias audio="pulsemixer"
+alias sysmon="btop"
 alias track="timer start"
 alias untrack="timer stop"
 alias retrack="timer continue"
 alias off="session off"
 alias reboot="session reboot"
 alias lock="session lock"
-
-# Funcție sleep: fără argumente suspendă sistemul; cu argumente funcționează normal
-sleep() {
-  if [ $# -eq 0 ]; then
-    session suspend
-  else
-    command sleep "$@"
-  fi
-}
 
 # Prompt Starship pe două rânduri (configurat în ~/.config/starship.toml)
 if command -v starship >/dev/null 2>&1; then

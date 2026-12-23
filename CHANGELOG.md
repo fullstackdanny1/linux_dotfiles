@@ -1,5 +1,11 @@
 # Changelog
 
+- **v3.8.0**:
+  - Monitoare externe din meniul de control (`bin/monitors`): oglindă, al doilea ecran sau separat.
+  - Night light cu trei moduri: auto, pornit, oprit.
+  - `bin/cheatsheet`, generat din comentariile `#:` din configul sway.
+  - `popup` înlocuit de `toggle`; `pulsemixer` în locul lui `wiremix`; scoasă funcția `sleep` din bash.
+
 - **v3.7.0**:
   - Wallpaper redesenat la 4K, estompat, pe fundalul terminalului; terminale mai transparente, cu padding de 12 px.
   - Bara: iconiță Wi-Fi; nu deranja și modul avion doar ca iconițe. Prompt fără user și host în afara SSH.

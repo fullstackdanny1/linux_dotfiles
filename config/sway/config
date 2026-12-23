@@ -24,9 +24,6 @@ input "type:touchpad" {
     scroll_factor 0.5
 }
 
-# Super + drag: move (left button) or resize (right button) any window
-floating_modifier $mod normal
-
 # Output configuration
 output * bg ~/.config/wallpaper.png fill #1d2021
 output eDP-1 scale 1.0
@@ -37,6 +34,11 @@ seat * xcursor_theme Bibata-Modern-Classic 24
 # Window borders & titlebars
 default_border pixel 1
 default_floating_border pixel 1
+
+# Cu SUPER apăsat: click stânga mută fereastra, click dreapta o redimensionează
+#: SUPER + MOUSE 1 | Trage fereastra (ține click)
+#: SUPER + MOUSE 2 | Redimensionează cu mouse-ul
+floating_modifier $mod normal
 
 # Gaps (8 inner, 7 outer: outer -1 + inner 8 = 7px la margine)
 gaps inner 8
@@ -54,73 +56,107 @@ client.urgent           #fb4934 #fb4934 #ebdbb2 #fb4934 #fb4934
 
 # Assigns
 assign [app_id="^rmpc$"] workspace number 10
+for_window [app_id="^rmpc$"] focus
 
 # Lid switch
 bindswitch --reload --locked lid:on output eDP-1 disable
 bindswitch --reload --locked lid:off output eDP-1 enable
 
 # Keybindings - Essential
+#: Terminal
 bindsym $mod+Return exec foot
+#: Închide fereastra
 bindsym $mod+q kill
+#: Lansator de aplicații
 bindsym $mod+d exec fuzzel
+#: Browser
 bindsym $mod+b exec firefox
 
 # Menus and tools
+#: Control center
 bindsym $mod+c exec control-center
+#: Meniu power
 bindsym $mod+p exec power-menu
+#: Muzică (rmpc, workspace 10)
+bindsym $mod+m exec toggle rmpc focus rmpc
+#: Time tracking
 bindsym $mod+t exec timer pick
+#: Blochează ecranul
 bindsym $mod+Escape exec session lock
 
 # Sway system
+#: Reload sway
 bindsym $mod+Shift+r reload
+#: Logout
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 'session logout'
 
 # Layout and window state
+#: Schimbă direcția split-ului
 bindsym $mod+e split toggle
+#: Fullscreen
 bindsym $mod+f fullscreen toggle
+#: Fereastră flotantă
 bindsym $mod+v floating toggle
+#: Grup cu taburi / split
 bindsym $mod+g layout toggle tabbed split
+#: Focus tiling / flotant
 bindsym $mod+Tab focus mode_toggle
+#: Mod resize (hjkl, Enter/Esc iese)
 bindsym $mod+r mode resize
 
 # Navigation and movement (Vim keys)
+#: SUPER + H/J/K/L | Focus stânga / jos / sus / dreapta
 bindsym $mod+h focus left
 bindsym $mod+j focus down
 bindsym $mod+k focus up
 bindsym $mod+l focus right
+#: SUPER + SHIFT + H/J/K/L | Mută fereastra
 bindsym $mod+Shift+h move left
 bindsym $mod+Shift+j move down
 bindsym $mod+Shift+k move up
 bindsym $mod+Shift+l move right
 
-# Swap with the neighbour, keeping the layout (move, above, restructures it)
+# Schimbă locul cu vecina, păstrând layout-ul (move, mai sus, îl restructurează)
+#: SUPER + CTRL + H/J/K/L | Schimbă locul cu fereastra vecină
 bindsym $mod+Ctrl+h mark --add _swap; focus left; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 bindsym $mod+Ctrl+j mark --add _swap; focus down; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 bindsym $mod+Ctrl+k mark --add _swap; focus up; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 bindsym $mod+Ctrl+l mark --add _swap; focus right; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 
 # Scratchpad
-bindsym $mod+grave exec popup scratchpad 'scratchpad show'
+#: Terminal ascuns
+bindsym $mod+grave exec toggle scratchpad 'scratchpad show'
+#: Arată scratchpad
 bindsym $mod+minus scratchpad show
+#: Mută în scratchpad
 bindsym $mod+Shift+minus move scratchpad
 
 # Quick popups
-bindsym $mod+w exec popup popup-wifi kill impala
-bindsym $mod+Shift+b exec popup popup-bluetooth kill bluetui
-bindsym $mod+a exec popup popup-audio kill wiremix
+#: Wi-Fi
+bindsym $mod+w exec toggle popup-wifi kill impala
+#: Bluetooth
+bindsym $mod+Shift+b exec toggle popup-bluetooth kill bluetui
+#: Audio
+bindsym $mod+a exec toggle popup-audio kill pulsemixer
 
 # Clipboard history and notifications
+#: Istoric clipboard
 bindsym $mod+Shift+v exec clipboard pick
+#: Închide notificarea
 bindsym $mod+n exec makoctl dismiss
+#: Readu ultima notificare
 bindsym $mod+Shift+n exec makoctl restore
 
 # Dev workflow (tmux)
+#: Proiect (tmux + Helix)
 bindsym $mod+Shift+p exec foot ts
 
 # Keyboard layout switch
+#: Tastatură US / RO
 bindsym $mod+space input type:keyboard xkb_switch_layout next
 
 # Trackpad gestures (workspace switching)
+#: Swipe 3 degete | Schimbă workspace-ul
 bindgesture swipe:right workspace prev
 bindgesture swipe:left workspace next
 
@@ -141,12 +177,17 @@ bindsym --locked XF86AudioPrev exec playerctl previous
 bindsym --locked XF86AudioStop exec playerctl stop
 
 # Screenshots
+#: Captură zonă
 bindsym $mod+s exec screenshot area
+#: Captură ecran
 bindsym $mod+Shift+s exec screenshot screen
+#: Captură fereastră
 bindsym $mod+Ctrl+s exec screenshot window
 
 # Workspaces 1-10
+#: SUPER + 1..0 | Workspace 1..10
 bindsym $mod+1 workspace number 1
+#: SUPER + SHIFT + 1..0 | Mută pe workspace 1..10
 bindsym $mod+Shift+1 move container to workspace number 1
 bindsym $mod+2 workspace number 2
 bindsym $mod+Shift+2 move container to workspace number 2
@@ -166,8 +207,6 @@ bindsym $mod+9 workspace number 9
 bindsym $mod+Shift+9 move container to workspace number 9
 bindsym $mod+0 workspace number 10
 bindsym $mod+Shift+0 move container to workspace number 10
-# După workspace-ul 1: sway pornește pe primul workspace din lista de taste
-bindsym $mod+m workspace number 10; exec popup rmpc focus rmpc
 
 # Startup services
 exec autostart
