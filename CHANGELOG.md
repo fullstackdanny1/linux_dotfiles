@@ -1,5 +1,10 @@
 # Changelog
 
+- **v3.8.1**:
+  - Tasta fizică pentru modul avion: o tratează kernelul, scriptul nu o mai inversează încă o dată.
+  - `Super+t` poate opri timerul. Bara de volum/luminozitate redesenată, în culoarea chenarului.
+  - Iconița Wi-Fi în albastrul paletei (`#83a598`). Erorile `gtklock` ajung în `$XDG_RUNTIME_DIR/gtklock.log`.
+
 - **v3.8.0**:
   - Monitoare externe din meniul de control (`bin/monitors`): oglindă, al doilea ecran sau separat.
   - Night light cu trei moduri: auto, pornit, oprit.

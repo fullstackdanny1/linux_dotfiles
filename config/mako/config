@@ -15,15 +15,16 @@ width=360
 default-timeout=5000
 layer=overlay
 
-# Volum și luminozitate (bin/osd): bară scurtă, jos în centru
+# Volum și luminozitate (bin/osd): jos în centru; bara vine din text, în culoarea chenarului
 [app-name=osd]
 anchor=bottom-center
 outer-margin=0,0,60
-width=260
+width=330
+padding=10,14
+format=%b
 text-alignment=center
 default-timeout=1200
 history=0
-progress-color=over #689d6a66
 
 [mode=do-not-disturb]
 invisible=1

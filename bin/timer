@@ -52,9 +52,15 @@ case "${1:-status}" in
   stop) rm -f "$state"; if active; then timew stop; fi; refresh_bar ;;
   continue) rm -f "$state"; timew continue; refresh_bar ;;
   pick)
-    project=$(timew export | jq -r '[.[].tags[]?] | unique[]' |
+    stop=""
+    if active; then stop="󰓛  Oprește ($(current_tags) $(elapsed))"; fi
+    project=$({ echo "$stop"; timew export | jq -r '[.[].tags[]?] | unique[]'; } | sed '/^$/d' |
       fuzzel --dmenu --prompt "proiect " --placeholder "alege sau scrie un proiect nou") || exit 0
-    [ -n "$project" ] && start "$project"
+    if [ -n "$stop" ] && [ "$project" = "$stop" ]; then
+      exec "$0" stop
+    elif [ -n "$project" ]; then
+      start "$project"
+    fi
     ;;
   report)
     timew summary :week :ids

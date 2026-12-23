@@ -4,15 +4,21 @@
 # (mereu aceeași, prin hint-ul synchronous).
 set -euo pipefail
 
-show() {
-  notify-send --app-name=osd -h "int:value:$2" -h string:x-canonical-private-synchronous:osd "$1"
+width=20 # segmente
+
+show() { # <iconiță> <nivel 0-100> [text în loc de procent]
+  local filled=$((($2 * width + 50) / 100)) on off
+  printf -v on '%*s' "$filled" ''
+  printf -v off '%*s' "$((width - filled))" ''
+  notify-send --app-name=osd -h string:x-canonical-private-synchronous:osd osd \
+    "$1  <span color='#689d6a'>${on// /━}</span><span color='#504945'>${off// /━}</span> $(printf '%4s' "${3:-$2%}")"
 }
 
 show_audio() { # <dispozitiv wpctl> <iconiță> <iconiță mut>
   local vol muted
   read -r _ vol muted < <(wpctl get-volume "$1") # „Volume: 0.45 [MUTED]”
   vol=$(awk -v v="$vol" 'BEGIN { printf "%d", v * 100 + 0.5 }')
-  if [ -n "$muted" ]; then show "$3  mut" 0; else show "$2  $vol%" "$vol"; fi
+  if [ -n "$muted" ]; then show "$3" 0 mut; else show "$2" "$vol"; fi
 }
 
 sink=@DEFAULT_AUDIO_SINK@
@@ -27,7 +33,7 @@ case "${1:-} ${2:-}" in
     if [ "$2" = up ]; then step=5%+; else step=5%-; fi
     # minimum 1, ca ecranul să nu se stingă de tot
     level=$(brightnessctl -m -c backlight --min-value=1 set "$step" | cut -d, -f4)
-    show "󰃠  $level" "${level%\%}"
+    show 󰃠 "${level%\%}"
     ;;
   *) echo "usage: osd {volume|brightness} {up|down} | osd {volume|mic} mute" >&2; exit 1 ;;
 esac
