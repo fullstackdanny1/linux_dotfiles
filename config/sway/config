@@ -40,9 +40,9 @@ default_floating_border pixel 1
 #: SUPER + MOUSE 2 | Redimensionează cu mouse-ul
 floating_modifier $mod normal
 
-# Gaps: 4px între ferestre, 7px la margine (inner 4 + outer 3), aliniat cu bara
-gaps inner 4
-gaps outer 3
+# Gaps: 6px între ferestre, 7px la margine (inner 6 + outer 1), aliniat cu bara
+gaps inner 6
+gaps outer 1
 smart_gaps off
 workspace_auto_back_and_forth no
 focus_wrapping no

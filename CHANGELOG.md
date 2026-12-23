@@ -1,5 +1,9 @@
 # Changelog
 
+- **v3.8.6**:
+  - Spațiul dintre ferestre: 6 px; padding-ul terminalelor: 16 px.
+  - `swaylock` se folosește fără notificare când `gtklock` nu e instalat; inelul e mai mic, sub textul din wallpaper.
+
 - **v3.8.5**:
   - Bara: workspace-urile și ora sunt aliniate cu marginile ferestrelor; butoane mai înguste, cifrele inactive mai estompate.
   - Spațiul dintre ferestre: 4 px în loc de 8 (marginea ecranului rămâne 7).

@@ -14,22 +14,31 @@ on_unlock() {
   if [ "$action" = default ]; then timer continue || true; fi
 }
 
-lock() {
-  locked && return 0
-  timer pause >/dev/null 2>&1 || true
+lock_swaylock() { swaylock -f -i "$HOME/.config/wallpaper.png"; }
+
+# Pornește gtklock și așteaptă confirmarea că ecranul e blocat (-L), ca suspend-ul să
+# vină după lock. Eșuează dacă nu a blocat ecranul în 5 s (motivul: gtklock.log).
+# Nu folosim `gtklock -d`: renunță după 1 s, chiar dacă blocarea încă pornește.
+lock_gtk() {
   local ready="$XDG_RUNTIME_DIR/locked" pid
   rm -f "$ready"
-  # Așteptăm confirmarea că ecranul e blocat (-L), ca suspend-ul să vină după lock.
-  # Nu folosim `gtklock -d`: renunță după 1 s, chiar dacă blocarea încă pornește.
   setsid gtklock -L "touch $ready" >"$XDG_RUNTIME_DIR/gtklock.log" 2>&1 &
   pid=$!
   for _ in {1..100}; do
     if [ -e "$ready" ] || ! kill -0 "$pid" 2>/dev/null; then break; fi
     sleep 0.05
   done
-  # Rezerva, dacă gtklock lipsește sau nu a blocat ecranul în 5 s (motivul: gtklock.log).
-  if [ ! -e "$ready" ]; then
-    swaylock -f -i "$HOME/.config/wallpaper.png"
+  [ -e "$ready" ]
+}
+
+lock() {
+  locked && return 0
+  timer pause >/dev/null 2>&1 || true
+  # gtklock (cu ceas) nu există în toate distribuțiile; fără el folosim swaylock.
+  if ! command -v gtklock >/dev/null; then
+    lock_swaylock
+  elif ! lock_gtk; then
+    lock_swaylock
     # rămâne pe ecran după deblocare
     notify-send -u critical --app-name=session "gtklock nu a pornit" \
       "$(tail -n 3 "$XDG_RUNTIME_DIR/gtklock.log")" || true
