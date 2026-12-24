@@ -16,7 +16,7 @@ config/
   fuzzel/         fuzzel.ini (launcher aplicații)
   mako/           config (daemon notificări)
   gtklock/        config.ini și style.css (ecran de blocare cu ceas)
-  swaylock/       config (folosit dacă gtklock lipsește, ex. pe Fedora mai vechi, sau nu pornește)
+  swaylock/       config (rezerva, dacă gtklock nu pornește)
   swayidle/       config (gestiune idle/suspend/lock)
   gammastep/      config.ini (temperatură culoare zi/noapte)
   tmux/           tmux.conf (prefix, layout, aspect)

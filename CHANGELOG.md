@@ -2,8 +2,9 @@
 
 - **v3.8.6**:
   - Spațiul dintre ferestre: 6 px; padding-ul terminalelor: 16 px.
-  - `swaylock` se folosește fără notificare când `gtklock` nu e instalat.
-  - `gtklock` apare imediat (înainte: peste 1 s de ecran negru); directoarele Nix nu se mai repetă în `XDG_DATA_DIRS`, ca aplicațiile GTK să pornească mai repede.
+  - Ecranul de blocare apare imediat (înainte: peste 1 s negru), iar aplicațiile GTK pornesc mai repede: Papirus nu mai aduce tema „breeze”, pe care GTK o citea director cu director la fiecare pornire. Cu un singur cursor Bibata, profilul Nix e cu ~0,6 GB mai mic.
+  - Login: fără `daemon-reload` (îl face `install.sh`), iar setările GTK se aplică în fundal.
+  - Sway: scoase setările implicite și regulile pentru dialoguri X11.
 
 - **v3.8.5**:
   - Bara: workspace-urile și ora sunt aliniate cu marginile ferestrelor; butoane mai înguste, cifrele inactive mai estompate.

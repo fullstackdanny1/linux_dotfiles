@@ -4,6 +4,17 @@
   user,
   ...
 }:
+let
+  # Doar temele folosite. Papirus moștenește „breeze”, care n-are index: GTK îi citea
+  # sute de directoare la pornirea fiecărei aplicații. Bibata vine cu 12 variante.
+  icons = pkgs.runCommandLocal "icons" { } ''
+    mkdir -p $out/share/icons
+    cp -r ${pkgs.papirus-icon-theme}/share/icons/Papirus{,-Dark} \
+      ${pkgs.bibata-cursors}/share/icons/Bibata-Modern-Classic $out/share/icons
+    chmod -R u+w $out
+    sed -i 's/^Inherits=.*/Inherits=hicolor/' $out/share/icons/Papirus{,-Dark}/index.theme
+  '';
+in
 {
   home = {
     username = user.name;
@@ -45,8 +56,7 @@
       nerd-fonts.jetbrains-mono
       inter # fontul aplicațiilor GTK
       noto-fonts-color-emoji
-      papirus-icon-theme
-      bibata-cursors
+      icons # Papirus și cursorul Bibata
       adw-gtk3
     ];
   };

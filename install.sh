@@ -354,8 +354,9 @@ link_configs() {
   # Wallpaper
   ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
 
-  # mako nu își recitește singur configul
+  # nici mako, nici systemd nu își recitesc singure configul
   makoctl reload 2>/dev/null || true
+  systemctl --user daemon-reload 2>/dev/null || true
 
   # Bash integrat
   mkdir -p "$HOME/.bashrc.d"

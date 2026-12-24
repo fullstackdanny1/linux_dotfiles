@@ -43,8 +43,6 @@ floating_modifier $mod normal
 # Gaps: 6px între ferestre, 7px la margine (inner 6 + outer 1), aliniat cu bara
 gaps inner 6
 gaps outer 1
-smart_gaps off
-workspace_auto_back_and_forth no
 focus_wrapping no
 
 # Colors (class: border background text indicator child_border)
@@ -226,10 +224,6 @@ mode "resize" {
 }
 
 # Window rules
-for_window [window_role="pop-up"] floating enable
-for_window [window_role="dialog"] floating enable
-for_window [window_role="bubble"] floating enable
-for_window [window_type="dialog"] floating enable
 for_window [app_id="xdg-desktop-portal-gtk"] floating enable
 for_window [title="(?i)^(open|save|select|choose)( a)? (file|files|folder|as|directory)"] floating enable
 for_window [title="(?i)file upload"] floating enable
@@ -245,7 +239,6 @@ for_window [all] inhibit_idle fullscreen
 bar {
     position top
     status_command i3status-rs ~/.config/i3status-rust/config-top.toml
-    swaybar_command swaybar
     font pango:JetBrainsMono Nerd Font 11.0
     tray_output none
     height 30
@@ -253,7 +246,6 @@ bar {
     # 7 = marginea ferestrelor, unde se termină ora
     status_edge_padding 7
     separator_symbol ""
-    workspace_buttons yes
     pango_markup enabled
 
     colors {
