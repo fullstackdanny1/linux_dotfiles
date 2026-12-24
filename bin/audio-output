@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# audio-output [list]: alege ieșirea audio implicită (boxe, căști, HDMI).
+#   list  scrie câte un rând „id<TAB>nume” pentru fiecare; „●” = cea curentă
+set -euo pipefail
+
+# Din „wpctl status”, secțiunea Audio > Sinks: „ │  *   55. Boxe   [vol: 0.45]”
+list() {
+  LC_ALL=C.UTF-8 wpctl status | awk '
+    /^[A-Z]/ { audio = ($1 == "Audio") }
+    / Sinks:/ { sinks = audio; next }
+    / [A-Z][A-Za-z ]*:$/ { sinks = 0 }
+    sinks && match($0, /[0-9]+\. /) {
+      mark = index(substr($0, 1, RSTART), "*") ? "●" : " "
+      id = substr($0, RSTART, RLENGTH - 2)
+      name = substr($0, RSTART + RLENGTH)
+      sub(/ *\[vol:.*$/, "", name)
+      print id "\t" mark " " name
+    }'
+}
+
+if [ "${1:-}" = list ]; then
+  list
+  exit 0
+fi
+
+mapfile -t sinks < <(list)
+[ ${#sinks[@]} -gt 0 ] || { notify-send --app-name=audio "Nicio ieșire audio"; exit 0; }
+index=$(printf '%s\n' "${sinks[@]#*$'\t'}" |
+  fuzzel --dmenu --index --no-icons --prompt '❯ ' --placeholder "ieșire audio" --width 50 --lines "${#sinks[@]}") || exit 0
+if [ "$index" -lt 0 ]; then exit 0; fi
+err=$(wpctl set-default "${sinks[index]%%$'\t'*}" 2>&1) ||
+  notify-send -u critical --app-name=audio "Ieșirea audio nu s-a schimbat" "$err"

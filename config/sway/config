@@ -77,6 +77,8 @@ bindsym $mod+y exec foot yazi
 bindsym $mod+c exec control-center
 #: Meniu power
 bindsym $mod+p exec power-menu
+#: Cheatsheet (lista aceasta)
+bindsym $mod+slash exec cheatsheet
 #: Muzică (rmpc, workspace 10)
 bindsym $mod+m exec toggle rmpc focus rmpc
 #: Time tracking (pornește / oprește)

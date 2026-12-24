@@ -30,6 +30,34 @@ cmd = "toggle popup-timer kill timer report"
 button = "right"
 cmd = "timer stop"
 
+# --- Înregistrare ecran (vizibil doar când rulează; click: oprește) ---
+[[block]]
+block = "custom"
+signal = 5
+command = "record status"
+interval = 10
+hide_when_empty = true
+format = " <span color='#fb4934'>󰑊</span> "
+
+[[block.click]]
+button = "left"
+cmd = "record toggle"
+update = true
+
+# --- Ecran mereu aprins (vizibil doar când e pornit; click: oprește) ---
+[[block]]
+block = "custom"
+signal = 4
+command = "keep-awake status"
+interval = 30
+hide_when_empty = true
+format = " <span color='#fabd2f'>󰅶</span> "
+
+[[block.click]]
+button = "left"
+cmd = "keep-awake toggle"
+update = true
+
 # --- Nu deranja (vizibil doar când e pornit) ---
 [[block]]
 block = "custom"

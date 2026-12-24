@@ -1,5 +1,10 @@
 # Changelog
 
+- **v3.10.0**:
+  - Control center: scoaterea stick-urilor USB, ecran mereu aprins, ieșirea audio, înregistrarea ecranului; Wi-Fi, Bluetooth și Audio își arată starea.
+  - Profil energie: apar doar profilurile suportate, iar erorile (și cele de la modul avion) ajung în notificări.
+  - Scoase din meniu: time tracking (`Super+t`) și cheatsheet (acum `Super+/`).
+
 - **v3.9.0**:
   - Reparat: un timer blocat nu mai împiedică blocarea ecranului; notificările critice rămân până le închizi; `install.sh` nu mai suprascrie un `.backup` existent și curăță legăturile către configuri șterse.
   - Programele de fundal sunt servicii systemd (`config/systemd/user/`), repornite dacă pică. Night light folosește două servicii în locul căutării de procese.

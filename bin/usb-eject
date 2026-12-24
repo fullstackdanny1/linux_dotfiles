@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# usb-eject [list]: scoate în siguranță un stick, disc sau card montat automat (udiskie).
+#   list  scrie câte un rând „disc<TAB>nume” pentru fiecare; altfel nimic
+# Atinge doar discurile ale căror partiții sunt montate toate în /run/media sau /media.
+set -euo pipefail
+
+tree=$(lsblk -J -o PATH,TYPE,TRAN,LABEL,MODEL,SIZE,MOUNTPOINTS)
+
+# shellcheck disable=SC2016  # variabile jq
+defs='
+  def nodes: recurse(.children[]?);
+  def mounts: [nodes | .mountpoints[]? | strings];
+  def disk($d): .blockdevices[] | select(.path == $d);
+'
+
+list() {
+  jq -r "$defs"'
+    .blockdevices[]
+    | mounts as $m
+    | select(($m | length) > 0 and ($m | all(test("^(/run)?/media/"))))
+    | [.path, "\(([nodes | .label | strings] | first) // .model // "Disc") (\(.size))"]
+    | @tsv' <<<"$tree"
+}
+
+fail() {
+  notify-send -u critical --app-name=usb "Nu scoate încă: $name" "$1"
+  exit 1
+}
+
+eject() {
+  local disk="$1" dev err
+  notify-send --app-name=usb "Se scoate $name" "Așteaptă confirmarea"
+  while read -r dev; do
+    err=$(udisksctl unmount -b "$dev" 2>&1) || fail "$err"
+  done < <(jq -r --arg d "$disk" "$defs"'disk($d) | nodes | select(any(.mountpoints[]?; strings)) | .path' <<<"$tree")
+  # partițiile criptate: le încuiem după demontare
+  while read -r dev; do
+    err=$(udisksctl lock -b "$dev" 2>&1) || fail "$err"
+  done < <(jq -r --arg d "$disk" "$defs"'disk($d) | nodes | select(any(.children[]?; .type == "crypt")) | .path' <<<"$tree")
+  # Oprirea e un plus: datele sunt deja scrise, iar cititoarele de carduri nu o permit mereu.
+  if [ "$(jq -r --arg d "$disk" "$defs"'disk($d) | .tran' <<<"$tree")" = usb ]; then
+    udisksctl power-off -b "$disk" >/dev/null 2>&1 || true
+  fi
+  notify-send --app-name=usb "Poți scoate $name"
+}
+
+if [ "${1:-}" = list ]; then
+  list
+  exit 0
+fi
+
+mapfile -t drives < <(list)
+case ${#drives[@]} in
+  0) notify-send --app-name=usb "Niciun stick montat"; exit 0 ;;
+  1) index=0 ;;
+  *)
+    index=$(printf '%s\n' "${drives[@]#*$'\t'}" |
+      fuzzel --dmenu --index --no-icons --prompt '❯ ' --placeholder "scoate" --lines "${#drives[@]}") || exit 0
+    # -1 = text liber, nu un rând din listă
+    if [ "$index" -lt 0 ]; then exit 0; fi
+    ;;
+esac
+name="${drives[index]#*$'\t'}"
+eject "${drives[index]%%$'\t'*}"

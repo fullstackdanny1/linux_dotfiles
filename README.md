@@ -76,7 +76,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul și înregistrarea ecranului (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
@@ -106,7 +106,8 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+d` | launcher (fuzzel) |
 | `Super+b` | browser (Firefox) |
 | `Super+y` | manager de fișiere (yazi) |
-| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Monitoare externe, Monitor sistem, Cheatsheet, Timer) |
+| `Super+c` | control center (vezi „Control center”) |
+| `Super+/` | cheatsheet: lista scurtăturilor |
 | `Super+p` | meniu power |
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
 | `Super+t` | time tracking: alegi proiectul și pornește timerul; cât rulează, prima opțiune îl oprește |
@@ -136,6 +137,21 @@ Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock scree
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
 
 Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
+
+**Control center** (`bin/control-center`): fiecare rând arată starea curentă.
+
+| Intrare | Ce face |
+|---|---|
+| Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
+| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și volumul; deschide `impala` / `bluetui` / `pulsemixer` |
+| Ieșire audio | boxe, căști, HDMI (apare doar dacă sunt cel puțin două) |
+| Profil energie | doar profilurile suportate de laptop |
+| Night light | auto, pornit, oprit |
+| Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
+| Nu deranja, Mod avion | pornit / oprit |
+| Monitoare externe | oglindă, al doilea ecran, separat |
+| Înregistrare ecran | ecran sau zonă, cu sau fără sunetul din boxe; se salvează în `~/Videos/Recordings` |
+| Monitor sistem | btop |
 
 **Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
 
@@ -254,7 +270,7 @@ din syncthing (http://127.0.0.1:8384).
 ## Stick-uri USB
 
 Se montează automat (`udiskie`) în `/run/media/$USER` sau `/media/$USER`.
-Înainte să scoți stick-ul: `udiskie-umount -a`.
+Înainte să scoți stick-ul: „Scoate stick USB” din control center (`bin/usb-eject`).
 
 ## Baterie
 
