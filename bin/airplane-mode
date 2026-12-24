@@ -66,7 +66,8 @@ toggle() {
   # „all” ține la zi și starea globală din kernel, pe care o inversează tasta fizică.
   rfkill "$action" all || true
   if [ "$action" = block ] && ! is_on; then
-    echo "airplane-mode: nu am putut bloca radiourile (rfkill lipsește sau nu ai drepturi pe /dev/rfkill)" >&2
+    notify-send -u critical --app-name=airplane "Modul avion nu a pornit" \
+      "rfkill lipsește sau nu ai drepturi pe /dev/rfkill" || true
     exit 1
   fi
   announce

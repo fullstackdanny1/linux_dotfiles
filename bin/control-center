@@ -1,31 +1,52 @@
 #!/usr/bin/env bash
-# Control center în launcher: aceleași acțiuni ca bara, plus restul.
+# Control center în launcher: aceleași acțiuni ca bara, plus restul. Fiecare rând arată
+# și starea curentă.
 # --no-icons evită lookup-ul asincron al iconițelor tematice; glyph-urile sunt
 # randate direct de JetBrainsMono Nerd Font.
 set -euo pipefail
 
-menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --lines "${2:-10}"; }
+menu() { fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "$1" --width 44 --lines "$2"; }
+bus() { busctl --system --timeout=1 --auto-start=no --json=short "$@" 2>/dev/null; }
 
 # Direct prin D-Bus: comanda powerprofilesctl e în Python și întârzia meniul cu ~100 ms.
-profiles() {
-  local action="$1"
-  shift
-  busctl --system --timeout=1 "$action" org.freedesktop.UPower.PowerProfiles \
-    /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles ActiveProfile "$@"
+power=(org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles)
+
+# objects <serviciu> <filtru jq>: caută în obiectele D-Bus ale unui serviciu.
+objects() {
+  bus call "$1" / org.freedesktop.DBus.ObjectManager GetManagedObjects |
+    jq -r "[.data[0][] | $2] | first // empty | gsub(\"[[:cntrl:]]\"; \" \") | .[:24]"
 }
 
-ap_state=$(airplane-mode status 2>/dev/null || true)
-power_state=$(profiles get-property 2>/dev/null | cut -d'"' -f2) || true
+wifi_state() {
+  objects net.connman.iwd '.["net.connman.iwd.Network"] // empty | select(.Connected.data) | .Name.data'
+}
+bt_state() {
+  objects org.bluez '.["org.bluez.Device1"] // empty | select(.Connected.data) | .Alias.data'
+}
+audio_state() {
+  wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null |
+    awk '{ if ($3 != "") print "mut"; else printf "%d%%\n", $2 * 100 + 0.5 }'
+}
 
-# Nix rulează gammastep prin wrapper (procesul e „.gammastep-wrapped”), deci căutăm
-# în linia de comandă, nu după numele exact al procesului.
-nl_match='(^|/)\.?gammastep(-wrapped)?( |$)'
-nl_args=$(pgrep -u "$(id -u)" -af "$nl_match" || true)
-case "$nl_args" in
-  '') nl_state="off" ;;
-  *' -O '*) nl_state="on" ;;
-  *) nl_state="auto" ;;
-esac
+wifi=$(wifi_state) || true
+bt=$(bt_state) || true
+audio=$(audio_state) || true
+ap_state=$(airplane-mode status 2>/dev/null) || true
+power_state=$(bus get-property "${power[@]}" ActiveProfile | jq -r .data) || true
+sinks=$(audio-output list 2>/dev/null) || true
+usb=$(usb-eject list 2>/dev/null) || true
+
+# câte un rând pentru fiecare serviciu, în ordinea dată
+mapfile -t units < <(systemctl --user is-active gammastep-warm gammastep keep-awake screen-record 2>/dev/null)
+if [ "${units[0]:-}" = active ]; then
+  nl_state="on"
+elif [ "${units[1]:-}" = active ]; then
+  nl_state="auto"
+else
+  nl_state="off"
+fi
+if [ "${units[2]:-}" = active ]; then awake_state="on"; else awake_state="off"; fi
+if [ "${units[3]:-}" = active ]; then record="Oprește înregistrarea"; else record="Înregistrare ecran"; fi
 
 if grep -qx 'do-not-disturb' <<<"$(makoctl mode 2>/dev/null)"; then
   dnd_state="on"
@@ -33,84 +54,76 @@ else
   dnd_state="off"
 fi
 
-choice=$(printf '%s\n' \
-  '󰖩  Wi-Fi' \
-  '󰂯  Bluetooth' \
-  '󰕾  Audio' \
-  "󰁹  Profil energie (${power_state:-necunoscut})" \
-  "󰖔  Night light ($nl_state)" \
-  "󰂛  Nu deranja ($dnd_state)" \
-  "󰀝  Mod avion (${ap_state:-off})" \
-  '󰍺  Monitoare externe' \
-  '󰍹  Monitor sistem' \
-  '󰌌  Cheatsheet / Scurtături' \
-  '󰔛  Time tracking' |
-  menu control 11) || exit 0
+items=(
+  "󰖩  Wi-Fi (${wifi:-neconectat})"
+  "󰂯  Bluetooth (${bt:-neconectat})"
+  "󰕾  Audio (${audio:-necunoscut})"
+)
+# doar când ai între ce alege
+if [ "$(wc -l <<<"$sinks")" -gt 1 ]; then items+=('󰓃  Ieșire audio'); fi
+items+=(
+  "󰁹  Profil energie (${power_state:-necunoscut})"
+  "󰖔  Night light ($nl_state)"
+  "󰅶  Ecran mereu aprins ($awake_state)"
+  "󰂛  Nu deranja ($dnd_state)"
+  "󰀝  Mod avion (${ap_state:-off})"
+  '󰍺  Monitoare externe'
+  "󰑊  $record"
+  '󰍹  Monitor sistem'
+)
+if [ -n "$usb" ]; then items=('󱊞  Scoate stick USB' "${items[@]}"); fi
+
+choice=$(printf '%s\n' "${items[@]}" | menu control ${#items[@]}) || exit 0
 
 case "$choice" in
-  '󰖩  Wi-Fi') toggle popup-wifi kill impala ;;
-  '󰂯  Bluetooth') toggle popup-bluetooth kill bluetui ;;
-  '󰕾  Audio') toggle popup-audio kill pulsemixer ;;
-  '󰁹  Profil energie'*)
-    current="$power_state"
-    profile=$(printf '%s\n' \
-      '󰁺  power-saver' \
-      '󰁾  balanced' \
-      '󰁹  performance' |
-      menu "$current" 3) || exit 0
-    clean=$(echo "$profile" | awk '{print $2}')
-    [ -n "$clean" ] && profiles set-property s "$clean"
+  '󱊞  '*) usb-eject ;;
+  '󰖩  '*) toggle popup-wifi kill impala ;;
+  '󰂯  '*) toggle popup-bluetooth kill bluetui ;;
+  '󰕾  '*) toggle popup-audio kill pulsemixer ;;
+  '󰓃  '*) audio-output ;;
+  '󰁹  '*)
+    # doar profilurile pe care le suportă laptopul
+    mapfile -t profiles < <(bus get-property "${power[@]}" Profiles | jq -r '.data[].Profile.data')
+    if [ ${#profiles[@]} -eq 0 ]; then
+      notify-send -u critical --app-name=power "Profil energie" "Serviciul pentru profiluri nu răspunde."
+      exit 1
+    fi
+    profile=$(printf '%s\n' "${profiles[@]}" | menu "${power_state:-profil}" ${#profiles[@]}) || exit 0
+    err=$(busctl --system --timeout=5 set-property "${power[@]}" ActiveProfile s "$profile" 2>&1) ||
+      notify-send -u critical --app-name=power "Profilul nu s-a schimbat" "$err"
     ;;
-  '󰖔  Night light'*)
+  '󰖔  '*)
     mode=$(printf '%s\n' 'auto (după oră)' 'pornit (cald acum)' 'oprit' |
       menu "night light: $nl_state" 3) || exit 0
-    pkill -u "$(id -u)" -f "$nl_match" || true
-    # Un singur proces poate controla culorile: așteptăm să se închidă cel vechi.
-    for _ in {1..100}; do
-      pgrep -u "$(id -u)" -f "$nl_match" >/dev/null || break
-      sleep 0.1
-    done
+    systemctl --user stop gammastep gammastep-warm
     case "$mode" in
-      auto*) cmd=(gammastep) ;;
-      pornit*)
-        temp=$(sed -n 's/^temp-night=//p' "$HOME/.config/gammastep/config.ini")
-        cmd=(gammastep -O "${temp:-3800}")
-        ;;
+      auto*) unit=gammastep ;;
+      pornit*) unit=gammastep-warm ;;
       *) exit 0 ;;
     esac
-    log="${XDG_RUNTIME_DIR:-/tmp}/gammastep.log"
-    "${cmd[@]}" >"$log" 2>&1 &
+    systemctl --user start "$unit" || true
     sleep 1
-    if ! kill -0 $! 2>/dev/null; then
-      notify-send -u critical --app-name=gammastep "Night light nu a pornit" "$(tail -n 3 "$log")"
+    if ! systemctl --user is-active --quiet "$unit"; then
+      notify-send -u critical --app-name=gammastep "Night light nu a pornit" \
+        "$(journalctl --user -u "$unit" -n 3 -o cat)"
     fi
     ;;
-  '󰂛  Nu deranja'*)
+  '󰅶  '*) keep-awake toggle ;;
+  '󰂛  '*)
     if [ "$dnd_state" = "on" ]; then
       makoctl mode -r do-not-disturb
       notify-send -u low --app-name=mako "Notificări active" \
         'Modul „nu deranja” a fost dezactivat'
     else
       notify-send -u low --app-name=mako "Nu deranja" \
-        "Notificările sunt ascunse (bateria critică trece în continuare)"
+        "Notificările sunt ascunse (cele critice trec în continuare)"
       sleep 0.5
       makoctl mode -a do-not-disturb
     fi
     pkill -SIGRTMIN+1 i3status-rs || true
     ;;
-  '󰀝  Mod avion'*)
-    airplane-mode toggle
-    ;;
-  '󰍺  Monitoare externe')
-    monitors
-    ;;
-  '󰍹  Monitor sistem')
-    toggle popup-sysmon kill btop
-    ;;
-  '󰌌  Cheatsheet / Scurtături')
-    cheatsheet
-    ;;
-  '󰔛  Time tracking')
-    timer pick
-    ;;
+  '󰀝  '*) airplane-mode toggle ;;
+  '󰍺  '*) monitors ;;
+  '󰑊  '*) record toggle ;;
+  '󰍹  '*) toggle popup-sysmon kill btop ;;
 esac

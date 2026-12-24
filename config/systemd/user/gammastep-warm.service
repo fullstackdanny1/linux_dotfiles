@@ -1,0 +1,11 @@
+[Unit]
+Description=Night light pornit permanent (din control-center)
+PartOf=sway-session.target
+# un singur proces poate controla culorile
+Conflicts=gammastep.service
+After=gammastep.service
+
+[Service]
+ExecStart=/usr/bin/env gammastep -O 3800
+Restart=on-failure
+RestartSec=1

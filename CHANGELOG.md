@@ -1,5 +1,18 @@
 # Changelog
 
+- **v3.10.0**:
+  - Control center: scoaterea stick-urilor USB, ecran mereu aprins, ieșirea audio, înregistrarea ecranului; Wi-Fi, Bluetooth și Audio își arată starea.
+  - Profil energie: apar doar profilurile suportate, iar erorile (și cele de la modul avion) ajung în notificări.
+  - Scoase din meniu: time tracking (`Super+t`) și cheatsheet (acum `Super+/`).
+
+- **v3.9.0**:
+  - Reparat: un timer blocat nu mai împiedică blocarea ecranului; notificările critice rămân până le închizi; `install.sh` nu mai suprascrie un `.backup` existent și curăță legăturile către configuri șterse.
+  - Programele de fundal sunt servicii systemd (`config/systemd/user/`), repornite dacă pică. Night light folosește două servicii în locul căutării de procese.
+  - Suspend la idle: pe priză așteaptă și suspendă dacă scoți încărcătorul. Ecranul nu mai devine mai luminos la estompare.
+  - Aplicații: `yazi` (`Super+y`), `imv`, `mpv` și aplicații implicite (`config/mimeapps.list`).
+  - Setări per laptop în `~/.config/sway/local.d/`; `install.sh --only files`.
+  - Istoric bash comun și mai lung; ora din bară se actualizează la 5 s; contrast mai bun în fuzzel.
+
 - **v3.8.6**:
   - Spațiul dintre ferestre: 6 px; padding-ul terminalelor: 16 px.
   - Ecranul de blocare apare imediat (înainte: peste 1 s negru), iar aplicațiile GTK pornesc mai repede: Papirus nu mai aduce tema „breeze”, pe care GTK o citea director cu director la fiecare pornire. Cu un singur cursor Bibata, profilul Nix e cu ~0,6 GB mai mic.

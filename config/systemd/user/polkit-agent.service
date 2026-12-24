@@ -1,0 +1,8 @@
+[Unit]
+Description=Agent polkit (ferestrele care cer parola)
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env polkit-agent
+Restart=on-failure
+RestartSec=1

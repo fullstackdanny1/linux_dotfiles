@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# record {toggle|status}: înregistrarea ecranului (wf-recorder), în ~/Videos/Recordings.
+#   toggle  oprește înregistrarea sau întreabă ce să înregistreze
+#   status  scrie „on” când înregistrează, altfel nimic (pentru bară)
+# Rulează ca serviciu systemd temporar, deci se închide corect (SIGINT) și la logout.
+set -euo pipefail
+
+unit=screen-record
+
+is_on() { systemctl --user is-active --quiet "$unit"; }
+refresh_bar() { pkill -SIGRTMIN+5 i3status-rs || true; }
+
+stop() {
+  local file
+  file=$(systemctl --user show "$unit" -p Description --value)
+  systemctl --user stop "$unit"
+  refresh_bar
+  notify-send --app-name=record "Înregistrare salvată" "$file"
+}
+
+start() {
+  local choice dir file area x y w h
+  local -a args=(--pixel-format yuv420p) # altfel unele playere și browsere nu redau fișierul
+  choice=$(printf '%s\n' 'Ecran' 'Ecran cu sunet' 'Zonă' 'Zonă cu sunet' |
+    fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder înregistrare --lines 4) || exit 0
+
+  case "$choice" in
+    Ecran*) args+=(-o "$(swaymsg -t get_outputs | jq -r '.[] | select(.focused) | .name')") ;;
+    Zonă*)
+      area=$(slurp -f '%x %y %w %h') || exit 0
+      read -r x y w h <<<"$area"
+      if [ "$w" -lt 2 ] || [ "$h" -lt 2 ]; then exit 0; fi
+      # codecul cere dimensiuni pare
+      args+=(-g "$x,$y $((w / 2 * 2))x$((h / 2 * 2))")
+      ;;
+    *) exit 0 ;;
+  esac
+  # sunetul din boxe, nu microfonul
+  if [[ $choice == *'cu sunet' ]]; then
+    args+=(--audio-backend=pulse --audio=@DEFAULT_MONITOR@)
+  fi
+
+  dir="${XDG_VIDEOS_DIR:-$HOME/Videos}/Recordings"
+  mkdir -p "$dir"
+  file="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+  systemd-run --user --quiet --collect --unit="$unit" --description="$file" \
+    -p KillSignal=SIGINT -p PartOf=sway-session.target \
+    wf-recorder "${args[@]}" -f "$file" || true
+  sleep 1
+  refresh_bar
+  if ! is_on; then
+    notify-send -u critical --app-name=record "Înregistrarea nu a pornit" \
+      "$(journalctl --user -u "$unit" -n 3 -o cat)"
+    exit 1
+  fi
+}
+
+case "${1:-toggle}" in
+  toggle) if is_on; then stop; else start; fi ;;
+  status) if is_on; then echo on; fi ;;
+  *) echo "usage: record {toggle|status}" >&2; exit 1 ;;
+esac

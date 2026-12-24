@@ -30,7 +30,12 @@ case $- in
   *) return 0 ;;
 esac
 
-export HISTCONTROL=ignoredups:erasedups
+# Istoric comun: fiecare shell adaugă la fișier, nu îl rescrie (contează cu mai multe
+# ferestre tmux). O comandă care începe cu spațiu nu se salvează.
+shopt -s histappend
+export HISTCONTROL=ignoreboth:erasedups
+HISTSIZE=50000
+HISTFILESIZE=100000
 
 # Aliasuri
 alias wifi="impala"

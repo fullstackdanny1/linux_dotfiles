@@ -22,7 +22,8 @@ config/
   tmux/           tmux.conf (prefix, layout, aspect)
   helix/          config.toml și themes/dotfiles.toml
   starship.toml   prompt shell pe două rânduri cu glife inline
-  systemd/user/   sway-session.target (pornește graphical-session.target pentru portaluri)
+  mimeapps.list   aplicațiile implicite
+  systemd/user/   sway-session.target și serviciile de fundal (mako, swayidle, gammastep …)
   btop/           btop.conf și themes/dotfiles.theme
   gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
@@ -44,7 +45,7 @@ git clone <repo> ~/linux_dotfiles && cd ~/linux_dotfiles
 ./install.sh --distro fedora    # sau direct
 ```
 
-Opțiuni: `--distro fedora|debian`, `--only system` (doar pachete și fișiere sistem), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
+Opțiuni: `--distro fedora|debian`, `--only system` (pachete, Nix, fișiere de sistem și servicii), `--only files` (doar fișierele de sistem: greetd, greeter, sway-session, UPower), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
 
 Ce face, în ordine:
 
@@ -60,7 +61,7 @@ Ce face, în ordine:
    GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
 5. **Legarea configurilor**: se creează symlink-uri din `config/` către `~/.config/`,
    din `bin/` către `~/.local/bin/`, iar wallpaper-ul este linkat în `~/.config/wallpaper.png`.
-   Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup`.
+   Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup` (cu dată în nume, dacă există deja unul).
    Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
 6. **Servicii**: iwd (ca backend pentru NetworkManager, dacă există), bluetooth,
    profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
@@ -75,7 +76,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul și înregistrarea ecranului (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
@@ -104,7 +105,9 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+q` | închide fereastra |
 | `Super+d` | launcher (fuzzel) |
 | `Super+b` | browser (Firefox) |
-| `Super+c` | control center (Wi-Fi, Bluetooth, Audio, Profil energie, Night light, Nu deranja, Mod avion cu stare curentă, Monitoare externe, Monitor sistem, Cheatsheet, Timer) |
+| `Super+y` | manager de fișiere (yazi) |
+| `Super+c` | control center (vezi „Control center”) |
+| `Super+/` | cheatsheet: lista scurtăturilor |
 | `Super+p` | meniu power |
 | `Super+m` | playerul de muzică (rmpc pe workspace 10) |
 | `Super+t` | time tracking: alegi proiectul și pornește timerul; cât rulează, prima opțiune îl oprește |
@@ -134,6 +137,21 @@ Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock scree
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
 
 Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
+
+**Control center** (`bin/control-center`): fiecare rând arată starea curentă.
+
+| Intrare | Ce face |
+|---|---|
+| Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
+| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și volumul; deschide `impala` / `bluetui` / `pulsemixer` |
+| Ieșire audio | boxe, căști, HDMI (apare doar dacă sunt cel puțin două) |
+| Profil energie | doar profilurile suportate de laptop |
+| Night light | auto, pornit, oprit |
+| Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
+| Nu deranja, Mod avion | pornit / oprit |
+| Monitoare externe | oglindă, al doilea ecran, separat |
+| Înregistrare ecran | ecran sau zonă, cu sau fără sunetul din boxe; se salvează în `~/Videos/Recordings` |
+| Monitor sistem | btop |
 
 **Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
 
@@ -221,6 +239,18 @@ exportate din container cu `distrobox-export --bin …` (recomandat) sau instala
 
 `lazygit` e instalat, pentru commit-uri din fereastra `term` sau dintr-una separată.
 
+## Aplicații implicite
+
+Definite în `config/mimeapps.list`: directoare în `yazi`, text în Helix, imagini în `imv`,
+video și audio în `mpv`, PDF și link-uri în Firefox. `yazi` și Helix se deschid în foot
+(`xdg.desktopEntries` din `home.nix`).
+
+## Servicii de fundal
+
+`mako`, `swayidle`, `gammastep`, `polkit-agent`, `battery-warn`, `clipboard`, `udiskie` și
+`autotiling-rs` sunt servicii systemd, pornite la login de `sway-session.target` și repornite
+dacă pică. Stare și jurnal: `systemctl --user status swayidle`, `journalctl --user -u swayidle`.
+
 ## Time tracking
 
 `timer` (peste timewarrior): proiectele sunt tag-uri. La lock timerul se
@@ -232,15 +262,15 @@ din syncthing (http://127.0.0.1:8384).
 
 | Timp | Acțiune |
 |---|---|
-| 4:30 | ecranul se estompează (`brightnessctl`) |
+| 4:30 | ecranul se estompează la 10%, dacă nu e deja mai jos (`brightnessctl`) |
 | 5:00 | lock (`session lock`) |
 | 5:30 | ecranul se stinge (`output * power off`) |
-| 15:00 | suspend, doar pe baterie (`idle-suspend`) |
+| 15:00 | suspend, doar pe baterie; pe priză așteaptă până scoți încărcătorul (`idle-suspend`) |
 
 ## Stick-uri USB
 
 Se montează automat (`udiskie`) în `/run/media/$USER` sau `/media/$USER`.
-Înainte să scoți stick-ul: `udiskie-umount -a`.
+Înainte să scoți stick-ul: „Scoate stick USB” din control center (`bin/usb-eject`).
 
 ## Baterie
 
@@ -249,12 +279,20 @@ după 20 de secunde, dacă nu conectezi încărcătorul. Pragurile sunt în `/et
 
 ## Per laptop
 
-Setările specifice hardware-ului se editează direct în fișierele simple de config:
-- Scalarea display-ului: `config/sway/config` (linia `output eDP-1 scale 1.0`). Ecranele externe conectate sunt activate automat de sway.
+Setările sway doar pentru un laptop se pun în `~/.config/sway/local.d/*.conf`, în afara repo-ului,
+și au prioritate față de `config/sway/config`:
+
+```sh
+mkdir -p ~/.config/sway/local.d
+echo 'output eDP-1 scale 1.5' > ~/.config/sway/local.d/laptop.conf
+```
+
+Restul se editează direct în fișierele de config:
+- Scalarea implicită a display-ului: `config/sway/config` (linia `output eDP-1 scale 1.0`). Ecranele externe conectate sunt activate automat de sway.
 - Spațierea ferestrelor: `config/sway/config` (`gaps inner 6`, `gaps outer 1`; vezi explicația de la „Aspect”).
 - Night light: orele și temperaturile de culoare în `config/gammastep/config.ini`.
 
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Are 3840x2160, fundal `#282828` (puțin mai deschis decât bara și terminalele, `#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --only system` (login-ul are o copie în `/etc/greetd/`).
+Are 3840x2160, fundal `#282828` (puțin mai deschis decât bara și terminalele, `#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --only files` (login-ul are o copie în `/etc/greetd/`).

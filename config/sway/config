@@ -69,12 +69,16 @@ bindsym $mod+q kill
 bindsym $mod+d exec fuzzel
 #: Browser
 bindsym $mod+b exec firefox
+#: Fișiere (yazi)
+bindsym $mod+y exec foot yazi
 
 # Menus and tools
 #: Control center
 bindsym $mod+c exec control-center
 #: Meniu power
 bindsym $mod+p exec power-menu
+#: Cheatsheet (lista aceasta)
+bindsym $mod+slash exec cheatsheet
 #: Muzică (rmpc, workspace 10)
 bindsym $mod+m exec toggle rmpc focus rmpc
 #: Time tracking (pornește / oprește)
@@ -155,8 +159,8 @@ bindsym $mod+space input type:keyboard xkb_switch_layout next
 
 # Trackpad gestures (workspace switching)
 #: Swipe 3 degete | Schimbă workspace-ul
-bindgesture swipe:right workspace prev
-bindgesture swipe:left workspace next
+bindgesture swipe:3:right workspace prev
+bindgesture swipe:3:left workspace next
 
 # Airplane mode (physical key)
 bindsym --locked XF86RFKill exec airplane-mode key
@@ -261,3 +265,6 @@ bar {
 }
 
 include /etc/sway/config.d/*
+
+# Setări doar pentru laptopul acesta (scalare, monitoare), în afara repo-ului
+include ~/.config/sway/local.d/*.conf

@@ -16,13 +16,15 @@ on_unlock() {
 
 lock() {
   locked && return 0
-  timer pause >/dev/null 2>&1 || true
-  local ready="$XDG_RUNTIME_DIR/locked" pid
+  local ready="$XDG_RUNTIME_DIR/locked" pid pause
   rm -f "$ready"
   # Așteptăm confirmarea că ecranul e blocat (-L), ca suspend-ul să vină după lock.
   # Nu folosim `gtklock -d`: renunță după 1 s, chiar dacă blocarea încă pornește.
   setsid gtklock -L "touch $ready" >"$XDG_RUNTIME_DIR/gtklock.log" 2>&1 &
   pid=$!
+  # După gtklock și cu limită de timp: un timer blocat nu are voie să țină ecranul deblocat.
+  timeout 2 timer pause >/dev/null 2>&1 &
+  pause=$!
   for _ in {1..100}; do
     if [ -e "$ready" ] || ! kill -0 "$pid" 2>/dev/null; then break; fi
     sleep 0.05
@@ -34,21 +36,24 @@ lock() {
     notify-send -u critical --app-name=session "gtklock nu a pornit" \
       "$(tail -n 3 "$XDG_RUNTIME_DIR/gtklock.log")" || true
   fi
+  wait "$pause" || true # timerul trebuie oprit înainte de suspend
   (
     while locked; do sleep 1; done
     on_unlock
   ) >/dev/null 2>&1 &
 }
 
+stop_timer() { timeout 5 timer stop >/dev/null 2>&1 || true; }
+
 case "${1:-}" in
   lock) lock ;;
   logout)
-    timer stop >/dev/null 2>&1 || true
+    stop_timer
     systemctl --user stop sway-session.target || true # portalurile nu rămân cu mediul vechi
     swaymsg exit
     ;;
   suspend) lock; systemctl suspend ;;
-  off) timer stop >/dev/null 2>&1 || true; systemctl poweroff ;;
-  reboot) timer stop >/dev/null 2>&1 || true; systemctl reboot ;;
+  off) stop_timer; systemctl poweroff ;;
+  reboot) stop_timer; systemctl reboot ;;
   *) echo "usage: session {lock|logout|suspend|off|reboot}" >&2; exit 1 ;;
 esac

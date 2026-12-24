@@ -1,0 +1,8 @@
+[Unit]
+Description=Avertizări de baterie
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env battery-warn
+Restart=on-failure
+RestartSec=1

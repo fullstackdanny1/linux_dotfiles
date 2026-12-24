@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# keep-awake {toggle|status}: cât e pornit, ecranul nu se estompează, nu se blochează și
+# laptopul nu intră în suspend la inactivitate. Lock-ul dinainte de suspend rămâne activ
+# (keep-awake.service ține locul lui swayidle.service).
+#   status  scrie „on” când e activ, altfel nimic (pentru bară)
+set -euo pipefail
+
+is_on() { systemctl --user is-active --quiet keep-awake; }
+
+toggle() {
+  local unit=keep-awake
+  if is_on; then unit=swayidle; fi
+  # Pornirea unuia îl oprește pe celălalt (Conflicts= în keep-awake.service).
+  systemctl --user start "$unit" || true
+  sleep 0.3
+  pkill -SIGRTMIN+4 i3status-rs || true
+  if ! systemctl --user is-active --quiet "$unit"; then
+    notify-send -u critical --app-name=keep-awake "$unit nu a pornit" \
+      "$(journalctl --user -u "$unit" -n 3 -o cat)"
+    exit 1
+  elif [ "$unit" = keep-awake ]; then
+    notify-send -u low --app-name=keep-awake "Ecran mereu aprins" "Fără lock și suspend automat"
+  else
+    notify-send -u low --app-name=keep-awake "Ecran mereu aprins: oprit" "Lock-ul și suspend-ul automat sunt active"
+  fi
+}
+
+case "${1:-toggle}" in
+  toggle) toggle ;;
+  status) if is_on; then echo on; fi ;;
+  *) echo "usage: keep-awake {toggle|status}" >&2; exit 1 ;;
+esac

@@ -20,6 +20,7 @@ list() {
       sub(/\$mod/, "SUPER", keys)
       sub(/grave$/, "`", keys)
       sub(/minus$/, "-", keys)
+      sub(/slash$/, "/", keys)
       gsub(/\+/, " + ", keys)
       row(toupper(keys), doc)
       doc = ""

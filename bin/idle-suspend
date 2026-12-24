@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# Suspend la idle doar pe baterie.
+# Suspend la idle doar pe baterie. Pe priză așteaptă: dacă scoți încărcătorul cât timp
+# laptopul e tot inactiv, îl suspendă atunci. swayidle îl oprește la prima activitate.
 set -euo pipefail
 
-for online in /sys/class/power_supply/*/online; do
-  [ -e "$online" ] || continue
-  supply="${online%/online}"
-  if [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$online")" = 1 ]; then
-    exit 0
-  fi
-done
+on_ac() {
+  local online supply
+  for online in "${POWER_SYSFS:-/sys/class/power_supply}"/*/online; do
+    [ -e "$online" ] || continue
+    supply="${online%/online}"
+    if [ "$(cat "$supply/type")" = Mains ] && [ "$(cat "$online")" = 1 ]; then return 0; fi
+  done
+  return 1
+}
+
+while on_ac; do sleep "${IDLE_INTERVAL:-30}"; done
 exec session suspend
