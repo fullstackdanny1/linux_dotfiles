@@ -112,6 +112,5 @@ case "$choice" in
     ;;
   '󰔛  Time tracking')
     timer pick
-    pkill -SIGRTMIN+1 i3status-rs || true
     ;;
 esac

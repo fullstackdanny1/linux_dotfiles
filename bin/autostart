@@ -5,9 +5,9 @@
 
 dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK \
   XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
-systemctl --user daemon-reload
 systemctl --user start sway-session.target
 
+# în fundal: valorile rămân salvate, deci restul nu trebuie să le aștepte
 if command -v gsettings >/dev/null; then
   set_ui() { gsettings set org.gnome.desktop.interface "$1" "$2"; }
   set_ui color-scheme prefer-dark
@@ -16,7 +16,7 @@ if command -v gsettings >/dev/null; then
   set_ui cursor-theme Bibata-Modern-Classic
   set_ui cursor-size 24
   set_ui font-name "Inter 11"
-fi
+fi &
 
 mako &
 polkit-agent &

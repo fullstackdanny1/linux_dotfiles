@@ -74,7 +74,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 ## Aspect
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
-- Spațiere: 4 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 3` (4 + 3 = 7); bara e aliniată la aceeași margine.
+- Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
@@ -251,7 +251,7 @@ după 20 de secunde, dacă nu conectezi încărcătorul. Pragurile sunt în `/et
 
 Setările specifice hardware-ului se editează direct în fișierele simple de config:
 - Scalarea display-ului: `config/sway/config` (linia `output eDP-1 scale 1.0`). Ecranele externe conectate sunt activate automat de sway.
-- Spațierea ferestrelor: `config/sway/config` (`gaps inner 4`, `gaps outer 3`; vezi explicația de la „Aspect”).
+- Spațierea ferestrelor: `config/sway/config` (`gaps inner 6`, `gaps outer 1`; vezi explicația de la „Aspect”).
 - Night light: orele și temperaturile de culoare în `config/gammastep/config.ini`.
 
 ## Wallpaper

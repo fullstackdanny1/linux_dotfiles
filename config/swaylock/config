@@ -3,7 +3,7 @@ show-failed-attempts
 font=JetBrainsMono Nerd Font
 indicator-radius=135
 indicator-thickness=8
-color=1d2021
+color=282828
 inside-color=1d2021cc
 inside-clear-color=1d2021cc
 inside-ver-color=1d2021cc
