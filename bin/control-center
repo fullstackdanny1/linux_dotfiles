@@ -17,15 +17,13 @@ profiles() {
 ap_state=$(airplane-mode status 2>/dev/null || true)
 power_state=$(profiles get-property 2>/dev/null | cut -d'"' -f2) || true
 
-# Nix rulează gammastep prin wrapper (procesul e „.gammastep-wrapped”), deci căutăm
-# în linia de comandă, nu după numele exact al procesului.
-nl_match='(^|/)\.?gammastep(-wrapped)?( |$)'
-nl_args=$(pgrep -u "$(id -u)" -af "$nl_match" || true)
-case "$nl_args" in
-  '') nl_state="off" ;;
-  *' -O '*) nl_state="on" ;;
-  *) nl_state="auto" ;;
-esac
+if systemctl --user is-active --quiet gammastep-warm; then
+  nl_state="on"
+elif systemctl --user is-active --quiet gammastep; then
+  nl_state="auto"
+else
+  nl_state="off"
+fi
 
 if grep -qx 'do-not-disturb' <<<"$(makoctl mode 2>/dev/null)"; then
   dnd_state="on"
@@ -64,25 +62,17 @@ case "$choice" in
   '󰖔  Night light'*)
     mode=$(printf '%s\n' 'auto (după oră)' 'pornit (cald acum)' 'oprit' |
       menu "night light: $nl_state" 3) || exit 0
-    pkill -u "$(id -u)" -f "$nl_match" || true
-    # Un singur proces poate controla culorile: așteptăm să se închidă cel vechi.
-    for _ in {1..100}; do
-      pgrep -u "$(id -u)" -f "$nl_match" >/dev/null || break
-      sleep 0.1
-    done
+    systemctl --user stop gammastep gammastep-warm
     case "$mode" in
-      auto*) cmd=(gammastep) ;;
-      pornit*)
-        temp=$(sed -n 's/^temp-night=//p' "$HOME/.config/gammastep/config.ini")
-        cmd=(gammastep -O "${temp:-3800}")
-        ;;
+      auto*) unit=gammastep ;;
+      pornit*) unit=gammastep-warm ;;
       *) exit 0 ;;
     esac
-    log="${XDG_RUNTIME_DIR:-/tmp}/gammastep.log"
-    "${cmd[@]}" >"$log" 2>&1 &
+    systemctl --user start "$unit" || true
     sleep 1
-    if ! kill -0 $! 2>/dev/null; then
-      notify-send -u critical --app-name=gammastep "Night light nu a pornit" "$(tail -n 3 "$log")"
+    if ! systemctl --user is-active --quiet "$unit"; then
+      notify-send -u critical --app-name=gammastep "Night light nu a pornit" \
+        "$(journalctl --user -u "$unit" -n 3 -o cat)"
     fi
     ;;
   '󰂛  Nu deranja'*)

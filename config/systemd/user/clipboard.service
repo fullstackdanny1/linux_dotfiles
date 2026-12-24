@@ -1,0 +1,8 @@
+[Unit]
+Description=Istoric clipboard
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env clipboard watch
+Restart=on-failure
+RestartSec=1

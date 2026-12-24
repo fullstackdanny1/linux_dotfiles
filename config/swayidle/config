@@ -1,6 +1,7 @@
-timeout 270 'brightnessctl -s set 10%' resume 'brightnessctl -r'
+# Estompează doar dacă ecranul e peste 10% (altfel l-ar face mai luminos)
+timeout 270 'brightnessctl -s; [ "$(brightnessctl -m | cut -d, -f4 | tr -d %)" -le 10 ] || brightnessctl set 10%' resume 'brightnessctl -r'
 timeout 300 'session lock'
 timeout 330 'swaymsg "output * power off"' resume 'swaymsg "output * power on"'
-timeout 900 'idle-suspend'
+timeout 900 'systemctl --user start --no-block idle-suspend' resume 'systemctl --user stop idle-suspend'
 before-sleep 'session lock'
 lock 'session lock'

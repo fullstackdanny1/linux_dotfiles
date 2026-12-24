@@ -101,5 +101,5 @@ cmd = "battery-status"
 # --- Ceas & Dată (fără spațiu la final, ca ora să fie aliniată cu ferestrele) ---
 [[block]]
 block = "time"
-interval = 1
+interval = 5
 format = " $timestamp.datetime(f:'%a, %d %b')  <span color='#ebdbb2'><b>$timestamp.datetime(f:'%H:%M')</b></span>"

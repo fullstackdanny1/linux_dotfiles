@@ -1,0 +1,8 @@
+[Unit]
+Description=Montare automată USB
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env udiskie --no-tray
+Restart=on-failure
+RestartSec=1

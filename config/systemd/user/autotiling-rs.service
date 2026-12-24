@@ -1,0 +1,8 @@
+[Unit]
+Description=Layout automat în sway
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env autotiling-rs
+Restart=on-failure
+RestartSec=1

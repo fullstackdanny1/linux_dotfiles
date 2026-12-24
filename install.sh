@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # n4r77 setup — instalare.
 #
-#   ./install.sh [--distro fedora|debian] [--only system|user|configs] [--configs]
+#   ./install.sh [--distro fedora|debian] [--only system|files|user|configs] [--configs]
 #
-# Fără --distro (exceptând --only user și --only configs), scriptul întreabă
+# Fără --distro (exceptând --only files, user și configs), scriptul întreabă
 # distribuția (cea detectată e sugestia implicită).
 #
 #   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
@@ -14,6 +14,7 @@
 #   5. legarea configurilor (symlink-uri)
 #   6. serviciile (la final, pentru că trecerea pe iwd poate întrerupe Wi-Fi-ul)
 #
+# Cu --only files se rulează doar pasul 3 (ex. după schimbarea wallpaper-ului).
 # Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
 set -euo pipefail
 
@@ -24,7 +25,7 @@ distro=""
 only=""
 
 usage() {
-  sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 }
 
@@ -87,9 +88,9 @@ choose() {
   fi
 }
 
-case "$only" in "" | system | user | configs) ;; *) usage ;; esac
+case "$only" in "" | system | files | user | configs) ;; *) usage ;; esac
 
-if [ "$only" != configs ] && [ "$only" != user ]; then
+if [ -z "$only" ] || [ "$only" = system ]; then
   [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian)
   case "$distro" in fedora | debian) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
 fi
@@ -315,6 +316,13 @@ switch_home() {
   fi
 }
 
+# Un .backup deja existent (de obicei originalul) nu se suprascrie.
+backup() {
+  local to="$1.backup"
+  if [ -e "$to" ]; then to="$to-$(date +%Y%m%d-%H%M%S)"; fi
+  mv "$1" "$to"
+}
+
 link_configs() {
   say "Legare configuri (symlink-uri live către $REPO_DIR)"
   mkdir -p "$HOME/.config" "$HOME/.local/bin"
@@ -340,6 +348,9 @@ link_configs() {
   # scrie prin ele, chiar peste fișierele din repo.
   find "$HOME/.config" -maxdepth 3 -type l -xtype d -lname "$REPO_DIR/config/*" -delete 2>/dev/null || true
 
+  # Legăturile către configuri care nu mai există în repo
+  find "$HOME/.config" -maxdepth 4 -type l -xtype l -lname "$REPO_DIR/config/*" -delete 2>/dev/null || true
+
   # Fiecare fișier din config/ (în afară de bash/) devine symlink în ~/.config,
   # păstrând structura de directoare. Un fișier real deja existent se salvează ca .backup.
   local file rel dest
@@ -347,7 +358,7 @@ link_configs() {
     rel="${file#"$REPO_DIR"/config/}"
     dest="$HOME/.config/$rel"
     mkdir -p "$(dirname "$dest")"
-    if [ -e "$dest" ] && [ ! -L "$dest" ]; then mv "$dest" "$dest.backup"; fi
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then backup "$dest"; fi
     ln -sfn "$file" "$dest"
   done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o ! -type d -print0)
 
@@ -382,7 +393,7 @@ summary() {
   echo
   if [ "$only" = configs ]; then
     say "Gata: configuri actualizate"
-    echo "  Sway: Super+Shift+r. Programele pornite la login (layout automat etc.) cer relogare."
+    echo "  Sway: Super+Shift+r. Programele pornite la login (mako, swayidle etc.) cer relogare."
     return
   fi
   say "Gata: n4r77${distro:+ ($distro)}"
@@ -400,6 +411,12 @@ summary() {
 if [ "$only" = configs ]; then
   link_configs
   summary
+  exit 0
+fi
+
+if [ "$only" = files ]; then
+  install_system_files
+  say "Gata: fișiere de sistem actualizate"
   exit 0
 fi
 

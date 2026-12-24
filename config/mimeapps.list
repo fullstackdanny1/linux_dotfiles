@@ -1,0 +1,39 @@
+# Aplicațiile implicite. Unde sunt mai multe, se folosește prima instalată
+# (numele Firefox diferă între distribuții).
+[Default Applications]
+inode/directory=yazi.desktop
+text/plain=Helix.desktop
+text/markdown=Helix.desktop
+application/x-shellscript=Helix.desktop
+application/json=Helix.desktop
+application/toml=Helix.desktop
+application/yaml=Helix.desktop
+image/png=imv-dir.desktop;imv.desktop
+image/jpeg=imv-dir.desktop;imv.desktop
+image/gif=imv-dir.desktop;imv.desktop
+image/webp=imv-dir.desktop;imv.desktop
+image/bmp=imv-dir.desktop;imv.desktop
+image/tiff=imv-dir.desktop;imv.desktop
+image/svg+xml=imv-dir.desktop;imv.desktop
+image/avif=imv-dir.desktop;imv.desktop
+image/heif=imv-dir.desktop;imv.desktop
+video/mp4=mpv.desktop
+video/x-matroska=mpv.desktop
+video/webm=mpv.desktop
+video/quicktime=mpv.desktop
+video/x-msvideo=mpv.desktop
+video/mpeg=mpv.desktop
+video/ogg=mpv.desktop
+audio/mpeg=mpv.desktop
+audio/flac=mpv.desktop
+audio/ogg=mpv.desktop
+audio/x-wav=mpv.desktop
+audio/wav=mpv.desktop
+audio/mp4=mpv.desktop
+audio/x-opus+ogg=mpv.desktop
+audio/aac=mpv.desktop
+application/pdf=org.mozilla.firefox.desktop;firefox.desktop;firefox-esr.desktop
+text/html=org.mozilla.firefox.desktop;firefox.desktop;firefox-esr.desktop
+application/xhtml+xml=org.mozilla.firefox.desktop;firefox.desktop;firefox-esr.desktop
+x-scheme-handler/http=org.mozilla.firefox.desktop;firefox.desktop;firefox-esr.desktop
+x-scheme-handler/https=org.mozilla.firefox.desktop;firefox.desktop;firefox-esr.desktop

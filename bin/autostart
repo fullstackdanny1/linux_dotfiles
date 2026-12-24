@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Pornit o dată de sway la login. Ordinea contează: întâi mediul și sesiunea systemd,
-# apoi aplicațiile. Altfel portalurile pornesc fără WAYLAND_DISPLAY, iar aplicațiile
-# grafice așteaptă după ele la deschidere.
+# care pornește programele de fundal (config/systemd/user/). Altfel portalurile pornesc
+# fără WAYLAND_DISPLAY, iar aplicațiile grafice așteaptă după ele la deschidere.
 
 dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSOCK \
-  XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH XCURSOR_THEME XCURSOR_SIZE
-systemctl --user start sway-session.target
+  XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_DATA_DIRS PATH LANG XCURSOR_THEME XCURSOR_SIZE
+# restart, nu start: după un sway picat, serviciile vechi ar rămâne pe sesiunea veche
+systemctl --user restart sway-session.target
 
 # în fundal: valorile rămân salvate, deci restul nu trebuie să le aștepte
 if command -v gsettings >/dev/null; then
@@ -17,12 +18,3 @@ if command -v gsettings >/dev/null; then
   set_ui cursor-size 24
   set_ui font-name "Inter 11"
 fi &
-
-mako &
-polkit-agent &
-gammastep &
-swayidle -w -C ~/.config/swayidle/config &
-battery-warn &
-clipboard watch &
-udiskie --no-tray & # montează automat stick-urile USB
-autotiling-rs & # împarte fereastra focalizată pe latura mai lungă

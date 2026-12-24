@@ -1,0 +1,8 @@
+[Unit]
+Description=Suspend la inactivitate, când laptopul e pe baterie
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env idle-suspend
+# ca la swayidle: nu opri un gtklock pornit de aici
+KillMode=process

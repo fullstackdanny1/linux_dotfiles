@@ -1,0 +1,8 @@
+[Unit]
+Description=Night light automat, după oră
+PartOf=sway-session.target
+
+[Service]
+ExecStart=/usr/bin/env gammastep
+Restart=on-failure
+RestartSec=1

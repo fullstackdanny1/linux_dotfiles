@@ -17,6 +17,12 @@ let
 in
 {
   home = {
+    # și pentru aplicațiile pornite din sway (yazi deschide fișierele text cu $EDITOR)
+    sessionVariables = {
+      EDITOR = "hx";
+      VISUAL = "hx";
+    };
+
     username = user.name;
     homeDirectory = user.home;
     stateVersion = "26.05";
@@ -52,6 +58,11 @@ in
       gammastep
       autotiling-rs
       btop
+      # fișiere, imagini, video (aplicațiile implicite: config/mimeapps.list)
+      yazi
+      imv
+      mpv
+      xdg-utils
       # fonturi & teme
       nerd-fonts.jetbrains-mono
       inter # fontul aplicațiilor GTK
@@ -73,6 +84,32 @@ in
   targets.genericLinux.enable = true;
   fonts.fontconfig.enable = true;
   xdg.enable = true;
+
+  # Aplicații de terminal, deschise explicit în foot: xdg-open și GTK nu știu de foot.
+  xdg.desktopEntries = {
+    yazi = {
+      name = "Yazi";
+      genericName = "Manager de fișiere";
+      icon = "yazi";
+      exec = "foot yazi %f";
+      categories = [
+        "System"
+        "FileManager"
+      ];
+      mimeType = [ "inode/directory" ];
+    };
+    Helix = {
+      name = "Helix";
+      genericName = "Editor de text";
+      icon = "helix";
+      exec = "foot hx %F";
+      categories = [
+        "Utility"
+        "TextEditor"
+      ];
+      mimeType = [ "text/plain" ];
+    };
+  };
 
   # ---------------------------------------------------------------- muzică
   services.mpd = {

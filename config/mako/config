@@ -15,6 +15,10 @@ width=360
 default-timeout=5000
 layer=overlay
 
+# Cele critice rămân până le închizi (Super+n)
+[urgency=critical]
+default-timeout=0
+
 # Volum și luminozitate (bin/osd): jos în centru; bara vine din text, în culoarea chenarului
 [app-name=osd]
 anchor=bottom-center
