@@ -20,7 +20,24 @@ for profile in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/p
     *":$profile/share:"*) ;;
     *) XDG_DATA_DIRS="$profile/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
   esac
+  # al doilea profil are aceleași pachete; e doar rezerva pentru primul
+  if [ -f "$hm_vars" ]; then break; fi
 done
+
+# Fiecare director o singură dată (/etc/profile, Nix și home-manager le adaugă repetat):
+# aplicațiile GTK caută iconițe în toate la pornire.
+unique_dirs() {
+  seen=: out=
+  old_ifs=$IFS; IFS=:
+  for dir in $1; do
+    real=$(readlink -e "$dir") || continue
+    case "$seen" in *":$real:"*) continue ;; esac
+    seen="$seen$real:" out="$out${out:+:}$dir"
+  done
+  IFS=$old_ifs
+  printf '%s' "$out"
+}
+XDG_DATA_DIRS=$(unique_dirs "$XDG_DATA_DIRS")
 
 # Asigură ~/.local/bin și directorul de scripturi în PATH
 case ":$PATH:" in

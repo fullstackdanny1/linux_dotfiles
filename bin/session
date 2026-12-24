@@ -22,7 +22,8 @@ lock_swaylock() { swaylock -f -i "$HOME/.config/wallpaper.png"; }
 lock_gtk() {
   local ready="$XDG_RUNTIME_DIR/locked" pid
   rm -f "$ready"
-  setsid gtklock -L "touch $ready" >"$XDG_RUNTIME_DIR/gtklock.log" 2>&1 &
+  # Doar datele de sistem: căutarea iconițelor prin temele din Nix ține ecranul negru peste 1 s.
+  XDG_DATA_DIRS=/usr/local/share:/usr/share setsid gtklock -L "touch $ready" >"$XDG_RUNTIME_DIR/gtklock.log" 2>&1 &
   pid=$!
   for _ in {1..100}; do
     if [ -e "$ready" ] || ! kill -0 "$pid" 2>/dev/null; then break; fi

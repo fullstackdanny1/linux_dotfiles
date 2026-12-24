@@ -3,6 +3,7 @@
 - **v3.8.6**:
   - Spațiul dintre ferestre: 6 px; padding-ul terminalelor: 16 px.
   - `swaylock` se folosește fără notificare când `gtklock` nu e instalat.
+  - `gtklock` apare imediat (înainte: peste 1 s de ecran negru); directoarele Nix nu se mai repetă în `XDG_DATA_DIRS`, ca aplicațiile GTK să pornească mai repede.
 
 - **v3.8.5**:
   - Bara: workspace-urile și ora sunt aliniate cu marginile ferestrelor; butoane mai înguste, cifrele inactive mai estompate.
