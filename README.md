@@ -76,7 +76,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
@@ -132,11 +132,9 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+Shift+v` | istoricul clipboard-ului (ultimele 100, ținut doar în RAM) |
 | `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
 
-Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
+Volumul, luminozitatea și media merg și pe lock screen prin tastele dedicate.
 O tastă ținută apăsat rulează comanda o singură dată (`--no-repeat`); doar volumul, media, luminozitatea și redimensionarea (modul resize) se repetă. Dacă un meniu fuzzel e deschis, orice tastă de meniu îl închide.
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
-
-Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
 
 **Control center** (`bin/control-center`): fiecare rând arată starea curentă.
 
@@ -145,15 +143,15 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 | Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
 | Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `wiremix` (`d` alege ieșirea implicită) |
 | Profil energie | doar profilurile suportate (lipsește pe un PC fără profiluri) |
-| Night light | auto, pornit, oprit |
+| Night light | pornit (culori calde seara, după oră) / oprit |
 | Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
-| Nu deranja, Mod avion | pornit / oprit |
+| Nu deranja | pornit / oprit |
 | Monitoare externe | oglindă, al doilea ecran, separat |
 | Imprimante | adaugi, alegi implicita și vezi coada de tipărire (`system-config-printer`) |
 
 **Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
 
-**Night light**: `auto` (după orele din `config/gammastep/config.ini`, implicit la login), `pornit` (culori calde imediat) sau `oprit`.
+**Night light**: pornit la login; încălzește treptat culorile seara, după orele din `config/gammastep/config.ini`. Din meniu îl oprești sau îl pornești.
 
 **Cheatsheet** (`bin/cheatsheet`): generat din comentariile `#:` din `config/sway/config`.
 

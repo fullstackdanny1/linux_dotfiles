@@ -58,20 +58,6 @@ button = "left"
 cmd = "makoctl mode -r do-not-disturb"
 update = true
 
-# --- Mod avion (vizibil doar când e pornit) ---
-[[block]]
-block = "custom"
-signal = 2
-command = "airplane-mode status"
-interval = 30
-hide_when_empty = true
-format = " <span color='#fabd2f'>󰀝</span> "
-
-[[block.click]]
-button = "left"
-cmd = "airplane-mode toggle"
-update = true
-
 # --- Indicator Limbă (fără iconiță) ---
 [[block]]
 block = "keyboard_layout"

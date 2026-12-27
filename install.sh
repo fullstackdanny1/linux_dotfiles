@@ -98,7 +98,7 @@ fi
 # ------------------------------------------------------------------ pachete
 
 # Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian;
-# „a/b” = încearcă a, apoi b; „-” = nu e nevoie pe distribuția respectivă.
+# „a/b” = încearcă a, apoi b.
 packages=(
   "git|git"
   "curl|curl"
@@ -128,7 +128,6 @@ packages=(
   "glib2|libglib2.0-bin"
   "gsettings-desktop-schemas|gsettings-desktop-schemas"
   "lxqt-policykit|lxqt-policykit"
-  "-|rfkill"
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
   "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
   "firefox|firefox-esr/firefox"
@@ -192,7 +191,6 @@ install_packages() {
   local todo=()
   for line in "${packages[@]}"; do
     name=$(field "$line" "$idx")
-    [ "$name" = "-" ] && continue
     any_installed "$name" || todo+=("$name")
   done
   if [ ${#todo[@]} -eq 0 ]; then

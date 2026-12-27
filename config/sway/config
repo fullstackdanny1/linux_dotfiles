@@ -159,9 +159,6 @@ bindsym --no-repeat $mod+space input type:keyboard xkb_switch_layout next
 bindgesture swipe:3:right workspace prev
 bindgesture swipe:3:left workspace next
 
-# Airplane mode (physical key)
-bindsym --no-repeat --locked XF86RFKill exec airplane-mode key
-
 # Volume, brightness, media (osd & playerctl)
 bindsym --locked XF86AudioRaiseVolume exec osd volume up
 bindsym --locked XF86AudioLowerVolume exec osd volume down
