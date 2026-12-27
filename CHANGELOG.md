@@ -1,5 +1,14 @@
 # Changelog
 
+- **v3.11.0**:
+  - Control center mai scurt: scoase alegerea separată a ieșirii audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal). Audio arată dispozitivul folosit.
+  - Wi-Fi, Bluetooth și Audio se deschid doar din control center (fără `Super+w`, `Super+Shift+b`, `Super+a`); `wiremix` în locul lui `pulsemixer`.
+  - Tastele ținute apăsat nu mai repetă comanda (în afară de volum, media, luminozitate și redimensionare); a doua apăsare închide meniul fuzzel deschis.
+  - `bin/control-center` rescris mai scurt (de la 126 la 59 de linii); profilul de energie și imprimantele apar doar dacă există. „Nu deranja” se vede doar în bară, fără notificare.
+  - Scos modul avion (tasta fizică merge în continuare, prin kernel). Night light e doar pornit (după oră) sau oprit.
+  - Imprimante: intrare în control center (`system-config-printer`); `install.sh` instalează cups și avahi.
+  - Sunet: `install.sh` instalează și suportul Bluetooth (lipsea pe Debian), ALSA și firmware-ul Intel SOF, și activează serviciile.
+
 - **v3.10.0**:
   - Control center: scoaterea stick-urilor USB, ecran mereu aprins, ieșirea audio, înregistrarea ecranului; Wi-Fi, Bluetooth și Audio își arată starea.
   - Profil energie: apar doar profilurile suportate, iar erorile (și cele de la modul avion) ajung în notificări.

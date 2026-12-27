@@ -40,7 +40,8 @@ HISTFILESIZE=100000
 # Aliasuri
 alias wifi="impala"
 alias bt="bluetui"
-alias audio="pulsemixer"
+# compat: simbolurile implicite ale contoarelor lipsesc din JetBrains Mono
+alias audio="wiremix -s compat -v output"
 alias sysmon="btop"
 alias track="timer start"
 alias untrack="timer stop"

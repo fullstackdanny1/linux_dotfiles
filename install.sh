@@ -98,7 +98,7 @@ fi
 # ------------------------------------------------------------------ pachete
 
 # Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian;
-# „a/b” = încearcă a, apoi b; „-” = nu e nevoie pe distribuția respectivă.
+# „a/b” = încearcă a, apoi b.
 packages=(
   "git|git"
   "curl|curl"
@@ -112,9 +112,14 @@ packages=(
   "gtkgreet|gtkgreet"
   "tuigreet|tuigreet"
   "jetbrains-mono-fonts|fonts-jetbrains-mono"
-  "pipewire|pipewire"
+  # audio; pe Debian, pipewire-audio aduce și Bluetooth, ALSA și înlocuiește pulseaudio
+  "pipewire|pipewire-audio"
   "wireplumber|wireplumber"
   "pipewire-pulseaudio|pipewire-pulse"
+  "pipewire-alsa|pipewire-alsa"
+  "alsa-ucm|alsa-ucm-conf"
+  "alsa-sof-firmware|firmware-sof-signed" # placa de sunet a multor laptopuri Intel
+  "rtkit|rtkit"
   "iwd|iwd"
   "bluez|bluez"
   "tuned-ppd/power-profiles-daemon|power-profiles-daemon"
@@ -123,10 +128,14 @@ packages=(
   "glib2|libglib2.0-bin"
   "gsettings-desktop-schemas|gsettings-desktop-schemas"
   "lxqt-policykit|lxqt-policykit"
-  "-|rfkill"
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
   "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
   "firefox|firefox-esr/firefox"
+  "cups|cups"
+  "system-config-printer|system-config-printer"
+  "cups-pk-helper|cups-pk-helper"
+  "avahi|avahi-daemon"
+  "nss-mdns|libnss-mdns"
   "podman|podman"
   "distrobox|distrobox"
 )
@@ -182,7 +191,6 @@ install_packages() {
   local todo=()
   for line in "${packages[@]}"; do
     name=$(field "$line" "$idx")
-    [ "$name" = "-" ] && continue
     any_installed "$name" || todo+=("$name")
   done
   if [ ${#todo[@]} -eq 0 ]; then
@@ -289,7 +297,14 @@ configure_services() {
     sudo systemctl enable --now iwd
   fi
 
+  # Sunetul pornește la login, pentru orice user.
+  sudo systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service ||
+    warn "serviciile audio nu au putut fi activate"
+
   sudo systemctl enable --now bluetooth || warn "bluetooth nu a putut fi pornit"
+  # Imprimante: cups pornește abia când e nevoie de el; avahi le găsește în rețea.
+  sudo systemctl enable --now cups.socket || warn "cups nu a putut fi pornit"
+  sudo systemctl enable --now avahi-daemon || warn "avahi nu a putut fi pornit"
   local ppd=power-profiles-daemon
   if [ "$distro" = fedora ] && pkg_installed tuned-ppd; then ppd=tuned-ppd; fi
   sudo systemctl enable --now "$ppd" || warn "$ppd nu a putut fi pornit"

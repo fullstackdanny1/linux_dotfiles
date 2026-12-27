@@ -31,7 +31,7 @@ in
       # rețea, bluetooth, audio
       impala
       bluetui
-      pulsemixer
+      wiremix
       # media, luminozitate
       playerctl
       brightnessctl
@@ -46,7 +46,6 @@ in
       grim
       wl-mirror # monitoare externe în oglindă (bin/monitors)
       slurp
-      wf-recorder # bin/record
       libnotify
       fzf
       lazygit

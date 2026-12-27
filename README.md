@@ -50,9 +50,9 @@ Opțiuni: `--distro fedora|debian`, `--only system` (pachete, Nix, fișiere de s
 Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
-   gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire, wireplumber, iwd, bluez,
+   gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire și wireplumber (sunet, inclusiv Bluetooth), iwd, bluez,
    power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
-   udisks2, firefox, podman, distrobox.
+   udisks2, cups (imprimante), avahi, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
 3. **Fișiere de sistem**: `/etc/greetd/`, `/usr/local/bin/sway-session`, `/usr/local/bin/greeter`
@@ -64,7 +64,7 @@ Ce face, în ordine:
    Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup` (cu dată în nume, dacă există deja unul).
    Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
 6. **Servicii**: iwd (ca backend pentru NetworkManager, dacă există), bluetooth,
-   profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
+   cups și avahi (imprimante), profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
    că trecerea pe iwd poate întrerupe Wi-Fi-ul.
 
 După modificări în fișierele de configurare din `config/sway/`:
@@ -76,7 +76,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul și înregistrarea ecranului (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), modul avion (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
@@ -128,34 +128,30 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+1…9, 0` | workspace 1..10 (tasta 0 = workspace 10) |
 | ``Super+` `` | terminal ascuns (scratchpad) |
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
-| `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
 | `Super+s` / `Super+Shift+s` / `Super+Ctrl+s` | captură zonă / ecran / fereastră (fișier și clipboard) |
 | `Super+Shift+v` | istoricul clipboard-ului (ultimele 100, ținut doar în RAM) |
 | `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
 
-Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
+Volumul, luminozitatea și media merg și pe lock screen prin tastele dedicate.
+O tastă ținută apăsat rulează comanda o singură dată (`--no-repeat`); doar volumul, media, luminozitatea și redimensionarea (modul resize) se repetă. Dacă un meniu fuzzel e deschis, orice tastă de meniu îl închide.
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
-
-Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
 
 **Control center** (`bin/control-center`): fiecare rând arată starea curentă.
 
 | Intrare | Ce face |
 |---|---|
 | Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
-| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și volumul; deschide `impala` / `bluetui` / `pulsemixer` |
-| Ieșire audio | boxe, căști, HDMI (apare doar dacă sunt cel puțin două) |
-| Profil energie | doar profilurile suportate de laptop |
-| Night light | auto, pornit, oprit |
+| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `wiremix` (`d` alege ieșirea implicită) |
+| Profil energie | doar profilurile suportate (lipsește pe un PC fără profiluri) |
+| Night light | pornit (culori calde seara, după oră) / oprit |
 | Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
-| Nu deranja, Mod avion | pornit / oprit |
+| Nu deranja | pornit / oprit |
 | Monitoare externe | oglindă, al doilea ecran, separat |
-| Înregistrare ecran | ecran sau zonă, cu sau fără sunetul din boxe; se salvează în `~/Videos/Recordings` |
-| Monitor sistem | btop |
+| Imprimante | adaugi, alegi implicita și vezi coada de tipărire (`system-config-printer`) |
 
 **Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
 
-**Night light**: `auto` (după orele din `config/gammastep/config.ini`, implicit la login), `pornit` (culori calde imediat) sau `oprit`.
+**Night light**: pornit la login; încălzește treptat culorile seara, după orele din `config/gammastep/config.ini`. Din meniu îl oprești sau îl pornești.
 
 **Cheatsheet** (`bin/cheatsheet`): generat din comentariile `#:` din `config/sway/config`.
 
@@ -163,7 +159,7 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 
 | Alias | Acțiune |
 |---|---|
-| `wifi` / `bt` / `audio` | impala / bluetui / pulsemixer |
+| `wifi` / `bt` / `audio` | impala / bluetui / wiremix |
 | `sysmon` | btop |
 | `ts [dir]` | sesiunea tmux a unui proiect (fără argument: alegi din fzf) |
 | `track [proiect]` | pornește timerul (implicit: numele repo-ului git curent) |
