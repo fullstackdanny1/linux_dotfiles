@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Control center în launcher: aceleași acțiuni ca bara, plus restul. Fiecare rând arată
-# și starea curentă.
+# Control center în launcher: setările care nu au tastă proprie, plus Wi-Fi și Bluetooth.
+# Fiecare rând arată și starea curentă.
 # --no-icons evită lookup-ul asincron al iconițelor tematice; glyph-urile sunt
 # randate direct de JetBrainsMono Nerd Font.
 set -euo pipefail
@@ -23,21 +23,15 @@ wifi_state() {
 bt_state() {
   objects org.bluez '.["org.bluez.Device1"] // empty | select(.Connected.data) | .Alias.data'
 }
-audio_state() {
-  wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null |
-    awk '{ if ($3 != "") print "mut"; else printf "%d%%\n", $2 * 100 + 0.5 }'
-}
 
 wifi=$(wifi_state) || true
 bt=$(bt_state) || true
-audio=$(audio_state) || true
 ap_state=$(airplane-mode status 2>/dev/null) || true
 power_state=$(bus get-property "${power[@]}" ActiveProfile | jq -r .data) || true
-sinks=$(audio-output list 2>/dev/null) || true
 usb=$(usb-eject list 2>/dev/null) || true
 
 # câte un rând pentru fiecare serviciu, în ordinea dată
-mapfile -t units < <(systemctl --user is-active gammastep-warm gammastep keep-awake screen-record 2>/dev/null)
+mapfile -t units < <(systemctl --user is-active gammastep-warm gammastep keep-awake 2>/dev/null)
 if [ "${units[0]:-}" = active ]; then
   nl_state="on"
 elif [ "${units[1]:-}" = active ]; then
@@ -46,7 +40,6 @@ else
   nl_state="off"
 fi
 if [ "${units[2]:-}" = active ]; then awake_state="on"; else awake_state="off"; fi
-if [ "${units[3]:-}" = active ]; then record="Oprește înregistrarea"; else record="Înregistrare ecran"; fi
 
 if grep -qx 'do-not-disturb' <<<"$(makoctl mode 2>/dev/null)"; then
   dnd_state="on"
@@ -57,19 +50,12 @@ fi
 items=(
   "󰖩  Wi-Fi (${wifi:-neconectat})"
   "󰂯  Bluetooth (${bt:-neconectat})"
-  "󰕾  Audio (${audio:-necunoscut})"
-)
-# doar când ai între ce alege
-if [ "$(wc -l <<<"$sinks")" -gt 1 ]; then items+=('󰓃  Ieșire audio'); fi
-items+=(
   "󰁹  Profil energie (${power_state:-necunoscut})"
   "󰖔  Night light ($nl_state)"
   "󰅶  Ecran mereu aprins ($awake_state)"
   "󰂛  Nu deranja ($dnd_state)"
   "󰀝  Mod avion (${ap_state:-off})"
   '󰍺  Monitoare externe'
-  "󰑊  $record"
-  '󰍹  Monitor sistem'
 )
 if [ -n "$usb" ]; then items=('󱊞  Scoate stick USB' "${items[@]}"); fi
 
@@ -79,8 +65,6 @@ case "$choice" in
   '󱊞  '*) usb-eject ;;
   '󰖩  '*) toggle popup-wifi kill impala ;;
   '󰂯  '*) toggle popup-bluetooth kill bluetui ;;
-  '󰕾  '*) toggle popup-audio kill pulsemixer ;;
-  '󰓃  '*) audio-output ;;
   '󰁹  '*)
     # doar profilurile pe care le suportă laptopul
     mapfile -t profiles < <(bus get-property "${power[@]}" Profiles | jq -r '.data[].Profile.data')
@@ -124,6 +108,4 @@ case "$choice" in
     ;;
   '󰀝  '*) airplane-mode toggle ;;
   '󰍺  '*) monitors ;;
-  '󰑊  '*) record toggle ;;
-  '󰍹  '*) toggle popup-sysmon kill btop ;;
 esac
