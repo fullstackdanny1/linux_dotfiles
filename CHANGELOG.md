@@ -1,7 +1,7 @@
 # Changelog
 
 - **v3.11.0**:
-  - Control center mai scurt: scoase audio (rămâne pe `Super+a`), ieșirea audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal).
+  - Control center mai scurt: scoase alegerea separată a ieșirii audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal). Audio arată dispozitivul folosit și volumul.
   - Imprimante: intrare în control center (`system-config-printer`); `install.sh` instalează cups și avahi.
   - Sunet: `install.sh` instalează și suportul Bluetooth (lipsea pe Debian), ALSA și firmware-ul Intel SOF, și activează serviciile.
 
