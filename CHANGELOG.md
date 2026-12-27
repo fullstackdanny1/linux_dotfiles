@@ -3,7 +3,7 @@
 - **v3.11.0**:
   - Control center mai scurt: scoase alegerea separată a ieșirii audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal). Audio arată dispozitivul folosit.
   - Wi-Fi, Bluetooth și Audio se deschid doar din control center (fără `Super+w`, `Super+Shift+b`, `Super+a`); `wiremix` în locul lui `pulsemixer`.
-  - Tastele ținute apăsat nu mai repetă comanda (în afară de volum, media și luminozitate); a doua apăsare închide meniul fuzzel deschis.
+  - Tastele ținute apăsat nu mai repetă comanda (în afară de volum, media, luminozitate și redimensionare); a doua apăsare închide meniul fuzzel deschis.
   - Imprimante: intrare în control center (`system-config-printer`); `install.sh` instalează cups și avahi.
   - Sunet: `install.sh` instalează și suportul Bluetooth (lipsea pe Debian), ALSA și firmware-ul Intel SOF, și activează serviciile.
 
