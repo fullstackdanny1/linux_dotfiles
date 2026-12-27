@@ -133,14 +133,6 @@ bindsym $mod+minus scratchpad show
 #: Mută în scratchpad
 bindsym $mod+Shift+minus move scratchpad
 
-# Quick popups
-#: Wi-Fi
-bindsym $mod+w exec toggle popup-wifi kill impala
-#: Bluetooth
-bindsym $mod+Shift+b exec toggle popup-bluetooth kill bluetui
-#: Audio
-bindsym $mod+a exec toggle popup-audio kill pulsemixer
-
 # Clipboard history and notifications
 #: Istoric clipboard
 bindsym $mod+Shift+v exec clipboard pick

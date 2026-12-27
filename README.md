@@ -128,7 +128,6 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+1…9, 0` | workspace 1..10 (tasta 0 = workspace 10) |
 | ``Super+` `` | terminal ascuns (scratchpad) |
 | `Super+-` / `Super+Shift+-` | arată scratchpad / mută în scratchpad |
-| `Super+w` / `Super+Shift+b` / `Super+a` | popup direct Wi-Fi / Bluetooth / Audio |
 | `Super+s` / `Super+Shift+s` / `Super+Ctrl+s` | captură zonă / ecran / fereastră (fișier și clipboard) |
 | `Super+Shift+v` | istoricul clipboard-ului (ultimele 100, ținut doar în RAM) |
 | `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
@@ -143,7 +142,7 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 | Intrare | Ce face |
 |---|---|
 | Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
-| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat, ieșirea audio și volumul; deschide `impala` / `bluetui` / `pulsemixer` |
+| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `wiremix` (`d` alege ieșirea implicită) |
 | Profil energie | doar profilurile suportate de laptop |
 | Night light | auto, pornit, oprit |
 | Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
@@ -161,7 +160,7 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 
 | Alias | Acțiune |
 |---|---|
-| `wifi` / `bt` / `audio` | impala / bluetui / pulsemixer |
+| `wifi` / `bt` / `audio` | impala / bluetui / wiremix |
 | `sysmon` | btop |
 | `ts [dir]` | sesiunea tmux a unui proiect (fără argument: alegi din fzf) |
 | `track [proiect]` | pornește timerul (implicit: numele repo-ului git curent) |

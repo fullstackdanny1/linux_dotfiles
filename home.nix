@@ -31,7 +31,7 @@ in
       # rețea, bluetooth, audio
       impala
       bluetui
-      pulsemixer
+      wiremix
       # media, luminozitate
       playerctl
       brightnessctl

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Control center în launcher: setările care nu au tastă proprie, plus Wi-Fi, Bluetooth și audio.
+# Control center în launcher: setările care nu au tastă proprie.
 # Fiecare rând arată și starea curentă.
 # --no-icons evită lookup-ul asincron al iconițelor tematice; glyph-urile sunt
 # randate direct de JetBrainsMono Nerd Font.
@@ -23,12 +23,9 @@ wifi_state() {
 bt_state() {
   objects org.bluez '.["org.bluez.Device1"] // empty | select(.Connected.data) | .Alias.data'
 }
-audio_state() { # „boxele sau căștile folosite, volum”
-  local name vol
-  name=$(wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null | sed -n 's/.*node\.description = "\(.*\)"$/\1/p')
-  vol=$(wpctl get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null |
-    awk '{ if ($3 != "") print "mut"; else printf "%d%%\n", $2 * 100 + 0.5 }')
-  [ -n "$vol" ] && echo "${name:0:24}${name:+, }$vol"
+audio_state() { # boxele sau căștile folosite
+  wpctl inspect @DEFAULT_AUDIO_SINK@ 2>/dev/null |
+    sed -n 's/.*node\.description = "\(.\{0,24\}\).*"$/\1/p'
 }
 
 wifi=$(wifi_state) || true
@@ -75,7 +72,7 @@ case "$choice" in
   '󱊞  '*) usb-eject ;;
   '󰖩  '*) toggle popup-wifi kill impala ;;
   '󰂯  '*) toggle popup-bluetooth kill bluetui ;;
-  '󰕾  '*) toggle popup-audio kill pulsemixer ;;
+  '󰕾  '*) toggle popup-audio kill wiremix -s compat -v output ;;
   '󰁹  '*)
     # doar profilurile pe care le suportă laptopul
     mapfile -t profiles < <(bus get-property "${power[@]}" Profiles | jq -r '.data[].Profile.data')
