@@ -127,6 +127,11 @@ packages=(
   "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
   "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
   "firefox|firefox-esr/firefox"
+  "cups|cups"
+  "system-config-printer|system-config-printer"
+  "cups-pk-helper|cups-pk-helper"
+  "avahi|avahi-daemon"
+  "nss-mdns|libnss-mdns"
   "podman|podman"
   "distrobox|distrobox"
 )
@@ -290,6 +295,9 @@ configure_services() {
   fi
 
   sudo systemctl enable --now bluetooth || warn "bluetooth nu a putut fi pornit"
+  # Imprimante: cups pornește abia când e nevoie de el; avahi le găsește în rețea.
+  sudo systemctl enable --now cups.socket || warn "cups nu a putut fi pornit"
+  sudo systemctl enable --now avahi-daemon || warn "avahi nu a putut fi pornit"
   local ppd=power-profiles-daemon
   if [ "$distro" = fedora ] && pkg_installed tuned-ppd; then ppd=tuned-ppd; fi
   sudo systemctl enable --now "$ppd" || warn "$ppd nu a putut fi pornit"

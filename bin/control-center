@@ -56,6 +56,7 @@ items=(
   "󰂛  Nu deranja ($dnd_state)"
   "󰀝  Mod avion (${ap_state:-off})"
   '󰍺  Monitoare externe'
+  '󰐪  Imprimante'
 )
 if [ -n "$usb" ]; then items=('󱊞  Scoate stick USB' "${items[@]}"); fi
 
@@ -108,4 +109,11 @@ case "$choice" in
     ;;
   '󰀝  '*) airplane-mode toggle ;;
   '󰍺  '*) monitors ;;
+  '󰐪  '*)
+    if ! command -v system-config-printer >/dev/null; then
+      notify-send -u critical --app-name=printers "Imprimante" "Lipsește system-config-printer: rulează install.sh --only system"
+      exit 1
+    fi
+    exec system-config-printer
+    ;;
 esac

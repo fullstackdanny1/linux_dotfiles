@@ -52,7 +52,7 @@ Ce face, în ordine:
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
    gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire, wireplumber, iwd, bluez,
    power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
-   udisks2, firefox, podman, distrobox.
+   udisks2, cups (imprimante), avahi, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.
 2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
 3. **Fișiere de sistem**: `/etc/greetd/`, `/usr/local/bin/sway-session`, `/usr/local/bin/greeter`
@@ -64,7 +64,7 @@ Ce face, în ordine:
    Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup` (cu dată în nume, dacă există deja unul).
    Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
 6. **Servicii**: iwd (ca backend pentru NetworkManager, dacă există), bluetooth,
-   profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
+   cups și avahi (imprimante), profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
    că trecerea pe iwd poate întrerupe Wi-Fi-ul.
 
 După modificări în fișierele de configurare din `config/sway/`:
@@ -149,6 +149,7 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 | Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
 | Nu deranja, Mod avion | pornit / oprit |
 | Monitoare externe | oglindă, al doilea ecran, separat |
+| Imprimante | adaugi, alegi implicita și vezi coada de tipărire (`system-config-printer`) |
 
 **Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
 
