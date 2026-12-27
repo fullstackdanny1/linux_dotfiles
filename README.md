@@ -144,7 +144,7 @@ Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează 
 |---|---|
 | Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
 | Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `wiremix` (`d` alege ieșirea implicită) |
-| Profil energie | doar profilurile suportate de laptop |
+| Profil energie | doar profilurile suportate (lipsește pe un PC fără profiluri) |
 | Night light | auto, pornit, oprit |
 | Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
 | Nu deranja, Mod avion | pornit / oprit |
