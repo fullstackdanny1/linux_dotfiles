@@ -133,6 +133,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+n` / `Super+Shift+n` | închide notificarea / o readuce pe ultima închisă |
 
 Volum, luminozitate, media și modul avion (`XF86RFKill`) merg și pe lock screen prin tastele dedicate.
+O tastă ținută apăsat rulează comanda o singură dată (`--no-repeat`); doar volumul, media și luminozitatea se repetă. Dacă un meniu fuzzel e deschis, orice tastă de meniu îl închide.
 Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgesture` în `config/sway/config`).
 
 Modul avion (`bin/airplane-mode`, intrare și în meniul de control) blochează Wi-Fi și Bluetooth prin rfkill. Starea e citită din rfkill, deci bara, meniul și tasta fizică arată mereu același lucru.
