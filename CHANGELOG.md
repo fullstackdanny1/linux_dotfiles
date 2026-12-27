@@ -3,6 +3,7 @@
 - **v3.11.0**:
   - Control center mai scurt: scoase audio (rămâne pe `Super+a`), ieșirea audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal).
   - Imprimante: intrare în control center (`system-config-printer`); `install.sh` instalează cups și avahi.
+  - Sunet: `install.sh` instalează și suportul Bluetooth (lipsea pe Debian), ALSA și firmware-ul Intel SOF, și activează serviciile.
 
 - **v3.10.0**:
   - Control center: scoaterea stick-urilor USB, ecran mereu aprins, ieșirea audio, înregistrarea ecranului; Wi-Fi, Bluetooth și Audio își arată starea.

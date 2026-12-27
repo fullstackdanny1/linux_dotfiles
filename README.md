@@ -50,7 +50,7 @@ Opțiuni: `--distro fedora|debian`, `--only system` (pachete, Nix, fișiere de s
 Ce face, în ordine:
 
 1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
-   gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire, wireplumber, iwd, bluez,
+   gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire și wireplumber (sunet, inclusiv Bluetooth), iwd, bluez,
    power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
    udisks2, cups (imprimante), avahi, firefox, podman, distrobox.
    Ce nu se poate instala e listat la final.

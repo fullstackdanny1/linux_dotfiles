@@ -112,9 +112,14 @@ packages=(
   "gtkgreet|gtkgreet"
   "tuigreet|tuigreet"
   "jetbrains-mono-fonts|fonts-jetbrains-mono"
-  "pipewire|pipewire"
+  # audio; pe Debian, pipewire-audio aduce și Bluetooth, ALSA și înlocuiește pulseaudio
+  "pipewire|pipewire-audio"
   "wireplumber|wireplumber"
   "pipewire-pulseaudio|pipewire-pulse"
+  "pipewire-alsa|pipewire-alsa"
+  "alsa-ucm|alsa-ucm-conf"
+  "alsa-sof-firmware|firmware-sof-signed" # placa de sunet a multor laptopuri Intel
+  "rtkit|rtkit"
   "iwd|iwd"
   "bluez|bluez"
   "tuned-ppd/power-profiles-daemon|power-profiles-daemon"
@@ -293,6 +298,10 @@ configure_services() {
     [ -f /etc/iwd/main.conf ] || printf '[General]\nEnableNetworkConfiguration=true\n' | sudo tee /etc/iwd/main.conf >/dev/null
     sudo systemctl enable --now iwd
   fi
+
+  # Sunetul pornește la login, pentru orice user.
+  sudo systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service ||
+    warn "serviciile audio nu au putut fi activate"
 
   sudo systemctl enable --now bluetooth || warn "bluetooth nu a putut fi pornit"
   # Imprimante: cups pornește abia când e nevoie de el; avahi le găsește în rețea.
