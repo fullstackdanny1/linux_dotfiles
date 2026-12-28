@@ -53,8 +53,8 @@ client.unfocused        #665c54 #1d2021 #928374 #665c54 #665c54
 client.urgent           #fb4934 #fb4934 #ebdbb2 #fb4934 #fb4934
 
 # Assigns
-assign [app_id="^rmpc$"] workspace number 10
-for_window [app_id="^rmpc$"] focus
+assign [app_id="^ncmpcpp$"] workspace number 10
+for_window [app_id="^ncmpcpp$"] focus
 
 # Lid switch
 bindswitch --reload --locked lid:on output eDP-1 disable
@@ -84,8 +84,8 @@ bindsym --no-repeat $mod+c exec $menu control-center
 bindsym --no-repeat $mod+p exec $menu power-menu
 #: Cheatsheet (lista aceasta)
 bindsym --no-repeat $mod+slash exec $menu cheatsheet
-#: Muzică (rmpc, workspace 10)
-bindsym --no-repeat $mod+m exec toggle rmpc focus rmpc
+#: Muzică (ncmpcpp, workspace 10)
+bindsym --no-repeat $mod+m exec toggle ncmpcpp focus ncmpcpp
 #: Time tracking (pornește / oprește)
 bindsym --no-repeat $mod+t exec $menu timer pick
 #: Blochează ecranul

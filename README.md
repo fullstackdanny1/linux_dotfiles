@@ -1,13 +1,12 @@
 # n4r77 setup
 
-Un setup Sway minimal și rapid: Nix aduce pachetele, iar configurile sunt fișiere simple. Sway și gtklock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
+Un setup Sway minimal și rapid pe Debian 13: pachetele vin din Debian, iar configurile sunt fișiere simple. Sway și gtklock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
 ## Structură
 
 ```
-flake.nix         homeConfigurations.n4r77 (pachete, fonturi, servicii de bază)
-home.nix          pachetele utilizatorului și serviciile home-manager (mpd, syncthing)
-install.sh        pachete de sistem, Nix, /etc, servicii, legare configuri
+install.sh        pachete, legare configuri, /etc, servicii
+applications/     yazi și Helix, deschise în foot
 bin/              scripturi bash independente (verificate cu shellcheck)
 config/
   sway/           configurația sway (input, keybinds, reguli, culori, bară, gaps)
@@ -23,14 +22,15 @@ config/
   helix/          config.toml și themes/dotfiles.toml
   starship.toml   prompt shell pe două rânduri cu glife inline
   mimeapps.list   aplicațiile implicite
+  mpd/            mpd.conf (muzica din ~/Music)
   systemd/user/   sway-session.target și serviciile de fundal (mako, swayidle, gammastep …)
   btop/           btop.conf și themes/dotfiles.theme
-  gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema adw-gtk3-dark, accent verde, iconițe Papirus-Dark, cursor Bibata)
+  gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema Adwaita-dark, culori Gruvbox în aplicațiile libadwaita, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, variabile sesiune)
 system/
   greeter         ecranul de login: gtkgreet, cu tuigreet ca rezervă
-  sway-session    pornește sway cu mediul Nix și ~/.local/bin în PATH
+  sway-session    pornește sway cu ~/.local/bin în PATH
 etc/
   greetd/         config.toml, sway.conf și gtkgreet.css (ecranul de login)
 wallpapers/       wallpaper.png
@@ -38,43 +38,48 @@ wallpapers/       wallpaper.png
 
 ## Instalare
 
+1. Instalează **Debian 13** din imaginea netinst (amd64):
+   - lasă **parola de root goală**, ca userul tău să primească `sudo`;
+   - la alegerea programelor lasă bifat doar „standard system utilities”, fără mediu desktop.
+2. Loghează-te în consolă și rulează:
+
 ```sh
-git clone <repo> ~/linux_dotfiles && cd ~/linux_dotfiles
-# userul e setat în flake.nix (user.name / user.home)
-./install.sh                    # întreabă distribuția (o sugerează pe cea detectată)
-./install.sh --distro fedora    # sau direct
+sudo apt install git
+git clone https://github.com/fullstackdanny1/linux_dotfiles ~/linux_dotfiles
+cd ~/linux_dotfiles
+./install.sh
+sudo reboot
 ```
 
-Opțiuni: `--distro fedora|debian`, `--only system` (pachete, Nix, fișiere de sistem și servicii), `--only files` (doar fișierele de sistem: greetd, greeter, sway-session, UPower), `--only user` (pachete Nix și legare configuri) sau `--only configs` / `--configs` (doar actualizare symlink-uri pentru configuri și scripturi).
+3. După repornire, reconectează Wi-Fi-ul din `Super+c`: parola din instaler nu se păstrează.
 
-Ce face, în ordine:
+Scriptul se poate rula din nou oricând. Ce face, în ordine:
 
-1. **Pachete din sistem**, doar cele care lipsesc: git, curl, xz, sway,
-   gtklock, swaylock, greetd, gtkgreet, tuigreet, pipewire și wireplumber (sunet, inclusiv Bluetooth), iwd, bluez,
-   power-profiles-daemon (tuned-ppd pe Fedora), lxqt-policykit, portals (wlr, gtk),
-   udisks2, cups (imprimante), avahi, firefox, podman, distrobox.
-   Ce nu se poate instala e listat la final.
-2. **Nix**, dacă lipsește (installer-ul oficial, single-user).
-3. **Fișiere de sistem**: `/etc/greetd/`, `/usr/local/bin/sway-session`, `/usr/local/bin/greeter`
-   și pragurile de baterie din `/etc/UPower/UPower.conf` (backup `*.orig`).
-4. **Pachetele din Nix**: `home-manager switch --flake .#n4r77` și driverele
-   GPU pentru aplicațiile din Nix (`non-nixos-gpu-setup`).
-5. **Legarea configurilor**: se creează symlink-uri din `config/` către `~/.config/`,
-   din `bin/` către `~/.local/bin/`, iar wallpaper-ul este linkat în `~/.config/wallpaper.png`.
-   Configurile existente (de ex. un `btop.conf` generat de btop) se salvează ca `*.backup` (cu dată în nume, dacă există deja unul).
-   Baza de date Timewarrior (`~/Sync/timewarrior/`) o creează `timer` la prima rulare.
-6. **Servicii**: iwd (ca backend pentru NetworkManager, dacă există), bluetooth,
-   cups și avahi (imprimante), profilurile de energie, UPower, greetd ca display manager. Sunt la final pentru
-   că trecerea pe iwd poate întrerupe Wi-Fi-ul.
+1. **Pachetele din Debian** (lista `packages` din `install.sh`).
+2. **Programele care nu sunt în Debian**: `yazi`, `impala`, `bluetui` și fontul JetBrainsMono Nerd Font se descarcă
+   gata făcute, iar `i3status-rust` (bara) se compilează. Versiunile sunt fixate și verificate cu sha256.
+3. **Configurile**: symlink-uri din `config/` către `~/.config/`, din `bin/` către `~/.local/bin/` și din
+   `applications/` către `~/.local/share/applications/`. Un fișier deja existent se salvează ca `*.backup`.
+4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/{sway-session,greeter}` și pragurile de baterie din
+   `/etc/UPower/UPower.conf` (originalele rămân ca `*.orig`).
+5. **Serviciile**: NetworkManager cu iwd, sunet, bluetooth, imprimante, mpd, syncthing și greetd ca ecran de login.
+   Dacă instalerul Debian a pus rețeaua în `/etc/network/interfaces`, o preia NetworkManager.
+
+Doar o parte: `./install.sh --configs` (symlink-uri) sau `./install.sh --files` (fișiere de sistem).
+
+## Actualizare
+
+`sudo apt update && sudo apt upgrade` actualizează aproape tot. Cele patru programe din afara Debian se actualizează
+din `install.sh`: schimbă versiunea și suma, apoi rulează scriptul. `yazi` deschide fișiere descărcate, deci merită
+ținut mai la zi.
 
 După modificări în fișierele de configurare din `config/sway/`:
 - Pentru Sway: `Super+Shift+r` (reload instantaneu, fișierele fiind symlink-uri live).
 - Pentru alte aplicații (foot, tmux etc.): reîncărcare proprie sau restart aplicație.
-- Pentru adăugare/eliminare de pachete în Nix: `home-manager switch --flake .#n4r77`.
 
 ## Aspect
 
-- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling-rs` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
+- Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
 - Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
@@ -109,7 +114,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+c` | control center (vezi „Control center”) |
 | `Super+/` | cheatsheet: lista scurtăturilor |
 | `Super+p` | meniu power |
-| `Super+m` | playerul de muzică (rmpc pe workspace 10) |
+| `Super+m` | playerul de muzică (ncmpcpp pe workspace 10) |
 | `Super+t` | time tracking: alegi proiectul și pornește timerul; cât rulează, prima opțiune îl oprește |
 | `Super+Shift+p` | proiect: sesiune tmux cu Helix (vezi „Workflow de programare”) |
 | `Super+Escape` | lock (gtklock) |
@@ -141,7 +146,7 @@ Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgestur
 | Intrare | Ce face |
 |---|---|
 | Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
-| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `wiremix` (`d` alege ieșirea implicită) |
+| Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `pulsemixer` (Enter pe un dispozitiv: „Set as default”) |
 | Profil energie | doar profilurile suportate (lipsește pe un PC fără profiluri) |
 | Night light | pornit (culori calde seara, după oră) / oprit |
 | Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
@@ -159,7 +164,7 @@ Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgestur
 
 | Alias | Acțiune |
 |---|---|
-| `wifi` / `bt` / `audio` | impala / bluetui / wiremix |
+| `wifi` / `bt` / `audio` | impala / bluetui / pulsemixer |
 | `sysmon` | btop |
 | `ts [dir]` | sesiunea tmux a unui proiect (fără argument: alegi din fzf) |
 | `track [proiect]` | pornește timerul (implicit: numele repo-ului git curent) |
@@ -239,12 +244,12 @@ exportate din container cu `distrobox-export --bin …` (recomandat) sau instala
 
 Definite în `config/mimeapps.list`: directoare în `yazi`, text în Helix, imagini în `imv`,
 video și audio în `mpv`, PDF și link-uri în Firefox. `yazi` și Helix se deschid în foot
-(`xdg.desktopEntries` din `home.nix`).
+(`applications/`).
 
 ## Servicii de fundal
 
 `mako`, `swayidle`, `gammastep`, `polkit-agent`, `battery-warn`, `clipboard`, `udiskie` și
-`autotiling-rs` sunt servicii systemd, pornite la login de `sway-session.target` și repornite
+`autotiling` sunt servicii systemd, pornite la login de `sway-session.target` și repornite
 dacă pică. Stare și jurnal: `systemctl --user status swayidle`, `journalctl --user -u swayidle`.
 
 ## Time tracking
@@ -291,4 +296,4 @@ Restul se editează direct în fișierele de config:
 ## Wallpaper
 
 Imaginea implicită este `wallpapers/wallpaper.png`, linkată la instalare în `~/.config/wallpaper.png`.
-Are 3840x2160, fundal `#282828` (puțin mai deschis decât bara și terminalele, `#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --only files` (login-ul are o copie în `/etc/greetd/`).
+Are 3840x2160, fundal `#282828` (puțin mai deschis decât bara și terminalele, `#1d2021`) și textul estompat la 45%, ca să se vadă discret prin terminal (`alpha` în `foot.ini`). E folosită de `sway`, de ecranul de blocare și de cel de login. Pentru alt wallpaper, înlocuiește fișierul și rulează `./install.sh --files` (login-ul are o copie în `/etc/greetd/`).

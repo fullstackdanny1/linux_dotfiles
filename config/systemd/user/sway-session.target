@@ -8,4 +8,4 @@ After=graphical-session-pre.target
 
 # Programele de fundal. systemd le repornește dacă pică; jurnal: journalctl --user -u <nume>
 Wants=mako.service swayidle.service gammastep.service polkit-agent.service
-Wants=battery-warn.service clipboard.service udiskie.service autotiling-rs.service
+Wants=battery-warn.service clipboard.service udiskie.service autotiling.service

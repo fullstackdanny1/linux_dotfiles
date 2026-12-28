@@ -1,5 +1,11 @@
 # Changelog
 
+- **v4.0.0**: doar Debian 13, fără Nix.
+  - Scoase `flake.nix`, `flake.lock`, `home.nix` și suportul pentru Fedora (ultima versiune cu ele: v3.11.0, commit `d6ca0aa`). O instalare veche nu trebuie actualizată la v4: reinstalează cu Debian.
+  - `install.sh` rescris: o singură listă de pachete; `yazi`, `impala`, `bluetui`, `i3status-rust` și Nerd Font sunt descărcate separat, cu versiuni fixate.
+  - Înlocuite cu variantele din Debian: `wiremix` → `pulsemixer`, `rmpc` → `ncmpcpp`, `autotiling-rs` → `autotiling`, tema `adw-gtk3` → `Adwaita-dark`, `lxqt-policykit` → `mate-polkit`.
+  - `--only files` a devenit `--files`; `--distro` și celelalte variante `--only` nu mai există.
+
 - **v3.11.0**:
   - Control center mai scurt: scoase alegerea separată a ieșirii audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal). Audio arată dispozitivul folosit.
   - Wi-Fi, Bluetooth și Audio se deschid doar din control center (fără `Super+w`, `Super+Shift+b`, `Super+a`); `wiremix` în locul lui `pulsemixer`.

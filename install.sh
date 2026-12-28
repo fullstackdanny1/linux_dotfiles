@@ -1,335 +1,106 @@
 #!/usr/bin/env bash
-# n4r77 setup — instalare.
+# n4r77 setup — instalare pe Debian 13 (trixie).
 #
-#   ./install.sh [--distro fedora|debian] [--only system|files|user|configs] [--configs]
+#   ./install.sh            tot: pachete, configuri, fișiere de sistem, servicii
+#   ./install.sh --configs  doar leagă configurile și scripturile
+#   ./install.sh --files    doar fișierele de sistem (ex. după schimbarea wallpaper-ului)
 #
-# Fără --distro (exceptând --only files, user și configs), scriptul întreabă
-# distribuția (cea detectată e sugestia implicită).
-#
-#   1. utilitarele de sistem care nu vin din Nix (sway, swaylock, greetd,
-#      pipewire, git, …), doar dacă lipsesc
-#   2. Nix, dacă lipsește
-#   3. fișiere de sistem: greetd, sway-session, pragurile UPower
-#   4. pachetele din Nix (home-manager switch)
-#   5. legarea configurilor (symlink-uri)
-#   6. serviciile (la final, pentru că trecerea pe iwd poate întrerupe Wi-Fi-ul)
-#
-# Cu --only files se rulează doar pasul 3 (ex. după schimbarea wallpaper-ului).
-# Cu --only configs (sau --configs) se rulează doar pasul 5 (actualizare symlink-uri).
+# Se poate rula din nou oricând: instalează doar ce lipsește.
 set -euo pipefail
 
 cd "$(dirname "$(readlink -f "$0")")"
 REPO_DIR="$(pwd)"
 
-distro=""
-only=""
-
-usage() {
-  sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
-  exit 1
-}
-
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --distro)
-      [ $# -ge 2 ] || usage
-      distro="$2"
-      shift 2
-      ;;
-    --only)
-      [ $# -ge 2 ] || usage
-      only="$2"
-      shift 2
-      ;;
-    --configs)
-      only="configs"
-      shift
-      ;;
-    -h | --help) usage ;;
-    *) usage ;;
-  esac
-done
-
 say() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m==>\033[0m %s\n' "$*" >&2; }
-
-detect_distro() {
-  local id="" like=""
-  if [ -r /etc/os-release ]; then
-    # shellcheck disable=SC1091
-    id=$(. /etc/os-release && echo "${ID:-}")
-    # shellcheck disable=SC1091
-    like=$(. /etc/os-release && echo "${ID_LIKE:-}")
-  fi
-  case " $id $like " in
-    *" fedora "*) echo fedora ;;
-    *" debian "* | *" ubuntu "*) echo debian ;;
-    *) echo "" ;;
-  esac
-}
-
-choose() {
-  local prompt="$1" default="$2"
-  shift 2
-  local options=("$@") answer
-  echo "$prompt" >&2
-  local i=1
-  for o in "${options[@]}"; do
-    if [ "$o" = "$default" ]; then echo "  $i) $o (implicit)" >&2; else echo "  $i) $o" >&2; fi
-    i=$((i + 1))
-  done
-  read -rp "> " answer
-  if [ -z "$answer" ] && [ -n "$default" ]; then
-    echo "$default"
-  elif [[ "$answer" =~ ^[0-9]+$ ]] && [ "$answer" -ge 1 ] && [ "$answer" -le ${#options[@]} ]; then
-    echo "${options[$((answer - 1))]}"
-  else
-    echo "$answer"
-  fi
-}
-
-case "$only" in "" | system | files | user | configs) ;; *) usage ;; esac
-
-if [ -z "$only" ] || [ "$only" = system ]; then
-  [ -n "$distro" ] || distro=$(choose "Distribuția:" "$(detect_distro)" fedora debian)
-  case "$distro" in fedora | debian) ;; *) warn "distribuție necunoscută: $distro"; usage ;; esac
-fi
+die() { printf '\033[1;31m==>\033[0m %s\n' "$*" >&2; exit 1; }
 
 # ------------------------------------------------------------------ pachete
 
-# Pachetele din managerul distribuției. Fiecare intrare: nume pe fedora|debian;
-# „a/b” = încearcă a, apoi b.
 packages=(
-  "git|git"
-  "curl|curl"
-  "xz|xz-utils"
-  "sway|sway"
-  "gtklock|gtklock"
-  "swaylock|swaylock"
-  "swayidle|swayidle"
-  "swaybg|swaybg"
-  "greetd|greetd"
-  "gtkgreet|gtkgreet"
-  "tuigreet|tuigreet"
-  "jetbrains-mono-fonts|fonts-jetbrains-mono"
-  # audio; pe Debian, pipewire-audio aduce și Bluetooth, ALSA și înlocuiește pulseaudio
-  "pipewire|pipewire-audio"
-  "wireplumber|wireplumber"
-  "pipewire-pulseaudio|pipewire-pulse"
-  "pipewire-alsa|pipewire-alsa"
-  "alsa-ucm|alsa-ucm-conf"
-  "alsa-sof-firmware|firmware-sof-signed" # placa de sunet a multor laptopuri Intel
-  "rtkit|rtkit"
-  "iwd|iwd"
-  "bluez|bluez"
-  "tuned-ppd/power-profiles-daemon|power-profiles-daemon"
-  "upower|upower"
-  "udisks2|udisks2"
-  "glib2|libglib2.0-bin"
-  "gsettings-desktop-schemas|gsettings-desktop-schemas"
-  "lxqt-policykit|lxqt-policykit"
-  "xdg-desktop-portal-wlr|xdg-desktop-portal-wlr"
-  "xdg-desktop-portal-gtk|xdg-desktop-portal-gtk"
-  "firefox|firefox-esr/firefox"
-  "cups|cups"
-  "system-config-printer|system-config-printer"
-  "cups-pk-helper|cups-pk-helper"
-  "avahi|avahi-daemon"
-  "nss-mdns|libnss-mdns"
-  "podman|podman"
-  "distrobox|distrobox"
+  # desktop
+  sway xwayland swaybg swayidle swaylock gtklock greetd gtkgreet tuigreet foot fuzzel mako-notifier
+  gammastep autotiling wl-mirror xdg-desktop-portal-wlr xdg-desktop-portal-gtk mate-polkit
+  libglib2.0-bin gsettings-desktop-schemas libnotify-bin
+  # sunet (pipewire-audio aduce și Bluetooth) și muzică
+  pipewire-audio pipewire-alsa rtkit alsa-ucm-conf firmware-sof-signed
+  pulsemixer playerctl brightnessctl mpd mpdris2 ncmpcpp
+  # rețea, energie, stick-uri, imprimante
+  network-manager iwd bluez upower power-profiles-daemon udisks2 udiskie
+  cups system-config-printer cups-pk-helper avahi-daemon libnss-mdns
+  # terminal
+  git curl xz-utils jq hx tmux fzf lazygit btop starship timewarrior grim slurp
+  wl-clipboard cliphist syncthing podman distrobox
+  # aplicații, fonturi, teme
+  firefox-esr imv mpv xdg-utils papirus-icon-theme bibata-cursor-theme
+  fonts-inter fonts-noto-color-emoji
 )
 
-field() {
-  local line="$1" n="$2"
-  cut -d'|' -f"$n" <<<"$line"
+# Cele câteva programe care nu sunt în Debian. Ca să actualizezi unul, schimbă versiunea
+# și suma sha256 (o afișează eroarea), apoi rulează din nou scriptul.
+yazi=26.9.1 yazi_sum=77d9d41441eaa8f17a555ccd3961ea128321dceac5fc06cf53db131aa60fde8a
+impala=0.9.0 impala_sum=8dd39cec5137277717821c48d04cfd49d95b1393c8ff342bd77e538d87684acd
+bluetui=0.8.3 bluetui_sum=45df073c86b6e09fe5cb605532aa05e05632ff820ab48489001c5e758ec021a4
+i3status=0.34.0 i3status_sum=6787174f749f15e9e177a7730f6abeae05de2b156922f6d02e512b31f35d1d17 # versiunile mai noi cer un Rust mai nou decât cel din Debian 13
+nerdfont=3.4.0 nerdfont_sum=ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db060caf8c1582
+
+# fetch <url> <sha256> <fișier>
+fetch() {
+  curl -fsSL --retry 3 -o "$3" "$1" || die "nu am putut descărca $1"
+  echo "$2  $3" | sha256sum --check --quiet || die "suma nu corespunde: $1 are $(sha256sum "$3" | cut -d' ' -f1)"
 }
 
-distro_index() {
-  case "$distro" in fedora) echo 1 ;; debian) echo 2 ;; esac
-}
-
-pkg_installed() {
-  case "$distro" in
-    fedora) rpm -q "$1" >/dev/null 2>&1 ;;
-    debian) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep "install ok installed" >/dev/null ;;
-  esac
-}
-
-pkg_install() {
-  case "$distro" in
-    fedora) sudo dnf install -y "$@" ;;
-    debian) sudo apt-get install -y "$@" ;;
-  esac
-}
-
-pkg_refresh() {
-  case "$distro" in
-    debian) sudo apt-get update ;;
-    fedora) : ;;
-  esac
-}
-
-missing_pkgs=()
-
-any_installed() {
-  local alt
-  for alt in ${1//\// }; do pkg_installed "$alt" && return 0; done
-  return 1
-}
-
-install_alternatives() {
-  local alt
-  for alt in ${1//\// }; do pkg_install "$alt" && return 0; done
-  return 1
-}
+# has <program> <versiune>
+has() { "$1" --version 2>/dev/null | grep -wF "$2" >/dev/null; }
 
 install_packages() {
-  local idx line name
-  idx=$(distro_index)
-  say "Pachete din sistem ($distro)"
-  local todo=()
-  for line in "${packages[@]}"; do
-    name=$(field "$line" "$idx")
-    any_installed "$name" || todo+=("$name")
-  done
-  if [ ${#todo[@]} -eq 0 ]; then
-    echo "  toate sunt deja instalate"
-    return
-  fi
-  echo "  de instalat: ${todo[*]}"
-  pkg_refresh
-  # întâi toate odată (prima variantă din fiecare); dacă eșuează, pe rând,
-  # cu alternativele, ca să vedem exact ce lipsește
-  local first=()
-  for name in "${todo[@]}"; do first+=("${name%%/*}"); done
-  if ! pkg_install "${first[@]}"; then
-    for name in "${todo[@]}"; do
-      any_installed "$name" || install_alternatives "$name" || missing_pkgs+=("$name")
-    done
-  fi
+  say "Pachete din Debian"
+  sudo apt-get update
+  sudo apt-get install -y "${packages[@]}"
 }
 
-# ------------------------------------------------------------------ nix
+install_extras() {
+  say "Programe care nu sunt în Debian"
+  local bin="$HOME/.local/bin" data="$HOME/.local/share" gh=https://github.com
+  export PATH="$bin:$PATH"
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir -p "$bin" "$data/fonts"
 
-nix_cmd() { nix --extra-experimental-features 'nix-command flakes' "$@"; }
-
-load_nix() {
-  local f
-  for f in /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh "$HOME/.nix-profile/etc/profile.d/nix.sh"; do
-    # shellcheck disable=SC1090
-    if [ -f "$f" ]; then . "$f"; return; fi
-  done
-}
-
-install_nix() {
-  load_nix
-  if command -v nix >/dev/null; then
-    say "Nix e deja instalat ($(nix --version))"
-    return
+  if ! has yazi "$yazi"; then
+    echo "  yazi $yazi"
+    fetch "$gh/sxyazi/yazi/releases/download/v$yazi/yazi-x86_64-unknown-linux-musl.deb" "$yazi_sum" "$tmp/yazi.deb"
+    chmod 755 "$tmp" # apt citește fișierul cu alt user
+    sudo apt-get install -y "$tmp/yazi.deb"
   fi
-  say "Instalez Nix (single-user)"
-  sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --no-daemon --yes
-  load_nix
-  command -v nix >/dev/null || {
-    warn "nix nu e în PATH după instalare; deschide un shell nou și rulează din nou"
-    exit 1
-  }
-}
-
-# ------------------------------------------------------------------ fișiere de sistem
-
-greeter_user() {
-  for u in greeter greetd _greetd; do
-    if id "$u" >/dev/null 2>&1; then
-      echo "$u"
-      return
-    fi
-  done
-  echo greeter
-}
-
-install_system_files() {
-  say "Fișiere de sistem (greetd, greeter, sway-session, UPower)"
-  sudo install -Dm755 system/sway-session /usr/local/bin/sway-session
-  sudo install -Dm755 system/greeter /usr/local/bin/greeter
-  echo "  /usr/local/bin/sway-session, /usr/local/bin/greeter"
-
-  if [ -e /etc/greetd/config.toml ] && [ ! -e /etc/greetd/config.toml.orig ]; then
-    sudo cp -a /etc/greetd/config.toml /etc/greetd/config.toml.orig
+  if ! has impala "$impala"; then
+    echo "  impala $impala"
+    fetch "$gh/pythops/impala/releases/download/v$impala/impala-x86_64-unknown-linux-musl" "$impala_sum" "$tmp/impala"
+    install -m755 "$tmp/impala" "$bin/impala"
   fi
-  sudo install -Dm644 etc/greetd/config.toml /etc/greetd/config.toml
-  sudo sed -i "s/@GREETER_USER@/$(greeter_user)/" /etc/greetd/config.toml
-  sudo install -m644 etc/greetd/sway.conf etc/greetd/gtkgreet.css wallpapers/wallpaper.png /etc/greetd/
-  echo "  /etc/greetd: config.toml, sway.conf, gtkgreet.css, wallpaper.png"
-
-  # La 6% UPower așteaptă 20 s, apoi oprește laptopul (renunță dacă pui încărcătorul).
-  # Edităm fișierul principal: UPower.conf.d e citit abia de la versiunea 1.91.
-  local conf=/etc/UPower/UPower.conf
-  if [ -f "$conf" ]; then
-    [ -e "$conf.orig" ] || sudo cp -a "$conf" "$conf.orig"
-    sudo sed -i -E \
-      -e 's/^UsePercentageForPolicy=.*/UsePercentageForPolicy=true/' \
-      -e 's/^PercentageLow=.*/PercentageLow=29/' \
-      -e 's/^PercentageCritical=.*/PercentageCritical=14/' \
-      -e 's/^PercentageAction=.*/PercentageAction=6/' \
-      -e 's/^CriticalPowerAction=.*/CriticalPowerAction=PowerOff/' "$conf"
-    echo "  $conf"
-  else
-    warn "$conf lipsește; oprirea la baterie critică rămâne pe valorile implicite"
+  if ! has bluetui "$bluetui"; then
+    echo "  bluetui $bluetui"
+    fetch "$gh/pythops/bluetui/releases/download/v$bluetui/bluetui-x86_64-linux-musl" "$bluetui_sum" "$tmp/bluetui"
+    install -m755 "$tmp/bluetui" "$bin/bluetui"
+  fi
+  if ! has i3status-rs "$i3status"; then
+    echo "  i3status-rust $i3status (se compilează, durează câteva minute)"
+    fetch "$gh/greshake/i3status-rust/archive/refs/tags/v$i3status.tar.gz" "$i3status_sum" "$tmp/i3.tar.gz"
+    sudo apt-get install -y --no-install-recommends cargo pkg-config libssl-dev libsensors-dev
+    mkdir "$tmp/i3"
+    tar -xzf "$tmp/i3.tar.gz" -C "$tmp/i3" --strip-components=1
+    (cd "$tmp/i3" && CARGO_HOME="$tmp/cargo" cargo install --quiet --path . --locked --no-default-features --root "$HOME/.local")
+    mkdir -p "$data/i3status-rust"
+    cp -R "$tmp/i3/files/." "$data/i3status-rust/"
+  fi
+  if [ ! -e "$data/fonts/JetBrainsMonoNerdFont-Regular.ttf" ]; then
+    echo "  JetBrainsMono Nerd Font $nerdfont"
+    fetch "$gh/ryanoasis/nerd-fonts/releases/download/v$nerdfont/JetBrainsMono.tar.xz" "$nerdfont_sum" "$tmp/font.tar.xz"
+    tar -xJf "$tmp/font.tar.xz" -C "$data/fonts" JetBrainsMonoNerdFont-{Regular,Bold,Italic,BoldItalic}.ttf
+    fc-cache "$data/fonts"
   fi
 }
 
-configure_services() {
-  say "Servicii"
-
-  # Wi-Fi prin iwd (impala vorbește cu iwd). Dacă există NetworkManager, îl
-  # punem să folosească iwd ca backend; altfel iwd își face singur DHCP.
-  if systemctl is-enabled --quiet NetworkManager 2>/dev/null; then
-    sudo mkdir -p /etc/NetworkManager/conf.d
-    printf '[device]\nwifi.backend=iwd\n' | sudo tee /etc/NetworkManager/conf.d/wifi-backend-iwd.conf >/dev/null
-    sudo systemctl disable --now wpa_supplicant 2>/dev/null || true
-    sudo systemctl enable iwd
-    sudo systemctl restart NetworkManager || true
-  else
-    sudo mkdir -p /etc/iwd
-    [ -f /etc/iwd/main.conf ] || printf '[General]\nEnableNetworkConfiguration=true\n' | sudo tee /etc/iwd/main.conf >/dev/null
-    sudo systemctl enable --now iwd
-  fi
-
-  # Sunetul pornește la login, pentru orice user.
-  sudo systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service ||
-    warn "serviciile audio nu au putut fi activate"
-
-  sudo systemctl enable --now bluetooth || warn "bluetooth nu a putut fi pornit"
-  # Imprimante: cups pornește abia când e nevoie de el; avahi le găsește în rețea.
-  sudo systemctl enable --now cups.socket || warn "cups nu a putut fi pornit"
-  sudo systemctl enable --now avahi-daemon || warn "avahi nu a putut fi pornit"
-  local ppd=power-profiles-daemon
-  if [ "$distro" = fedora ] && pkg_installed tuned-ppd; then ppd=tuned-ppd; fi
-  sudo systemctl enable --now "$ppd" || warn "$ppd nu a putut fi pornit"
-  sudo systemctl restart upower || warn "upower nu a putut fi repornit"
-
-  # greetd devine display manager-ul (înlocuiește gdm/sddm/lightdm).
-  sudo systemctl enable --force greetd
-  sudo systemctl set-default graphical.target
-}
-
-# ------------------------------------------------------------------ home-manager & configuri
-
-switch_home() {
-  say "Pachete din Nix (.#n4r77)"
-  nix_cmd run ".#default" -- switch --flake ".#n4r77"
-
-  # Aplicațiile din Nix care folosesc OpenGL/Vulkan au nevoie de driverele GPU
-  # expuse în /run/opengl-driver pe distribuții non-NixOS.
-  local setup
-  setup=$(readlink -f "$HOME/.nix-profile/bin/non-nixos-gpu-setup" 2>/dev/null || true)
-  if [ -n "$setup" ] && [ -x "$setup" ]; then
-    say "Drivere GPU pentru aplicațiile din Nix"
-    sudo "$setup"
-  fi
-}
+# ------------------------------------------------------------------ configuri
 
 # Un .backup deja existent (de obicei originalul) nu se suprascrie.
 backup() {
@@ -338,113 +109,103 @@ backup() {
   mv "$1" "$to"
 }
 
+# link <fișier din repo> <destinație>: un fișier real deja existent se salvează ca .backup
+link() {
+  mkdir -p "$(dirname "$2")"
+  if [ -e "$2" ] && [ ! -L "$2" ]; then backup "$2"; fi
+  ln -sfn "$1" "$2"
+}
+
 link_configs() {
-  say "Legare configuri (symlink-uri live către $REPO_DIR)"
-  mkdir -p "$HOME/.config" "$HOME/.local/bin"
+  say "Legare configuri (symlink-uri către $REPO_DIR)"
+  local file
+  mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share/applications"
 
-  # Scripturi în ~/.local/bin
-  for script in "$REPO_DIR"/bin/*; do
-    [ -f "$script" ] || continue
-    ln -sf "$script" "$HOME/.local/bin/$(basename "$script")"
-  done
+  # Legăturile către fișiere care nu mai există în repo
+  find "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share/applications" -maxdepth 4 \
+    -type l -xtype l -lname "$REPO_DIR/*" -delete
 
-  # Curăță symlink-urile vechi/rupte din ~/.local/bin care țintesc acest repo
-  for link in "$HOME/.local/bin"/*; do
-    [ -L "$link" ] || continue
-    if [ ! -e "$link" ]; then
-      case "$(readlink "$link" 2>/dev/null || true)" in
-        "$REPO_DIR"/bin/*) rm -f "$link" ;;
-      esac
-    fi
-  done
-
-  # Instalările vechi au legat directoare întregi (ex. ~/.config/sway sau
-  # ~/.config/btop/themes) către repo. Le scoatem: altfel `ln -sf` de mai jos ar
-  # scrie prin ele, chiar peste fișierele din repo.
-  find "$HOME/.config" -maxdepth 3 -type l -xtype d -lname "$REPO_DIR/config/*" -delete 2>/dev/null || true
-
-  # Legăturile către configuri care nu mai există în repo
-  find "$HOME/.config" -maxdepth 4 -type l -xtype l -lname "$REPO_DIR/config/*" -delete 2>/dev/null || true
-
-  # Fiecare fișier din config/ (în afară de bash/) devine symlink în ~/.config,
-  # păstrând structura de directoare. Un fișier real deja existent se salvează ca .backup.
-  local file rel dest
+  for file in bin/*; do link "$REPO_DIR/$file" "$HOME/.local/$file"; done
+  for file in applications/*; do link "$REPO_DIR/$file" "$HOME/.local/share/$file"; done
   while IFS= read -r -d '' file; do
-    rel="${file#"$REPO_DIR"/config/}"
-    dest="$HOME/.config/$rel"
-    mkdir -p "$(dirname "$dest")"
-    if [ -e "$dest" ] && [ ! -L "$dest" ]; then backup "$dest"; fi
-    ln -sfn "$file" "$dest"
-  done < <(find "$REPO_DIR/config" -path "$REPO_DIR/config/bash" -prune -o ! -type d -print0)
+    link "$REPO_DIR/$file" "$HOME/.$file"
+  done < <(find config -path config/bash -prune -o ! -type d -print0)
+  link "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
 
-  # Wallpaper
-  ln -sfn "$REPO_DIR/wallpapers/wallpaper.png" "$HOME/.config/wallpaper.png"
+  if ! grep -qF "$REPO_DIR/config/bash/dotfiles.sh" "$HOME/.bashrc" 2>/dev/null; then
+    printf '\n# n4r77 dotfiles\n. "%s"\n' "$REPO_DIR/config/bash/dotfiles.sh" >>"$HOME/.bashrc"
+  fi
+
+  mkdir -p "$HOME/Music" "$HOME/.local/share/mpd/playlists"
 
   # nici mako, nici systemd nu își recitesc singure configul
   makoctl reload 2>/dev/null || true
   systemctl --user daemon-reload 2>/dev/null || true
-
-  # Bash integrat
-  mkdir -p "$HOME/.bashrc.d"
-  ln -sfn "$REPO_DIR/config/bash/dotfiles.sh" "$HOME/.bashrc.d/dotfiles.sh"
-  if [ -L "$HOME/.bashrc" ] && [ ! -e "$HOME/.bashrc" ]; then
-    rm -f "$HOME/.bashrc"
-  fi
-  if [ ! -e "$HOME/.bashrc" ]; then
-    if [ -f /etc/skel/.bashrc ]; then
-      cp /etc/skel/.bashrc "$HOME/.bashrc"
-    else
-      printf '[ -f /etc/bashrc ] && . /etc/bashrc\n' > "$HOME/.bashrc"
-    fi
-  fi
-  if ! grep -qE 'bashrc\.d(/dotfiles\.sh|/\*)' "$HOME/.bashrc"; then
-    printf '\n# n4r77 dotfiles\n[ -f ~/.bashrc.d/dotfiles.sh ] && . ~/.bashrc.d/dotfiles.sh\n' >> "$HOME/.bashrc"
-  fi
 }
 
-# ------------------------------------------------------------------ rezumat
+# ------------------------------------------------------------------ sistem
 
-summary() {
-  echo
-  if [ "$only" = configs ]; then
-    say "Gata: configuri actualizate"
-    echo "  Sway: Super+Shift+r. Programele pornite la login (mako, swayidle etc.) cer relogare."
-    return
+install_system_files() {
+  say "Fișiere de sistem (login, UPower)"
+  local file
+  sudo install -m755 system/sway-session system/greeter /usr/local/bin/
+
+  # originalele se păstrează o singură dată, ca *.orig
+  for file in /etc/greetd/config.toml /etc/UPower/UPower.conf; do
+    [ -e "$file.orig" ] || sudo cp -a "$file" "$file.orig"
+  done
+  sudo install -m644 etc/greetd/* wallpapers/wallpaper.png /etc/greetd/
+
+  # La 6% UPower așteaptă 20 s, apoi oprește laptopul (renunță dacă pui încărcătorul).
+  sudo sed -i -E \
+    -e 's/^UsePercentageForPolicy=.*/UsePercentageForPolicy=true/' \
+    -e 's/^PercentageLow=.*/PercentageLow=29/' \
+    -e 's/^PercentageCritical=.*/PercentageCritical=14/' \
+    -e 's/^PercentageAction=.*/PercentageAction=6/' \
+    -e 's/^CriticalPowerAction=.*/CriticalPowerAction=PowerOff/' /etc/UPower/UPower.conf
+}
+
+configure_services() {
+  say "Servicii"
+  # Wi-Fi: NetworkManager, cu iwd dedesubt (impala vorbește cu iwd). Se aplică la repornire,
+  # ca instalarea să nu rămână fără rețea.
+  printf '[device]\nwifi.backend=iwd\n' | sudo tee /etc/NetworkManager/conf.d/wifi-backend-iwd.conf >/dev/null
+  # Instalerul Debian lasă rețeaua în /etc/network/interfaces, iar NetworkManager ignoră
+  # plăcile trecute acolo.
+  if grep -qE '^\s*iface\s+' <(grep -vE '^\s*iface\s+lo\s' /etc/network/interfaces 2>/dev/null); then
+    [ -e /etc/network/interfaces.orig ] || sudo cp -a /etc/network/interfaces /etc/network/interfaces.orig
+    printf 'auto lo\niface lo inet loopback\n' | sudo tee /etc/network/interfaces >/dev/null
   fi
-  say "Gata: n4r77${distro:+ ($distro)}"
-  if [ ${#missing_pkgs[@]} -gt 0 ]; then
-    warn "Nu s-au putut instala din $distro: ${missing_pkgs[*]}"
-    warn "Instalează-le manual, apoi rulează din nou scriptul."
-  fi
-  echo
-  echo "  Containerul de dev (o singură dată):  distrobox create -n dev -i <imagine>"
-  echo "  Apoi repornește sau deloghează-te ca să intri prin greetd."
+  sudo systemctl disable wpa_supplicant 2>/dev/null || true
+
+  # mpd rulează ca user, nu ca serviciu de sistem
+  sudo systemctl disable mpd.service mpd.socket
+  sudo systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service \
+    mpd.service mpDris2.service syncthing.service
+  sudo systemctl --global disable foot-server.service foot-server.socket # nefolosit; strică ordinea de pornire
+  sudo systemctl enable NetworkManager iwd bluetooth cups.socket avahi-daemon power-profiles-daemon
+
+  # greetd devine ecranul de login
+  sudo systemctl enable --force greetd
+  sudo systemctl set-default graphical.target
 }
 
 # ------------------------------------------------------------------
 
-if [ "$only" = configs ]; then
-  link_configs
-  summary
-  exit 0
-fi
+case "${1:-}" in
+  "") ;;
+  --configs) link_configs; say "Gata. Sway: Super+Shift+r"; exit ;;
+  --files) install_system_files; exit ;;
+  *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
 
-if [ "$only" = files ]; then
-  install_system_files
-  say "Gata: fișiere de sistem actualizate"
-  exit 0
-fi
+[ "$(id -u)" -ne 0 ] || die "rulează scriptul ca user obișnuit, nu ca root"
+grep -q '^VERSION_CODENAME=trixie' /etc/os-release || die "scriptul e făcut pentru Debian 13 (trixie)"
+sudo -v || die "userul nu are drept de sudo: ca root, rulează «adduser $USER sudo», apoi reloghează-te"
 
-if [ "$only" != user ]; then
-  install_packages
-  install_nix
-  install_system_files
-else
-  install_nix
-fi
-if [ "$only" != system ]; then
-  switch_home
-  link_configs
-fi
-if [ "$only" != user ]; then configure_services; fi
-summary
+install_packages
+install_extras
+link_configs
+install_system_files
+configure_services
+say "Gata. Repornește, apoi reconectează Wi-Fi-ul din Super+c."

@@ -12,7 +12,7 @@ systemctl --user restart sway-session.target
 if command -v gsettings >/dev/null; then
   set_ui() { gsettings set org.gnome.desktop.interface "$1" "$2"; }
   set_ui color-scheme prefer-dark
-  set_ui gtk-theme adw-gtk3-dark
+  set_ui gtk-theme Adwaita-dark
   set_ui icon-theme Papirus-Dark
   set_ui cursor-theme Bibata-Modern-Classic
   set_ui cursor-size 24

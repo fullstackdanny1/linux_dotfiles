@@ -43,7 +43,7 @@ case "$choice" in
   '󱊞  '*) usb-eject ;;
   '󰖩  '*) toggle popup-wifi kill impala ;;
   '󰂯  '*) toggle popup-bluetooth kill bluetui ;;
-  '󰕾  '*) toggle popup-audio kill wiremix -s compat -v output ;;
+  '󰕾  '*) toggle popup-audio kill pulsemixer ;;
   '󰁹  '*)
     # doar profilurile pe care le suportă laptopul
     mapfile -t profiles < <(bus get-property "${power[@]}" Profiles | jq -r '.data[].Profile.data')

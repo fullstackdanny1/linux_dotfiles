@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Yazi
+GenericName=Manager de fișiere
+Icon=system-file-manager
+Exec=foot yazi %f
+Categories=System;FileManager;
+MimeType=inode/directory;
