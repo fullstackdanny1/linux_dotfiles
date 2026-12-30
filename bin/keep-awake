@@ -13,7 +13,7 @@ toggle() {
   # Pornirea unuia îl oprește pe celălalt (Conflicts= în keep-awake.service).
   systemctl --user start "$unit" || true
   sleep 0.3
-  pkill -SIGRTMIN+4 i3status-rs || true
+  pkill -RTMIN+4 waybar || true
   if ! systemctl --user is-active --quiet "$unit"; then
     notify-send -u critical --app-name=keep-awake "$unit nu a pornit" \
       "$(journalctl --user -u "$unit" -n 3 -o cat)"

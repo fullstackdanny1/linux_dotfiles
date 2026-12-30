@@ -1,0 +1,30 @@
+/* Gruvbox dark hard */
+* {
+  font: 11pt "JetBrainsMono Nerd Font";
+  border: none;
+  border-radius: 0;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+window#waybar { background: #1d2021; color: #bdae93; }
+tooltip { background: #1d2021; border: 1px solid #504945; }
+tooltip label { padding: 4px 8px; color: #ebdbb2; }
+
+#workspaces button { padding: 0 6px; color: #928374; }
+#workspaces button.visible { color: #ebdbb2; }
+#workspaces button.focused { color: #689d6a; }
+#workspaces button.urgent { background: #fb4934; color: #ebdbb2; }
+#workspaces button:hover { background: none; box-shadow: none; text-shadow: none; }
+#mode { padding: 0 6px; background: #fabd2f; color: #1d2021; }
+
+#custom-timer, #custom-awake, #custom-dnd, #language, #network, #battery { padding: 0 8px; }
+#network { color: #83a598; }
+#battery { color: #689d6a; }
+#battery.warning { color: #fabd2f; }
+#battery.critical { color: #fb4934; }
+#battery.charging { color: #689d6a; }
+/* 7px = marginea ferestrelor, unde se termină ora */
+#clock { padding: 0 7px 0 8px; }

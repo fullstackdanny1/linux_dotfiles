@@ -1,6 +1,6 @@
 # n4r77 setup
 
-Un setup Sway minimal și rapid pe Debian 13: pachetele vin din Debian, iar configurile sunt fișiere simple. Sway și gtklock (fără variantele cu efecte), swaybar + i3status-rust și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
+Un setup Sway minimal și rapid pe Debian 13: pachetele vin din Debian, iar configurile sunt fișiere simple. Sway și gtklock (fără variantele cu efecte), Waybar și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
 ## Structură
 
@@ -9,8 +9,8 @@ install.sh        pachete, legare configuri, /etc, servicii
 share/            fișiere pentru ~/.local/share: yazi și Helix deschise în foot, pornirea lui mako
 bin/              scripturi bash independente (verificate cu shellcheck)
 config/
-  sway/           configurația sway (input, keybinds, reguli, culori, bară, gaps)
-  i3status-rust/  config-top.toml (blocurile din bara swaybar)
+  sway/           configurația sway (input, keybinds, reguli, culori, gaps)
+  waybar/         config.jsonc (ce arată bara) și style.css (culori)
   foot/           foot.ini (terminal, culori, osc52)
   fuzzel/         fuzzel.ini (launcher aplicații)
   mako/           config (daemon notificări)
@@ -60,7 +60,7 @@ Scriptul se poate rula din nou oricând. Ce face, în ordine:
 1. **Pachetele din Debian** (lista `packages` din `install.sh`), inclusiv firmware pentru Wi-Fi, Bluetooth și sunet
    și drivere de imprimantă.
 2. **Programele care nu sunt în Debian**: `yazi`, `impala`, `bluetui` și fontul JetBrainsMono Nerd Font se descarcă
-   gata făcute, iar `i3status-rust` (bara) se compilează. Versiunile sunt fixate și verificate cu sha256.
+   gata făcute. Versiunile sunt fixate și verificate cu sha256.
 3. **Configurile**: symlink-uri din `config/` către `~/.config/`, din `bin/` către `~/.local/bin/` și din
    `share/` către `~/.local/share/`. Un fișier deja existent se salvează ca `*.backup`.
 4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/{sway-session,greeter}` și pragurile de baterie din
@@ -84,7 +84,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
-- Bara (swaybar + i3status-rust): sus, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), Wi-Fi (iconiță după semnal), layout-ul tastaturii (US/RO), bateria (colorată dinamic), ora & data.
+- Bara (Waybar): sus, doar informații, fără click-uri, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), layout-ul tastaturii (US/RO), conexiunea (cablu sau Wi-Fi, după semnal), bateria (colorată după nivel; timpul rămas la hover), ora & data.
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
@@ -92,8 +92,8 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 Există o singură temă configurată implicit (**Gruvbox dark hard**), iar paleta de culori este scrisă direct în fișierele de configurare. Dacă dorești să o personalizezi, culorile sunt definite în:
 
-- `config/sway/config` (borduri ferestre, culori swaybar)
-- `config/i3status-rust/config-top.toml` (iconițele din bară și treptele bateriei)
+- `config/sway/config` (borduri ferestre, culori)
+- `config/waybar/style.css` și `config.jsonc` (culorile și iconițele din bară)
 - `config/foot/foot.ini` (culorile terminalului și transparența)
 - `config/fuzzel/fuzzel.ini` (paleta meniului de lansare)
 - `config/mako/config` (notificări)

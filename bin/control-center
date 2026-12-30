@@ -53,7 +53,7 @@ case "$choice" in
     ;;
   '󰖔  '*) if active gammastep; then systemctl --user stop gammastep; else systemctl --user start gammastep; fi ;;
   '󰅶  '*) keep-awake toggle ;;
-  '󰂛  '*) makoctl mode -t do-not-disturb >/dev/null; pkill -SIGRTMIN+1 i3status-rs ;;
+  '󰂛  '*) makoctl mode -t do-not-disturb >/dev/null; pkill -RTMIN+1 waybar ;;
   '󰍺  '*) monitors ;;
   '󰐪  '*) exec system-config-printer ;;
 esac

@@ -2,12 +2,13 @@
 
 - **v4.0.0**: doar Debian 13, fără Nix.
   - Scoase `flake.nix`, `flake.lock`, `home.nix` și suportul pentru Fedora (ultima versiune cu ele: v3.11.0, commit `d6ca0aa`). O instalare veche nu trebuie actualizată la v4: reinstalează cu Debian.
-  - `install.sh` rescris: o singură listă de pachete; `yazi`, `impala`, `bluetui`, `i3status-rust` și Nerd Font sunt descărcate separat, cu versiuni fixate.
+  - `install.sh` rescris: o singură listă de pachete; `yazi`, `impala`, `bluetui` și Nerd Font sunt descărcate separat, cu versiuni fixate.
   - Înlocuite cu variantele din Debian: `wiremix` → `pulsemixer`, `rmpc` → `ncmpcpp`, `autotiling-rs` → `autotiling`, tema `adw-gtk3` → `Adwaita-dark`, `lxqt-policykit` → `mate-polkit`.
   - Rețea fără NetworkManager: întrerupea reconectarea la Wi-Fi făcută de `iwd`. Acum `iwd` (Wi-Fi), `systemd-networkd` (cablu, cu prioritate) și `systemd-resolved` (DNS).
   - `install.sh` instalează și firmware (Wi-Fi, Bluetooth, sunet, video), drivere de imprimantă și Xwayland.
   - `cups-browsed` oprit: după o repornire strica tipărirea. CUPS găsește singur imprimantele din rețea.
   - `mako` nu mai pornește de două ori; greetd folosește tty7.
+  - Bara: Waybar (din Debian) în locul `i3status-rust`, care trebuia compilat. Doar informații, fără click-uri; arată și conexiunea prin cablu. Timpul rămas al bateriei apare la hover (scos `bin/battery-status`).
   - `--only files` a devenit `--files`; `--distro` și celelalte variante `--only` nu mai există.
 
 - **v3.11.0**:

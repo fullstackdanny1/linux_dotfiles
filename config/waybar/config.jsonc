@@ -1,0 +1,65 @@
+// Doar informații, fără click-uri: meniurile se deschid din taste (Super+c, Super+t).
+{
+  "position": "top",
+  "height": 30,
+  "spacing": 0,
+  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "network", "battery", "clock"],
+
+  "sway/workspaces": { "disable-scroll": true },
+
+  // Vizibile doar când sunt pornite. „signal” e trimis de bin/timer, keep-awake și control-center,
+  // ca bara să se schimbe imediat.
+  "custom/timer": {
+    "exec": "timer status",
+    "interval": 30,
+    "signal": 3,
+    "format": "<span color='#689d6a'>󰔛</span>  {}",
+    "tooltip": false
+  },
+  "custom/awake": {
+    "exec": "keep-awake status",
+    "interval": 30,
+    "signal": 4,
+    "format": "<span color='#fabd2f'>󰅶</span>",
+    "tooltip": false
+  },
+  "custom/dnd": {
+    "exec": "makoctl mode | grep -x do-not-disturb || true",
+    "interval": "once",
+    "signal": 1,
+    "format": "<span color='#fb4934'>󰂛</span>",
+    "tooltip": false
+  },
+
+  "sway/language": {
+    "format": "<span text_transform='uppercase'>{short}</span>",
+    "tooltip": false
+  },
+
+  // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal), gri când nu e niciuna
+  "network": {
+    "interval": 5,
+    "format-ethernet": "󰈀",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format-linked": "<span color='#928374'>󰤭</span>",
+    "format-disconnected": "<span color='#928374'>󰤭</span>",
+    "tooltip": false
+  },
+
+  // Dispare pe PC. Timpul rămas apare când ții mouse-ul deasupra. Avertizări: battery-warn
+  "battery": {
+    "interval": 10,
+    "states": { "warning": 29, "critical": 14 },
+    "format": "{icon} <span color='#bdae93'>{capacity}%</span>",
+    "format-charging": "󰂄 <span color='#bdae93'>{capacity}%</span>",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+  },
+
+  "clock": {
+    "interval": 5,
+    "format": "{:%a, %d %b  <span color='#ebdbb2'><b>%H:%M</b></span>}",
+    "tooltip": false
+  }
+}

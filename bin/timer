@@ -15,7 +15,7 @@ mkdir -p "$TIMEWARRIORDB/data"
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/timer-paused"
 
-refresh_bar() { pkill -SIGRTMIN+3 i3status-rs 2>/dev/null || true; }
+refresh_bar() { pkill -RTMIN+3 waybar 2>/dev/null || true; }
 
 active() { [ "$(timew get dom.active 2>/dev/null)" = 1 ]; }
 

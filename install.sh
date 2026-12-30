@@ -22,7 +22,7 @@ packages=(
   firmware-sof-signed firmware-intel-sound firmware-cirrus firmware-misc-nonfree
   firmware-amd-graphics firmware-intel-graphics amd64-microcode intel-microcode
   # desktop
-  sway xwayland swaybg swayidle swaylock gtklock greetd gtkgreet tuigreet foot fuzzel mako-notifier
+  sway waybar xwayland swaybg swayidle swaylock gtklock greetd gtkgreet tuigreet foot fuzzel mako-notifier
   gammastep autotiling wl-mirror xdg-desktop-portal-wlr xdg-desktop-portal-gtk mate-polkit
   libglib2.0-bin gsettings-desktop-schemas libnotify-bin
   # sunet (pipewire-audio aduce și Bluetooth) și muzică
@@ -44,7 +44,6 @@ packages=(
 yazi=26.9.1 yazi_sum=77d9d41441eaa8f17a555ccd3961ea128321dceac5fc06cf53db131aa60fde8a
 impala=0.9.0 impala_sum=8dd39cec5137277717821c48d04cfd49d95b1393c8ff342bd77e538d87684acd
 bluetui=0.8.3 bluetui_sum=45df073c86b6e09fe5cb605532aa05e05632ff820ab48489001c5e758ec021a4
-i3status=0.34.0 i3status_sum=6787174f749f15e9e177a7730f6abeae05de2b156922f6d02e512b31f35d1d17 # versiunile mai noi cer un Rust mai nou decât cel din Debian 13
 nerdfont=3.4.0 nerdfont_sum=ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db060caf8c1582
 
 # fetch <url> <sha256> <fișier>
@@ -85,16 +84,6 @@ install_extras() {
     echo "  bluetui $bluetui"
     fetch "$gh/pythops/bluetui/releases/download/v$bluetui/bluetui-x86_64-linux-musl" "$bluetui_sum" "$tmp/bluetui"
     install -m755 "$tmp/bluetui" "$bin/bluetui"
-  fi
-  if ! has i3status-rs "$i3status"; then
-    echo "  i3status-rust $i3status (se compilează, durează câteva minute)"
-    fetch "$gh/greshake/i3status-rust/archive/refs/tags/v$i3status.tar.gz" "$i3status_sum" "$tmp/i3.tar.gz"
-    sudo apt-get install -y --no-install-recommends cargo pkg-config libssl-dev libsensors-dev
-    mkdir "$tmp/i3"
-    tar -xzf "$tmp/i3.tar.gz" -C "$tmp/i3" --strip-components=1
-    (cd "$tmp/i3" && CARGO_HOME="$tmp/cargo" cargo install --quiet --path . --locked --no-default-features --root "$HOME/.local")
-    mkdir -p "$data/i3status-rust"
-    cp -R "$tmp/i3/files/." "$data/i3status-rust/"
   fi
   if [ ! -e "$data/fonts/JetBrainsMonoNerdFont-Regular.ttf" ]; then
     echo "  JetBrainsMono Nerd Font $nerdfont"
