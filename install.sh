@@ -22,7 +22,7 @@ packages=(
   firmware-sof-signed firmware-intel-sound firmware-cirrus firmware-misc-nonfree
   firmware-amd-graphics firmware-intel-graphics amd64-microcode intel-microcode
   # desktop
-  sway waybar xwayland swaybg swayidle swaylock gtklock greetd gtkgreet tuigreet foot fuzzel mako-notifier
+  sway waybar xwayland swaybg swayidle swaylock gtklock greetd tuigreet foot fuzzel mako-notifier
   gammastep autotiling wl-mirror xdg-desktop-portal-wlr xdg-desktop-portal-gtk mate-polkit
   libglib2.0-bin gsettings-desktop-schemas libnotify-bin
   # sunet (pipewire-audio aduce și Bluetooth) și muzică
@@ -143,13 +143,13 @@ link_configs() {
 install_system_files() {
   say "Fișiere de sistem (login, UPower)"
   local file
-  sudo install -m755 system/sway-session system/greeter /usr/local/bin/
+  sudo install -m755 system/sway-session /usr/local/bin/
 
   # originalele se păstrează o singură dată, ca *.orig
   for file in /etc/greetd/config.toml /etc/UPower/UPower.conf; do
     [ -e "$file.orig" ] || sudo cp -a "$file" "$file.orig"
   done
-  sudo install -m644 etc/greetd/* wallpapers/wallpaper.png /etc/greetd/
+  sudo install -m644 etc/greetd/config.toml /etc/greetd/
 
   # La 6% UPower așteaptă 20 s, apoi oprește laptopul (renunță dacă pui încărcătorul).
   sudo sed -i -E \

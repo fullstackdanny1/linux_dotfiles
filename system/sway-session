@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pornește sway cu ~/.local/bin (scripturile din bin/) în PATH. Folosit de greeter (greetd).
+# Pornește sway cu ~/.local/bin (scripturile din bin/) în PATH. Folosit de ecranul de login (greetd).
 # shellcheck disable=SC1091
 
 [ -f /etc/profile ] && . /etc/profile

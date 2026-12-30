@@ -29,10 +29,9 @@ config/
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, variabile sesiune)
 system/
-  greeter         ecranul de login: gtkgreet, cu tuigreet ca rezervă
   sway-session    pornește sway cu ~/.local/bin în PATH
 etc/
-  greetd/         config.toml, sway.conf și gtkgreet.css (ecranul de login)
+  greetd/         config.toml (ecranul de login: tuigreet și culorile lui)
   iwd/, systemd/  rețeaua: Wi-Fi, cablu și DNS
 wallpapers/       wallpaper.png
 ```
@@ -63,7 +62,7 @@ Scriptul se poate rula din nou oricând. Ce face, în ordine:
    gata făcute. Versiunile sunt fixate și verificate cu sha256.
 3. **Configurile**: symlink-uri din `config/` către `~/.config/`, din `bin/` către `~/.local/bin/` și din
    `share/` către `~/.local/share/`. Un fișier deja existent se salvează ca `*.backup`.
-4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/{sway-session,greeter}` și pragurile de baterie din
+4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/sway-session` și pragurile de baterie din
    `/etc/UPower/UPower.conf` (originalele rămân ca `*.orig`).
 5. **Serviciile**: iwd (Wi-Fi), systemd-networkd (cablu), sunet, bluetooth, imprimante, mpd, syncthing și greetd ca ecran de login.
    Dacă instalerul Debian a pus rețeaua în `/etc/network/interfaces`, o preiau acestea două.
@@ -103,7 +102,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/starship.toml` (promptul shell)
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
 - `config/gtk-3.0/gtk.css`, folosit și de GTK 4 prin symlink (culoarea de accent GTK)
-- `etc/greetd/gtkgreet.css` (ecranul de login) și `system/greeter` (tema tuigreet, rezerva)
+- `etc/greetd/config.toml` (ecranul de login)
 
 ## Taste
 
