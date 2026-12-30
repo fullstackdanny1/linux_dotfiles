@@ -8,7 +8,7 @@
   - `install.sh` instalează și firmware (Wi-Fi, Bluetooth, sunet, video), drivere de imprimantă și Xwayland.
   - `cups-browsed` oprit: după o repornire strica tipărirea. CUPS găsește singur imprimantele din rețea.
   - `mako` nu mai pornește de două ori; greetd folosește tty7.
-  - Bara: Waybar (din Debian) în locul `i3status-rust`, care trebuia compilat. Doar informații, fără click-uri; arată și conexiunea prin cablu. Timpul rămas al bateriei apare la hover (scos `bin/battery-status`).
+  - Bara: Waybar (din Debian) în locul `i3status-rust`, care trebuia compilat. Doar informații, fără click-uri; arată și conexiunea prin cablu, iar data și ora sunt în mijloc. Timpul rămas al bateriei apare la hover (scos `bin/battery-status`).
   - `--only files` a devenit `--files`; `--distro` și celelalte variante `--only` nu mai există.
 
 - **v3.11.0**:

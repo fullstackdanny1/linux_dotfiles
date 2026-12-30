@@ -84,7 +84,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
-- Bara (Waybar): sus, doar informații, fără click-uri, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), layout-ul tastaturii (US/RO), conexiunea (cablu sau Wi-Fi, după semnal), bateria (colorată după nivel; timpul rămas la hover), ora & data.
+- Bara (Waybar): sus, doar informații, fără click-uri, fundal `#1d2021`, workspaces afișate ca numere (1 … 10). În mijloc: data și ora. În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), layout-ul tastaturii (US/RO), conexiunea (cablu sau Wi-Fi, după semnal), bateria (colorată după nivel; timpul rămas la hover).
 - Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 

@@ -4,7 +4,8 @@
   "height": 30,
   "spacing": 0,
   "modules-left": ["sway/workspaces", "sway/mode"],
-  "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "network", "battery", "clock"],
+  "modules-center": ["clock"],
+  "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "network", "battery"],
 
   "sway/workspaces": { "disable-scroll": true },
 
