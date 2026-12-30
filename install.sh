@@ -17,16 +17,20 @@ die() { printf '\033[1;31m==>\033[0m %s\n' "$*" >&2; exit 1; }
 # ------------------------------------------------------------------ pachete
 
 packages=(
+  # firmware pentru orice laptop: Wi-Fi, Bluetooth, sunet, placă video, procesor
+  firmware-iwlwifi firmware-realtek firmware-mediatek firmware-atheros firmware-brcm80211
+  firmware-sof-signed firmware-intel-sound firmware-cirrus firmware-misc-nonfree
+  firmware-amd-graphics firmware-intel-graphics amd64-microcode intel-microcode
   # desktop
   sway xwayland swaybg swayidle swaylock gtklock greetd gtkgreet tuigreet foot fuzzel mako-notifier
   gammastep autotiling wl-mirror xdg-desktop-portal-wlr xdg-desktop-portal-gtk mate-polkit
   libglib2.0-bin gsettings-desktop-schemas libnotify-bin
   # sunet (pipewire-audio aduce și Bluetooth) și muzică
-  pipewire-audio pipewire-alsa rtkit alsa-ucm-conf firmware-sof-signed
+  pipewire-audio pipewire-alsa rtkit alsa-ucm-conf
   pulsemixer playerctl brightnessctl mpd mpdris2 ncmpcpp
   # rețea, energie, stick-uri, imprimante
-  network-manager iwd bluez upower power-profiles-daemon udisks2 udiskie
-  cups system-config-printer cups-pk-helper avahi-daemon libnss-mdns
+  iwd bluez upower power-profiles-daemon udisks2 udiskie
+  cups system-config-printer cups-pk-helper avahi-daemon libnss-mdns printer-driver-all
   # terminal
   git curl xz-utils jq hx tmux fzf lazygit btop starship timewarrior grim slurp
   wl-clipboard cliphist syncthing podman distrobox
@@ -119,14 +123,16 @@ link() {
 link_configs() {
   say "Legare configuri (symlink-uri către $REPO_DIR)"
   local file
-  mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share/applications"
+  mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share"
 
   # Legăturile către fișiere care nu mai există în repo
-  find "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share/applications" -maxdepth 4 \
-    -type l -xtype l -lname "$REPO_DIR/*" -delete
+  find "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share/"{applications,dbus-1} -maxdepth 4 \
+    -type l -xtype l -lname "$REPO_DIR/*" -delete 2>/dev/null || true
 
   for file in bin/*; do link "$REPO_DIR/$file" "$HOME/.local/$file"; done
-  for file in applications/*; do link "$REPO_DIR/$file" "$HOME/.local/share/$file"; done
+  while IFS= read -r -d '' file; do
+    link "$REPO_DIR/$file" "$HOME/.local/$file"
+  done < <(find share -type f -print0)
   while IFS= read -r -d '' file; do
     link "$REPO_DIR/$file" "$HOME/.$file"
   done < <(find config -path config/bash -prune -o ! -type d -print0)
@@ -167,11 +173,13 @@ install_system_files() {
 
 configure_services() {
   say "Servicii"
-  # Wi-Fi: NetworkManager, cu iwd dedesubt (impala vorbește cu iwd). Se aplică la repornire,
-  # ca instalarea să nu rămână fără rețea.
-  printf '[device]\nwifi.backend=iwd\n' | sudo tee /etc/NetworkManager/conf.d/wifi-backend-iwd.conf >/dev/null
-  # Instalerul Debian lasă rețeaua în /etc/network/interfaces, iar NetworkManager ignoră
-  # plăcile trecute acolo.
+  # Rețea: iwd pentru Wi-Fi (prin impala), systemd-networkd pentru cablu. Se aplică la repornire.
+  # systemd-resolved se instalează abia aici: poate opri DNS-ul până la repornire.
+  sudo install -Dm644 etc/iwd/main.conf /etc/iwd/main.conf
+  sudo install -Dm644 etc/systemd/network/20-wired.network /etc/systemd/network/20-wired.network
+  sudo install -Dm644 etc/systemd/resolved.conf.d/avahi.conf /etc/systemd/resolved.conf.d/avahi.conf
+  sudo apt-get install -y systemd-resolved
+  # Instalerul Debian lasă rețeaua în /etc/network/interfaces, unde s-ar bate cu cele două.
   if grep -qE '^\s*iface\s+' <(grep -vE '^\s*iface\s+lo\s' /etc/network/interfaces 2>/dev/null); then
     [ -e /etc/network/interfaces.orig ] || sudo cp -a /etc/network/interfaces /etc/network/interfaces.orig
     printf 'auto lo\niface lo inet loopback\n' | sudo tee /etc/network/interfaces >/dev/null
@@ -183,7 +191,14 @@ configure_services() {
   sudo systemctl --global enable pipewire.socket pipewire-pulse.socket wireplumber.service \
     mpd.service mpDris2.service syncthing.service
   sudo systemctl --global disable foot-server.service foot-server.socket # nefolosit; strică ordinea de pornire
-  sudo systemctl enable NetworkManager iwd bluetooth cups.socket avahi-daemon power-profiles-daemon
+  sudo systemctl enable systemd-networkd systemd-resolved iwd bluetooth cups.socket avahi-daemon power-profiles-daemon
+
+  # cups găsește singur imprimantele din rețea; cups-browsed, după o repornire, le trimite
+  # o calitate de tipărire greșită și lucrările se anulează
+  sudo systemctl disable cups-browsed
+
+  # altfel pornirea așteaptă până la 2 minute după cablu
+  sudo systemctl disable systemd-networkd-wait-online
 
   # greetd devine ecranul de login
   sudo systemctl enable --force greetd

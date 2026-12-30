@@ -1,0 +1,5 @@
+# Fără SystemdService, D-Bus ar porni încă un mako, în paralel cu mako.service.
+[D-BUS Service]
+Name=org.freedesktop.Notifications
+Exec=/usr/bin/mako
+SystemdService=mako.service

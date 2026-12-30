@@ -1,0 +1,14 @@
+# Rețeaua prin cablu. Kind=!* lasă în pace interfețele virtuale (containere, mașini virtuale, VPN).
+[Match]
+Type=ether
+Kind=!*
+
+[Network]
+DHCP=yes
+
+# cu ambele conectate, cablul are prioritate față de Wi-Fi
+[DHCPv4]
+RouteMetric=100
+
+[IPv6AcceptRA]
+RouteMetric=100

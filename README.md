@@ -6,7 +6,7 @@ Un setup Sway minimal și rapid pe Debian 13: pachetele vin din Debian, iar conf
 
 ```
 install.sh        pachete, legare configuri, /etc, servicii
-applications/     yazi și Helix, deschise în foot
+share/            fișiere pentru ~/.local/share: yazi și Helix deschise în foot, pornirea lui mako
 bin/              scripturi bash independente (verificate cu shellcheck)
 config/
   sway/           configurația sway (input, keybinds, reguli, culori, bară, gaps)
@@ -33,6 +33,7 @@ system/
   sway-session    pornește sway cu ~/.local/bin în PATH
 etc/
   greetd/         config.toml, sway.conf și gtkgreet.css (ecranul de login)
+  iwd/, systemd/  rețeaua: Wi-Fi, cablu și DNS
 wallpapers/       wallpaper.png
 ```
 
@@ -51,19 +52,21 @@ cd ~/linux_dotfiles
 sudo reboot
 ```
 
-3. După repornire, reconectează Wi-Fi-ul din `Super+c`: parola din instaler nu se păstrează.
+3. După repornire, reconectează Wi-Fi-ul din `Super+c`: parola din instaler nu se păstrează. O singură dată;
+   apoi se conectează singur. Imprimantele din rețea apar singure.
 
 Scriptul se poate rula din nou oricând. Ce face, în ordine:
 
-1. **Pachetele din Debian** (lista `packages` din `install.sh`).
+1. **Pachetele din Debian** (lista `packages` din `install.sh`), inclusiv firmware pentru Wi-Fi, Bluetooth și sunet
+   și drivere de imprimantă.
 2. **Programele care nu sunt în Debian**: `yazi`, `impala`, `bluetui` și fontul JetBrainsMono Nerd Font se descarcă
    gata făcute, iar `i3status-rust` (bara) se compilează. Versiunile sunt fixate și verificate cu sha256.
 3. **Configurile**: symlink-uri din `config/` către `~/.config/`, din `bin/` către `~/.local/bin/` și din
-   `applications/` către `~/.local/share/applications/`. Un fișier deja existent se salvează ca `*.backup`.
+   `share/` către `~/.local/share/`. Un fișier deja existent se salvează ca `*.backup`.
 4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/{sway-session,greeter}` și pragurile de baterie din
    `/etc/UPower/UPower.conf` (originalele rămân ca `*.orig`).
-5. **Serviciile**: NetworkManager cu iwd, sunet, bluetooth, imprimante, mpd, syncthing și greetd ca ecran de login.
-   Dacă instalerul Debian a pus rețeaua în `/etc/network/interfaces`, o preia NetworkManager.
+5. **Serviciile**: iwd (Wi-Fi), systemd-networkd (cablu), sunet, bluetooth, imprimante, mpd, syncthing și greetd ca ecran de login.
+   Dacă instalerul Debian a pus rețeaua în `/etc/network/interfaces`, o preiau acestea două.
 
 Doar o parte: `./install.sh --configs` (symlink-uri) sau `./install.sh --files` (fișiere de sistem).
 
@@ -244,7 +247,7 @@ exportate din container cu `distrobox-export --bin …` (recomandat) sau instala
 
 Definite în `config/mimeapps.list`: directoare în `yazi`, text în Helix, imagini în `imv`,
 video și audio în `mpv`, PDF și link-uri în Firefox. `yazi` și Helix se deschid în foot
-(`applications/`).
+(`share/applications/`).
 
 ## Servicii de fundal
 
