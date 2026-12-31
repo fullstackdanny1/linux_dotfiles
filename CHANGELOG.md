@@ -12,7 +12,7 @@
   - Meniurile, notificările, scurtăturile și `install.sh` sunt în engleză.
   - Login: direct `tuigreet`, fără `gtkgreet` și sesiunea sway de dinaintea lui; culori Gruvbox și font mai mare în consolă.
   - Bara: Waybar (din Debian) în locul `i3status-rust`, care trebuia compilat. Click doar pe volum și rețea; arată și titlul ferestrei, conexiunea prin cablu, volumul, iar data și ora sunt în mijloc. Timpul rămas al bateriei apare la hover (scos `bin/battery-status`).
-  - Bara: workspace-ul activ are o linie verde deasupra; volumul și rețeaua doar ca iconițe, cu detaliile la hover.
+  - Bara: workspace-ul activ are o linie verde deasupra; volumul și rețeaua doar ca iconițe.
   - Helix din pachetul oficial: cel din Debian nu are evidențierea codului.
   - Temă Gruvbox pentru `yazi`, cu iconițe simple.
   - `--only files` a devenit `--files`; `--distro` și celelalte variante `--only` nu mai există.

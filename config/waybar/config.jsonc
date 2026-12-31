@@ -48,7 +48,7 @@
     "tooltip": false
   },
 
-  // Volumul și numele rețelei apar când ții mouse-ul deasupra; în bară, text doar dacă ceva nu merge.
+  // Volumul în procente apare când ții mouse-ul deasupra.
   // scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
   "pulseaudio": {
     "format": "{icon}",
@@ -59,19 +59,17 @@
     "tooltip-format": "{volume}%  {desc}"
   },
 
-  // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal)
+  // Conexiunea folosită acum: cablu, Wi-Fi (după semnal) sau neconectat. Numele rețelei: click
   "network": {
     "interval": 5,
     "format-ethernet": "󰈀",
     "format-wifi": "{icon}",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
     "on-click": "toggle popup-wifi kill impala",
-    "format-linked": "󰤭 offline",
-    "format-disabled": "󰀝 Wi-Fi off",
-    "format-disconnected": "󰤭 offline",
-    "tooltip-format": "not connected",
-    "tooltip-format-ethernet": "wired",
-    "tooltip-format-wifi": "{essid}"
+    "format-linked": "󰤭",
+    "format-disabled": "󰀝",
+    "format-disconnected": "󰤭",
+    "tooltip": false
   },
 
   // Dispare pe PC. Timpul rămas apare când ții mouse-ul deasupra. Avertizări: battery-warn
