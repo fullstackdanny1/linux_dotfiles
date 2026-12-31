@@ -48,27 +48,30 @@
     "tooltip": false
   },
 
-  // Ieșirea audio folosită acum. scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
+  // Volumul și numele rețelei apar când ții mouse-ul deasupra; în bară, text doar dacă ceva nu merge.
+  // scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 {volume}%",
+    "format": "{icon}",
+    "format-muted": "󰝟",
     "format-icons": { "headphone": "󰋋", "headset": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 0,
     "on-click": "toggle popup-audio kill pulsemixer",
-    "tooltip": false
+    "tooltip-format": "{volume}%  {desc}"
   },
 
   // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal)
   "network": {
     "interval": 5,
-    "format-ethernet": "󰈀 wired",
-    "format-wifi": "{icon} {essid:.16}",
+    "format-ethernet": "󰈀",
+    "format-wifi": "{icon}",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
     "on-click": "toggle popup-wifi kill impala",
     "format-linked": "󰤭 offline",
     "format-disabled": "󰀝 Wi-Fi off",
     "format-disconnected": "󰤭 offline",
-    "tooltip": false
+    "tooltip-format": "not connected",
+    "tooltip-format-ethernet": "wired",
+    "tooltip-format-wifi": "{essid}"
   },
 
   // Dispare pe PC. Timpul rămas apare când ții mouse-ul deasupra. Avertizări: battery-warn

@@ -13,16 +13,19 @@ window#waybar { background: #1d2021; color: #bdae93; }
 tooltip { background: #1d2021; border: 1px solid #504945; }
 tooltip label { padding: 4px 8px; color: #ebdbb2; }
 
-#workspaces button { padding: 0 6px; color: #928374; }
+#workspaces { margin-left: 7px; }
+#workspaces button { margin: 5px 0; padding: 0 7px; color: #928374; }
 #workspaces button.visible { color: #ebdbb2; }
-#workspaces button.focused { color: #689d6a; }
+#workspaces button.focused { background: #689d6a; color: #1d2021; }
 #workspaces button.urgent { background: #fb4934; color: #ebdbb2; }
-#workspaces button:hover { background: none; box-shadow: none; text-shadow: none; }
+#workspaces button:hover { box-shadow: none; text-shadow: none; }
 #mode { padding: 0 6px; background: #fabd2f; color: #1d2021; }
 
 /* 7px = marginea ferestrelor, unde se termină ultima iconiță */
 #window { padding: 0 8px; color: #928374; }
 #custom-timer, #custom-awake, #custom-dnd, #language, #pulseaudio, #network, #battery { padding: 0 7px; }
+/* iconițele fără text sunt cu 3px mai late decât locul lor */
+#pulseaudio, #network.ethernet, #network.wifi { padding-right: 10px; }
 /* doar bateria descărcată iese în evidență */
 #battery.warning:not(.charging) { color: #fabd2f; }
 #battery.critical:not(.charging) { color: #fb4934; }
