@@ -1,0 +1,86 @@
+# Tema yazi: Gruvbox dark hard, colțuri drepte, iconițe simple într-o singură culoare.
+# Ce nu apare aici rămâne ca în tema implicită.
+
+[mgr]
+cwd = { fg = "#689d6a", bold = true }
+border_style = { fg = "#3c3836" }
+
+[tabs]
+active = { fg = "#1d2021", bg = "#689d6a", bold = true }
+inactive = { fg = "#928374", bg = "#3c3836" }
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
+
+[mode]
+normal_main = { fg = "#1d2021", bg = "#689d6a", bold = true }
+normal_alt = { fg = "#ebdbb2", bg = "#3c3836" }
+select_main = { fg = "#1d2021", bg = "#fabd2f", bold = true }
+select_alt = { fg = "#ebdbb2", bg = "#3c3836" }
+unset_main = { fg = "#1d2021", bg = "#fb4934", bold = true }
+unset_alt = { fg = "#ebdbb2", bg = "#3c3836" }
+
+[indicator]
+parent = { bg = "#3c3836" }
+current = { fg = "#1d2021", bg = "#689d6a" }
+preview = { bg = "#3c3836" }
+padding = { open = " ", close = " " } # altfel rândul selectat sare la stânga
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+
+[which]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[confirm]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[spot]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[pick]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[input]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[cmp]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[tasks]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[help]
+border = { fg = "#689d6a" }
+border_set = { as = "plain" }
+
+[notify]
+border_set = { as = "plain" }
+
+# Fără iconițe separate pentru fiecare tip de fișier
+[icon]
+globs = []
+dirs = []
+files = []
+exts = []
+conds = [
+  { if = "orphan", text = "", fg = "#fb4934" },
+  { if = "dir", text = "", fg = "#689d6a" },
+  { if = "link", text = "", fg = "#928374" },
+  { if = "exec", text = "", fg = "#928374" },
+  { if = "!dir", text = "", fg = "#928374" },
+]
+
+[filetype]
+rules = [
+  { url = "*", is = "orphan", fg = "#fb4934" },
+  { url = "*/", fg = "#ebdbb2", bold = true },
+  { url = "*", fg = "#d5c4a1" },
+]

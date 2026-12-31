@@ -25,6 +25,7 @@ config/
   mpd/            mpd.conf (muzica din ~/Music)
   systemd/user/   sway-session.target și serviciile de fundal (mako, swayidle, gammastep …)
   btop/           btop.conf și themes/dotfiles.theme
+  yazi/           theme.toml (culorile managerului de fișiere)
   gtk-3.0/        (gtk-4.0 e symlink) settings.ini + gtk.css (tema Adwaita-dark, culori Gruvbox în aplicațiile libadwaita, iconițe Papirus-Dark, cursor Bibata)
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, variabile sesiune)
@@ -103,6 +104,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/helix/themes/dotfiles.toml` (tema editorului)
 - `config/starship.toml` (promptul shell)
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
+- `config/yazi/theme.toml` (managerul de fișiere)
 - `config/gtk-3.0/gtk.css`, folosit și de GTK 4 prin symlink (culoarea de accent GTK)
 - `system/greeter` (ecranul de login)
 
