@@ -25,49 +25,49 @@
     "exec": "timer status",
     "interval": 30,
     "signal": 3,
-    "format": "<span color='#689d6a'>󰔛</span>  {}",
+    "format": "󰔛  {}",
     "tooltip": false
   },
   "custom/awake": {
     "exec": "keep-awake status",
     "interval": 30,
     "signal": 4,
-    "format": "<span color='#fabd2f'>󰅶</span>",
+    "format": "󰅶",
     "tooltip": false
   },
   "custom/dnd": {
     "exec": "makoctl mode | grep -x do-not-disturb || true",
     "interval": "once",
     "signal": 1,
-    "format": "<span color='#fb4934'>󰂛</span>",
+    "format": "󰂛",
     "tooltip": false
   },
 
   "sway/language": {
-    "format": "<span color='#d65d0e'>󰌌</span> <span text_transform='uppercase'>{short}</span>",
+    "format": "<span text_transform='uppercase'>{short}</span>",
     "tooltip": false
   },
 
   // Ieșirea audio folosită acum. scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
   "pulseaudio": {
-    "format": "<span color='#d3869b'>{icon}</span> {volume}%",
-    "format-muted": "<span color='#928374'>󰝟</span> {volume}%",
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 {volume}%",
     "format-icons": { "headphone": "󰋋", "headset": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 0,
     "on-click": "toggle popup-audio kill pulsemixer",
     "tooltip": false
   },
 
-  // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal), gri când nu e niciuna
+  // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal)
   "network": {
     "interval": 5,
-    "format-ethernet": "󰈀 <span color='#bdae93'>cablu</span>",
-    "format-wifi": "{icon} <span color='#bdae93'>{essid:.16}</span>",
+    "format-ethernet": "󰈀 cablu",
+    "format-wifi": "{icon} {essid:.16}",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
     "on-click": "toggle popup-wifi kill impala",
-    "format-linked": "<span color='#928374'>󰤭 offline</span>",
-    "format-disabled": "<span color='#928374'>󰀝 Wi-Fi oprit</span>",
-    "format-disconnected": "<span color='#928374'>󰤭 offline</span>",
+    "format-linked": "󰤭 offline",
+    "format-disabled": "󰀝 Wi-Fi oprit",
+    "format-disconnected": "󰤭 offline",
     "tooltip": false
   },
 
@@ -75,8 +75,8 @@
   "battery": {
     "interval": 10,
     "states": { "warning": 29, "critical": 14 },
-    "format": "{icon} <span color='#bdae93'>{capacity}%</span>",
-    "format-charging": "󰂄 <span color='#bdae93'>{capacity}%</span>",
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
     "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
   },
 
