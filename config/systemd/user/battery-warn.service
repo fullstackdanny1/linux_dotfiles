@@ -1,5 +1,5 @@
 [Unit]
-Description=Avertizări de baterie
+Description=Battery warnings
 PartOf=sway-session.target
 
 [Service]

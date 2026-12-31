@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Helix
-GenericName=Editor de text
+GenericName=Text Editor
 Icon=accessories-text-editor
 Exec=foot hx %F
 Categories=Utility;TextEditor;

@@ -22,4 +22,4 @@ esac
 
 # Erorile (ex. lock-ul care nu pornește) apar ca notificare, nu se pierd.
 err=$(session "$action" 2>&1) ||
-  notify-send -u critical --app-name=power-menu "Power menu: '$action' a eșuat" "$err"
+  notify-send -u critical --app-name=power-menu "Power menu: '$action' failed" "$err"

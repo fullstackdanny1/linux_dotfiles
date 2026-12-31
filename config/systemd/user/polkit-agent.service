@@ -1,5 +1,5 @@
 [Unit]
-Description=Agent polkit (ferestrele care cer parola)
+Description=Polkit agent (password prompts)
 PartOf=sway-session.target
 
 [Service]

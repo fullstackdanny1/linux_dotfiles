@@ -1,5 +1,5 @@
 [Unit]
-Description=Notificări (mako)
+Description=Notifications (mako)
 PartOf=sway-session.target
 
 [Service]

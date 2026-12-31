@@ -38,7 +38,7 @@ start() {
   local project="${1:-}"
   if [ -z "$project" ]; then
     project=$(git_project) || {
-      echo "timer: nu ești într-un repo git; dă numele proiectului: timer start <proiect>" >&2
+      echo "timer: not in a git repo; give a project name: timer start <project>" >&2
       exit 1
     }
   fi
@@ -53,9 +53,9 @@ case "${1:-status}" in
   continue) rm -f "$state"; timew continue; refresh_bar ;;
   pick)
     stop=""
-    if active; then stop="󰓛  Oprește ($(current_tags) $(elapsed))"; fi
+    if active; then stop="󰓛  Stop ($(current_tags) $(elapsed))"; fi
     project=$({ echo "$stop"; timew export | jq -r '[.[].tags[]?] | unique[]'; } | sed '/^$/d' |
-      fuzzel --dmenu --prompt "proiect " --placeholder "alege sau scrie un proiect nou") || exit 0
+      fuzzel --dmenu --prompt "project " --placeholder "pick a project or type a new one") || exit 0
     if [ -n "$stop" ] && [ "$project" = "$stop" ]; then
       exec "$0" stop
     elif [ -n "$project" ]; then
@@ -64,7 +64,7 @@ case "${1:-status}" in
     ;;
   report)
     timew summary :week :ids
-    if [ -t 0 ]; then read -rsn1 -p "Apasă o tastă pentru a închide…"; fi
+    if [ -t 0 ]; then read -rsn1 -p "Press any key to close…"; fi
     ;;
   pause)
     if active; then
@@ -79,5 +79,5 @@ case "${1:-status}" in
   resumable) [ -f "$state" ] ;;
   last) cat "$state" 2>/dev/null || true ;;
   status) if active; then echo "$(current_tags) $(elapsed)"; fi ;;
-  *) echo "usage: timer {start [proiect]|stop|continue|pick|report|status|pause|resumable|last}" >&2; exit 1 ;;
+  *) echo "usage: timer {start [project]|stop|continue|pick|report|status|pause|resumable|last}" >&2; exit 1 ;;
 esac

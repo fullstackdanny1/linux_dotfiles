@@ -22,7 +22,7 @@ packages=(
   firmware-sof-signed firmware-intel-sound firmware-cirrus firmware-misc-nonfree
   firmware-amd-graphics firmware-intel-graphics amd64-microcode intel-microcode
   # desktop
-  sway waybar xwayland swaybg swayidle swaylock greetd tuigreet foot fuzzel mako-notifier
+  sway waybar xwayland swaybg swayidle swaylock greetd tuigreet kbd console-setup-linux foot fuzzel mako-notifier
   gammastep autotiling wl-mirror xdg-desktop-portal-wlr xdg-desktop-portal-gtk mate-polkit
   libglib2.0-bin gsettings-desktop-schemas libnotify-bin
   # sunet (pipewire-audio aduce și Bluetooth) și muzică
@@ -48,21 +48,21 @@ nerdfont=3.4.0 nerdfont_sum=ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db
 
 # fetch <url> <sha256> <fișier>
 fetch() {
-  curl -fsSL --retry 3 -o "$3" "$1" || die "nu am putut descărca $1"
-  echo "$2  $3" | sha256sum --check --quiet || die "suma nu corespunde: $1 are $(sha256sum "$3" | cut -d' ' -f1)"
+  curl -fsSL --retry 3 -o "$3" "$1" || die "could not download $1"
+  echo "$2  $3" | sha256sum --check --quiet || die "checksum mismatch: $1 has $(sha256sum "$3" | cut -d' ' -f1)"
 }
 
 # has <program> <versiune>
 has() { "$1" --version 2>/dev/null | grep -wF "$2" >/dev/null; }
 
 install_packages() {
-  say "Pachete din Debian"
+  say "Debian packages"
   sudo apt-get update
   sudo apt-get install -y "${packages[@]}"
 }
 
 install_extras() {
-  say "Programe care nu sunt în Debian"
+  say "Programs not in Debian"
   local bin="$HOME/.local/bin" data="$HOME/.local/share" gh=https://github.com
   export PATH="$bin:$PATH"
   tmp=$(mktemp -d)
@@ -110,7 +110,7 @@ link() {
 }
 
 link_configs() {
-  say "Legare configuri (symlink-uri către $REPO_DIR)"
+  say "Linking configs (symlinks to $REPO_DIR)"
   local file
   mkdir -p "$HOME/.config" "$HOME/.local/bin" "$HOME/.local/share"
 
@@ -141,9 +141,9 @@ link_configs() {
 # ------------------------------------------------------------------ sistem
 
 install_system_files() {
-  say "Fișiere de sistem (login, UPower)"
+  say "System files (login, UPower)"
   local file
-  sudo install -m755 system/sway-session /usr/local/bin/
+  sudo install -m755 system/sway-session system/greeter /usr/local/bin/
 
   # originalele se păstrează o singură dată, ca *.orig
   for file in /etc/greetd/config.toml /etc/UPower/UPower.conf; do
@@ -161,7 +161,7 @@ install_system_files() {
 }
 
 configure_services() {
-  say "Servicii"
+  say "Services"
   # Rețea: iwd pentru Wi-Fi (prin impala), systemd-networkd pentru cablu. Se aplică la repornire.
   # systemd-resolved se instalează abia aici: poate opri DNS-ul până la repornire.
   sudo install -Dm644 etc/iwd/main.conf /etc/iwd/main.conf
@@ -198,18 +198,18 @@ configure_services() {
 
 case "${1:-}" in
   "") ;;
-  --configs) link_configs; say "Gata. Sway: Super+Shift+r"; exit ;;
+  --configs) link_configs; say "Done. Sway: Super+Shift+r"; exit ;;
   --files) install_system_files; exit ;;
   *) sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
 
-[ "$(id -u)" -ne 0 ] || die "rulează scriptul ca user obișnuit, nu ca root"
-grep -q '^VERSION_CODENAME=trixie' /etc/os-release || die "scriptul e făcut pentru Debian 13 (trixie)"
-sudo -v || die "userul nu are drept de sudo: ca root, rulează «adduser $USER sudo», apoi reloghează-te"
+[ "$(id -u)" -ne 0 ] || die "run this script as your normal user, not root"
+grep -q '^VERSION_CODENAME=trixie' /etc/os-release || die "this script is made for Debian 13 (trixie)"
+sudo -v || die "your user cannot use sudo: as root, run 'adduser $USER sudo', then log in again"
 
 install_packages
 install_extras
 link_configs
 install_system_files
 configure_services
-say "Gata. Repornește, apoi reconectează Wi-Fi-ul din Super+c."
+say "Done. Reboot, then reconnect Wi-Fi from Super+c."

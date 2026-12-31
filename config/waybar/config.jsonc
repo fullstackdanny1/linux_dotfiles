@@ -61,12 +61,12 @@
   // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal)
   "network": {
     "interval": 5,
-    "format-ethernet": "󰈀 cablu",
+    "format-ethernet": "󰈀 wired",
     "format-wifi": "{icon} {essid:.16}",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
     "on-click": "toggle popup-wifi kill impala",
     "format-linked": "󰤭 offline",
-    "format-disabled": "󰀝 Wi-Fi oprit",
+    "format-disabled": "󰀝 Wi-Fi off",
     "format-disconnected": "󰤭 offline",
     "tooltip": false
   },

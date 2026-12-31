@@ -18,7 +18,7 @@ show_audio() { # <dispozitiv wpctl> <iconiță> <iconiță mut>
   local vol muted
   read -r _ vol muted < <(wpctl get-volume "$1") # „Volume: 0.45 [MUTED]”
   vol=$(awk -v v="$vol" 'BEGIN { printf "%d", v * 100 + 0.5 }')
-  if [ -n "$muted" ]; then show "$3" 0 mut; else show "$2" "$vol"; fi
+  if [ -n "$muted" ]; then show "$3" 0 mute; else show "$2" "$vol"; fi
 }
 
 sink=@DEFAULT_AUDIO_SINK@

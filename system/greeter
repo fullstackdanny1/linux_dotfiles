@@ -1,0 +1,15 @@
+#!/bin/sh
+# Ecranul de login, pornit de greetd: consola primește culorile Gruvbox și un font mai mare,
+# apoi pornește tuigreet.
+
+i=0
+for color in 1d2021 fb4934 689d6a fabd2f 83a598 d3869b 8ec07c bdae93 \
+  928374 fb4934 b8bb26 fabd2f 83a598 d3869b 8ec07c ebdbb2; do
+  printf '\033]P%x%s' "$i" "$color"
+  i=$((i + 1))
+done
+printf '\033[2J'
+setfont Lat15-Terminus32x16 2>/dev/null # lipsește? rămâne fontul implicit
+
+exec tuigreet --time --remember --asterisks --width 50 --greeting n4r77 --cmd sway-session \
+  --theme 'border=darkgray;title=green;greet=white;prompt=gray;input=white;time=gray;action=darkgray;button=gray;container=black;text=white'

@@ -17,13 +17,13 @@ while true; do
     warned=100
   elif [ "$cap" -le 6 ] && [ "$warned" -gt 6 ]; then
     warned=6
-    warn critical battery-caution "Baterie critică" "Sistemul se oprește în câteva secunde. Conectează încărcătorul pentru a anula."
+    warn critical battery-caution "Battery critical" "Shutting down in a few seconds. Plug in the charger to cancel."
   elif [ "$cap" -le 14 ] && [ "$warned" -gt 14 ]; then
     warned=14
-    warn critical battery-caution "Baterie critică" "Conectează urgent încărcătorul."
+    warn critical battery-caution "Battery critical" "Plug in the charger now."
   elif [ "$cap" -le 29 ] && [ "$warned" -gt 29 ]; then
     warned=29
-    warn normal battery-low "Baterie scăzută" "Nivelul bateriei a scăzut sub 30%."
+    warn normal battery-low "Battery low" "The battery is below 30%."
   fi
   sleep "${BATTERY_INTERVAL:-15}"
 done

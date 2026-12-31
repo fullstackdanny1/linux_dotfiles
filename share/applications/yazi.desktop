@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Yazi
-GenericName=Manager de fișiere
+GenericName=File Manager
 Icon=system-file-manager
 Exec=foot yazi %f
 Categories=System;FileManager;

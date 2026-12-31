@@ -9,14 +9,14 @@ on_unlock() {
   timer resumable || return 0
   local action
   action=$(notify-send --app-name=timewarrior --expire-time=60000 \
-    --action=default=Reia "Timer oprit la lock" \
-    "$(timer last) — click pentru reluare" || true)
+    --action=default=Resume "Timer paused by lock" \
+    "$(timer last) — click to resume" || true)
   if [ "$action" = default ]; then timer continue || true; fi
 }
 
 lock() {
   locked && return 0
-  swaylock -f -i "$HOME/.config/wallpaper.png" # se întoarce abia după ce ecranul e blocat
+  swaylock -f # se întoarce abia după ce ecranul e blocat
   timeout 2 timer pause >/dev/null 2>&1 || true
   (
     while locked; do sleep 1; done

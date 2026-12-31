@@ -28,9 +28,10 @@ config/
   xdg-desktop-portal/ sway-portals.conf
   bash/           dotfiles.sh (aliasuri, variabile sesiune)
 system/
+  greeter         ecranul de login: culorile consolei, apoi tuigreet
   sway-session    pornește sway cu ~/.local/bin în PATH
 etc/
-  greetd/         config.toml (ecranul de login: tuigreet și culorile lui)
+  greetd/         config.toml (pornește ecranul de login)
   iwd/, systemd/  rețeaua: Wi-Fi, cablu și DNS
 wallpapers/       wallpaper.png
 ```
@@ -38,6 +39,7 @@ wallpapers/       wallpaper.png
 ## Instalare
 
 1. Instalează **Debian 13** din imaginea netinst (amd64):
+   - alege limba **English**, ca tot sistemul să fie în engleză;
    - lasă **parola de root goală**, ca userul tău să primească `sudo`;
    - la alegerea programelor lasă bifat doar „standard system utilities”, fără mediu desktop.
 2. Loghează-te în consolă și rulează:
@@ -61,7 +63,7 @@ Scriptul se poate rula din nou oricând. Ce face, în ordine:
    gata făcute. Versiunile sunt fixate și verificate cu sha256.
 3. **Configurile**: symlink-uri din `config/` către `~/.config/`, din `bin/` către `~/.local/bin/` și din
    `share/` către `~/.local/share/`. Un fișier deja existent se salvează ca `*.backup`.
-4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/sway-session` și pragurile de baterie din
+4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/{sway-session,greeter}` și pragurile de baterie din
    `/etc/UPower/UPower.conf` (originalele rămân ca `*.orig`).
 5. **Serviciile**: iwd (Wi-Fi), systemd-networkd (cablu), sunet, bluetooth, imprimante, mpd, syncthing și greetd ca ecran de login.
    Dacă instalerul Debian a pus rețeaua în `/etc/network/interfaces`, o preiau acestea două.
@@ -83,7 +85,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
 - Bara (Waybar): sus, fundal `#1d2021`, workspaces afișate ca numere (1–3 mereu, 4–10 doar când sunt folosite) și titlul ferestrei active. În mijloc: data și ora. În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), layout-ul tastaturii (US/RO), volumul (cu altă iconiță pentru căști și pentru mut; click: pulsemixer), conexiunea (cablu sau numele rețelei Wi-Fi; click: impala), bateria (galbenă sub 30%, roșie sub 15%; timpul rămas la hover).
-- Lock (swaylock): wallpaper-ul, cu un cerc care apare când scrii parola.
+- Lock (swaylock): fundal simplu `#1d2021`, un cerc mic și layout-ul tastaturii.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
 ## Schimbarea temei
@@ -101,7 +103,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/starship.toml` (promptul shell)
 - `config/btop/themes/dotfiles.theme` (monitorul de sistem)
 - `config/gtk-3.0/gtk.css`, folosit și de GTK 4 prin symlink (culoarea de accent GTK)
-- `etc/greetd/config.toml` (ecranul de login)
+- `system/greeter` (ecranul de login)
 
 ## Taste
 
@@ -146,16 +148,16 @@ Gest pe touchpad: swipe orizontal cu 3 degete schimbă workspace-ul (`bindgestur
 
 | Intrare | Ce face |
 |---|---|
-| Scoate stick USB | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
+| Eject USB drive | demontează și oprește stick-ul, apoi anunță când îl poți scoate (apare doar dacă e montat ceva) |
 | Wi-Fi / Bluetooth / Audio | rețeaua, dispozitivul conectat și ieșirea audio; deschide `impala` / `bluetui` / `pulsemixer` (Enter pe un dispozitiv: „Set as default”) |
-| Profil energie | doar profilurile suportate (lipsește pe un PC fără profiluri) |
+| Power profile | doar profilurile suportate (lipsește pe un PC fără profiluri) |
 | Night light | pornit (culori calde seara, după oră) / oprit |
-| Ecran mereu aprins | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
-| Nu deranja | pornit / oprit |
-| Monitoare externe | oglindă, al doilea ecran, separat |
-| Imprimante | adaugi, alegi implicita și vezi coada de tipărire (`system-config-printer`) |
+| Keep screen on | fără estompare, lock și suspend la inactivitate, până îl oprești sau te reloghezi; la închiderea capacului ecranul se blochează ca de obicei |
+| Do not disturb | pornit / oprit |
+| External monitors | oglindă, al doilea ecran, separat |
+| Printers | adaugi, alegi implicita și vezi coada de tipărire (`system-config-printer`) |
 
-**Monitoare externe** (`bin/monitors`, din meniul de control): `Oglindă` (toate arată ecranul laptopului, prin wl-mirror), `Al doilea` (toate arată același al doilea workspace), `Separat` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
+**External monitors** (`bin/monitors`, din meniul de control): `Mirror` (toate arată ecranul laptopului, prin wl-mirror), `Second` (toate arată același al doilea workspace), `Extend` (un workspace pe fiecare ecran, implicit). Cu un singur monitor, ultimele două sunt identice.
 
 **Night light**: pornit la login; încălzește treptat culorile seara, după orele din `config/gammastep/config.ini`. Din meniu îl oprești sau îl pornești.
 
@@ -272,7 +274,7 @@ din syncthing (http://127.0.0.1:8384).
 ## Stick-uri USB
 
 Se montează automat (`udiskie`) în `/run/media/$USER` sau `/media/$USER`.
-Înainte să scoți stick-ul: „Scoate stick USB” din control center (`bin/usb-eject`).
+Înainte să scoți stick-ul: „Eject USB drive” din control center (`bin/usb-eject`).
 
 ## Baterie
 
