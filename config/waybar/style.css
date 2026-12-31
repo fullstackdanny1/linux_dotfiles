@@ -21,6 +21,7 @@ tooltip label { padding: 4px 8px; color: #ebdbb2; }
 #mode { padding: 0 6px; background: #fabd2f; color: #1d2021; }
 
 /* 7px = marginea ferestrelor, unde se termină ultima iconiță */
+#window { padding: 0 8px; color: #928374; }
 #custom-timer, #custom-awake, #custom-dnd, #language, #pulseaudio, #network, #battery { padding: 0 7px; }
 #network { color: #83a598; }
 #battery { color: #689d6a; }

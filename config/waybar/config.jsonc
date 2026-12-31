@@ -1,9 +1,9 @@
-// Doar informații, fără click-uri: meniurile se deschid din taste (Super+c, Super+t).
+// Click pe volum: pulsemixer; click pe rețea: impala. Al doilea click închide fereastra.
 {
   "position": "top",
   "height": 30,
   "spacing": 0,
-  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
   "modules-center": ["clock"],
   "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "pulseaudio", "network", "battery"],
 
@@ -11,6 +11,12 @@
   "sway/workspaces": {
     "disable-scroll": true,
     "persistent-workspaces": { "1": [], "2": [], "3": [] }
+  },
+
+  "sway/window": {
+    "max-length": 50,
+    "rewrite": { "(.*) — Mozilla Firefox": "$1" },
+    "tooltip": false
   },
 
   // Vizibile doar când sunt pornite. „signal” e trimis de bin/timer, keep-awake și control-center,
@@ -48,17 +54,20 @@
     "format-muted": "<span color='#928374'>󰝟</span> {volume}%",
     "format-icons": { "headphone": "󰋋", "headset": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 0,
+    "on-click": "toggle popup-audio kill pulsemixer",
     "tooltip": false
   },
 
   // Conexiunea folosită acum: cablu sau Wi-Fi (după semnal), gri când nu e niciuna
   "network": {
     "interval": 5,
-    "format-ethernet": "󰈀",
-    "format-wifi": "{icon}",
+    "format-ethernet": "󰈀 <span color='#bdae93'>cablu</span>",
+    "format-wifi": "{icon} <span color='#bdae93'>{essid:.16}</span>",
     "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
-    "format-linked": "<span color='#928374'>󰤭</span>",
-    "format-disconnected": "<span color='#928374'>󰤭</span>",
+    "on-click": "toggle popup-wifi kill impala",
+    "format-linked": "<span color='#928374'>󰤭 offline</span>",
+    "format-disabled": "<span color='#928374'>󰀝 Wi-Fi oprit</span>",
+    "format-disconnected": "<span color='#928374'>󰤭 offline</span>",
     "tooltip": false
   },
 

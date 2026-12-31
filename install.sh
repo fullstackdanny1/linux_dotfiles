@@ -29,7 +29,7 @@ packages=(
   pipewire-audio pipewire-alsa rtkit alsa-ucm-conf
   pulsemixer playerctl brightnessctl mpd mpdris2 ncmpcpp
   # rețea, energie, stick-uri, imprimante
-  iwd bluez upower power-profiles-daemon udisks2 udiskie
+  iwd rfkill bluez upower power-profiles-daemon udisks2 udiskie
   cups system-config-printer cups-pk-helper avahi-daemon libnss-mdns printer-driver-all
   # terminal
   git curl xz-utils jq hx tmux fzf lazygit btop starship timewarrior grim slurp

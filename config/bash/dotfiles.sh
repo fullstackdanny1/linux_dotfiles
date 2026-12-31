@@ -42,6 +42,10 @@ alias off="session off"
 alias reboot="session reboot"
 alias lock="session lock"
 
+# Titlul ferestrei = folderul curent (se vede în bară)
+_title() { printf '\e]0;%s\a' "${PWD/#"$HOME"/\~}"; }
+PROMPT_COMMAND="_title${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+
 # Prompt Starship pe două rânduri (configurat în ~/.config/starship.toml)
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init bash)"

@@ -5,4 +5,8 @@ set -euo pipefail
 
 id="$1" action="$2"
 shift 2
-swaymsg "[app_id=\"^$id\$\"] $action" >/dev/null 2>&1 || exec foot --app-id="$id" "$@"
+swaymsg "[app_id=\"^$id\$\"] $action" >/dev/null 2>&1 && exit
+[ $# -gt 0 ] || exec foot --app-id="$id"
+# Dacă programul dă eroare, fereastra rămâne deschisă, ca să poți citi mesajul.
+# shellcheck disable=SC2016
+exec foot --app-id="$id" bash -c '"$@" || read -rsn1 -p "Apasă o tastă pentru a închide…"' _ "$@"
