@@ -3,7 +3,7 @@
 # Erorile ies pe stderr cu cod != 0; meniul power le arată într-o notificare.
 set -euo pipefail
 
-locked() { pgrep -u "$(id -u)" -x swaylock >/dev/null; }
+locked() { pgrep -u "$(id -u)" -x 'gtklock|swaylock' >/dev/null; }
 
 on_unlock() {
   timer resumable || return 0
@@ -16,8 +16,27 @@ on_unlock() {
 
 lock() {
   locked && return 0
-  swaylock -f # se întoarce abia după ce ecranul e blocat
-  timeout 2 timer pause >/dev/null 2>&1 || true
+  local ready="$XDG_RUNTIME_DIR/locked" pid pause
+  rm -f "$ready"
+  # Așteptăm confirmarea că ecranul e blocat (-L), ca suspend-ul să vină după lock.
+  # Nu folosim `gtklock -d`: renunță după 1 s, chiar dacă blocarea încă pornește.
+  setsid gtklock -L "touch $ready" >"$XDG_RUNTIME_DIR/gtklock.log" 2>&1 &
+  pid=$!
+  # După gtklock și cu limită de timp: un timer blocat nu are voie să țină ecranul deblocat.
+  timeout 2 timer pause >/dev/null 2>&1 &
+  pause=$!
+  for _ in {1..100}; do
+    if [ -e "$ready" ] || ! kill -0 "$pid" 2>/dev/null; then break; fi
+    sleep 0.05
+  done
+  # Rezerva, dacă gtklock lipsește sau nu a blocat ecranul în 5 s (motivul: gtklock.log).
+  if [ ! -e "$ready" ]; then
+    swaylock -f -i "$HOME/.config/wallpaper.png"
+    # rămâne pe ecran după deblocare
+    notify-send -u critical --app-name=session "gtklock did not start" \
+      "$(tail -n 3 "$XDG_RUNTIME_DIR/gtklock.log")" || true
+  fi
+  wait "$pause" || true # timerul trebuie oprit înainte de suspend
   (
     while locked; do sleep 1; done
     on_unlock

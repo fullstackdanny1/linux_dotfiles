@@ -22,7 +22,7 @@ packages=(
   firmware-sof-signed firmware-intel-sound firmware-cirrus firmware-misc-nonfree
   firmware-amd-graphics firmware-intel-graphics amd64-microcode intel-microcode
   # desktop
-  sway waybar xwayland swaybg swayidle swaylock greetd tuigreet kbd console-setup-linux foot fuzzel mako-notifier
+  sway waybar xwayland swaybg swayidle swaylock gtklock greetd tuigreet kbd console-setup-linux foot fuzzel mako-notifier
   gammastep autotiling wl-mirror xdg-desktop-portal-wlr xdg-desktop-portal-gtk mate-polkit
   libglib2.0-bin gsettings-desktop-schemas libnotify-bin
   # sunet (pipewire-audio aduce și Bluetooth) și muzică

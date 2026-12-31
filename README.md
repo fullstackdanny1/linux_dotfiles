@@ -1,6 +1,6 @@
 # n4r77 setup
 
-Un setup Sway minimal și rapid pe Debian 13: pachetele vin din Debian, iar configurile sunt fișiere simple. Sway și swaylock (fără variantele cu efecte), Waybar și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
+Un setup Sway minimal și rapid pe Debian 13: pachetele vin din Debian, iar configurile sunt fișiere simple. Sway și gtklock (fără variantele cu efecte), Waybar și un workflow de programare cu Helix + tmux. Paleta de culori este Gruvbox dark hard.
 
 ## Structură
 
@@ -14,7 +14,8 @@ config/
   foot/           foot.ini (terminal, culori, osc52)
   fuzzel/         fuzzel.ini (launcher aplicații)
   mako/           config (daemon notificări)
-  swaylock/       config (ecranul de blocare)
+  gtklock/        config.ini și style.css (ecranul de blocare)
+  swaylock/       config (rezerva, dacă gtklock nu pornește)
   swayidle/       config (gestiune idle/suspend/lock)
   gammastep/      config.ini (temperatură culoare zi/noapte)
   tmux/           tmux.conf (prefix, layout, aspect)
@@ -85,7 +86,7 @@ După modificări în fișierele de configurare din `config/sway/`:
 - Ferestre: bordura activă verde (`#689d6a`), cele inactive gri (`#665c54`); latura unde se deschide următoarea fereastră (direcția split-ului) e lime (`#b8bb26`); `autotiling` o alege automat (pe latura mai lungă), iar `Super+e` o schimbă manual.
 - Spațiere: 6 px între ferestre și 7 px față de marginea ecranului, inclusiv când este o singură fereastră. În sway `gaps outer` se adună cu `inner`, de aceea în config e `gaps outer 1` (6 + 1 = 7); bara e aliniată la aceeași margine.
 - Bara (Waybar): sus, fundal `#1d2021`, workspaces afișate ca numere (1–3 mereu, 4–10 doar când sunt folosite) și titlul ferestrei active. În mijloc: data și ora. În dreapta: timerul (doar când rulează), „ecran mereu aprins” (doar când e activ), modul nu deranja (doar când e activ), layout-ul tastaturii (US/RO), volumul (cu altă iconiță pentru căști și pentru mut; click: pulsemixer), conexiunea (cablu sau numele rețelei Wi-Fi; click: impala), bateria (galbenă sub 30%, roșie sub 15%; timpul rămas la hover).
-- Lock (swaylock): fundal simplu `#1d2021`, un cerc mic și layout-ul tastaturii.
+- Lock (gtklock): ceas, dată și câmpul de parolă peste wallpaper-ul estompat.
 - Volum și luminozitate: bară într-o notificare mako (`bin/osd`).
 
 ## Schimbarea temei
@@ -97,7 +98,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 - `config/foot/foot.ini` (culorile terminalului și transparența)
 - `config/fuzzel/fuzzel.ini` (paleta meniului de lansare)
 - `config/mako/config` (notificări)
-- `config/swaylock/config` (ecranul de blocare)
+- `config/gtklock/style.css` și `config/swaylock/config` (ecranul de blocare)
 - `config/tmux/tmux.conf` (bara de status și bordurile panourilor)
 - `config/helix/themes/dotfiles.toml` (tema editorului)
 - `config/starship.toml` (promptul shell)
@@ -120,7 +121,7 @@ Există o singură temă configurată implicit (**Gruvbox dark hard**), iar pale
 | `Super+m` | playerul de muzică (ncmpcpp pe workspace 10) |
 | `Super+t` | time tracking: alegi proiectul și pornește timerul; cât rulează, prima opțiune îl oprește |
 | `Super+Shift+p` | proiect: sesiune tmux cu Helix (vezi „Workflow de programare”) |
-| `Super+Escape` | lock (swaylock) |
+| `Super+Escape` | lock (gtklock) |
 | `Super+Shift+r` | reload sway (singurul reload necesar după modificarea configurilor) |
 | `Super+Shift+e` | logout (cu confirmare swaynag) |
 | `Super+Space` | US ⇄ RO |

@@ -6,7 +6,7 @@ PartOf=sway-session.target
 ExecStart=/usr/bin/env swayidle -w
 Restart=on-failure
 RestartSec=1
-# swaylock e pornit de aici: dacă systemd l-ar opri odată cu swayidle, ecranul ar rămâne
+# gtklock e pornit de aici: dacă systemd l-ar opri odată cu swayidle, ecranul ar rămâne
 # blocat, fără câmp de parolă.
 KillMode=process
 OOMPolicy=continue
