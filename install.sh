@@ -212,6 +212,8 @@ esac
 
 [ "$(id -u)" -ne 0 ] || die "run this script as your normal user, not root"
 grep -q '^VERSION_CODENAME=trixie' /etc/os-release || die "this script is made for Debian 13 (trixie)"
+# lipsește dacă în instalerul Debian ai pus o parolă de root
+command -v sudo >/dev/null || die "sudo is not installed: run 'su -', then 'apt install sudo' and 'adduser $USER sudo', then reboot"
 sudo -v || die "your user cannot use sudo: as root, run 'adduser $USER sudo', then log in again"
 
 install_packages
