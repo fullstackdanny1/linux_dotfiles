@@ -7,7 +7,11 @@
   "modules-center": ["clock"],
   "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "pulseaudio", "network", "battery"],
 
-  "sway/workspaces": { "disable-scroll": true },
+  // 1–3 se văd mereu, restul doar când sunt folosite
+  "sway/workspaces": {
+    "disable-scroll": true,
+    "persistent-workspaces": { "1": [], "2": [], "3": [] }
+  },
 
   // Vizibile doar când sunt pornite. „signal” e trimis de bin/timer, keep-awake și control-center,
   // ca bara să se schimbe imediat.
@@ -34,13 +38,13 @@
   },
 
   "sway/language": {
-    "format": "<span text_transform='uppercase'>{short}</span>",
+    "format": "<span color='#d65d0e'>󰌌</span> <span text_transform='uppercase'>{short}</span>",
     "tooltip": false
   },
 
   // Ieșirea audio folosită acum. scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
   "pulseaudio": {
-    "format": "{icon} {volume}%",
+    "format": "<span color='#d3869b'>{icon}</span> {volume}%",
     "format-muted": "<span color='#928374'>󰝟</span> {volume}%",
     "format-icons": { "headphone": "󰋋", "headset": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 0,
