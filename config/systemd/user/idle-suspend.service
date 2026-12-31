@@ -4,5 +4,5 @@ PartOf=sway-session.target
 
 [Service]
 ExecStart=/usr/bin/env idle-suspend
-# ca la swayidle: nu opri un gtklock pornit de aici
+# ca la swayidle: nu opri un swaylock pornit de aici
 KillMode=process
