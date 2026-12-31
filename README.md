@@ -61,8 +61,8 @@ Scriptul se poate rula din nou oricând. Ce face, în ordine:
 
 1. **Pachetele din Debian** (lista `packages` din `install.sh`), inclusiv firmware pentru Wi-Fi, Bluetooth și sunet
    și drivere de imprimantă.
-2. **Programele care nu sunt în Debian**: `yazi`, `impala`, `bluetui` și fontul JetBrainsMono Nerd Font se descarcă
-   gata făcute. Versiunile sunt fixate și verificate cu sha256.
+2. **Programele din afara Debian**: `yazi`, `helix`, `impala`, `bluetui` și fontul JetBrainsMono Nerd Font se descarcă
+   gata făcute. Helix există și în Debian (`hx`), dar fără evidențierea codului. Versiunile sunt fixate și verificate cu sha256.
 3. **Configurile**: symlink-uri din `config/` către `~/.config/`, din `bin/` către `~/.local/bin/` și din
    `share/` către `~/.local/share/`. Un fișier deja existent se salvează ca `*.backup`.
 4. **Fișierele de sistem**: `/etc/greetd/`, `/usr/local/bin/{sway-session,greeter}` și pragurile de baterie din
@@ -74,7 +74,7 @@ Doar o parte: `./install.sh --configs` (symlink-uri) sau `./install.sh --files` 
 
 ## Actualizare
 
-`sudo apt update && sudo apt upgrade` actualizează aproape tot. Cele patru programe din afara Debian se actualizează
+`sudo apt update && sudo apt upgrade` actualizează aproape tot. Cele patru programe și fontul din afara Debian se actualizează
 din `install.sh`: schimbă versiunea și suma, apoi rulează scriptul. `yazi` deschide fișiere descărcate, deci merită
 ținut mai la zi.
 

@@ -32,16 +32,17 @@ packages=(
   iwd rfkill bluez upower power-profiles-daemon udisks2 udiskie
   cups system-config-printer cups-pk-helper avahi-daemon libnss-mdns printer-driver-all
   # terminal
-  git curl xz-utils jq hx tmux fzf lazygit btop starship timewarrior grim slurp
+  git curl xz-utils jq tmux fzf lazygit btop starship timewarrior grim slurp
   wl-clipboard cliphist syncthing podman distrobox
   # aplicații, fonturi, teme
   firefox-esr imv mpv xdg-utils papirus-icon-theme bibata-cursor-theme
   fonts-inter fonts-noto-color-emoji
 )
 
-# Cele câteva programe care nu sunt în Debian. Ca să actualizezi unul, schimbă versiunea
+# Cele câteva programe care nu sunt în Debian (Helix este, dar fără evidențierea codului). Ca să actualizezi unul, schimbă versiunea
 # și suma sha256 (o afișează eroarea), apoi rulează din nou scriptul.
 yazi=26.9.1 yazi_sum=77d9d41441eaa8f17a555ccd3961ea128321dceac5fc06cf53db131aa60fde8a
+helix=25.07.1 helix_sum=c9ff7ee3113f039c21c3ff31e8e2b71d1cc51a2c3e6c39face36e3cf25fe8788
 impala=0.9.0 impala_sum=8dd39cec5137277717821c48d04cfd49d95b1393c8ff342bd77e538d87684acd
 bluetui=0.8.3 bluetui_sum=45df073c86b6e09fe5cb605532aa05e05632ff820ab48489001c5e758ec021a4
 nerdfont=3.4.0 nerdfont_sum=ef552a3e638f25125c6ad4c51176a6adcdce295ab1d2ffacf0db060caf8c1582
@@ -66,14 +67,20 @@ install_extras() {
   local bin="$HOME/.local/bin" data="$HOME/.local/share" gh=https://github.com
   export PATH="$bin:$PATH"
   tmp=$(mktemp -d)
+  chmod 755 "$tmp" # apt citește fișierele cu alt user
   trap 'rm -rf "$tmp"' EXIT
   mkdir -p "$bin" "$data/fonts"
 
   if ! has yazi "$yazi"; then
     echo "  yazi $yazi"
     fetch "$gh/sxyazi/yazi/releases/download/v$yazi/yazi-x86_64-unknown-linux-musl.deb" "$yazi_sum" "$tmp/yazi.deb"
-    chmod 755 "$tmp" # apt citește fișierul cu alt user
     sudo apt-get install -y "$tmp/yazi.deb"
+  fi
+  if ! has hx "$helix"; then
+    echo "  helix $helix"
+    # în numele fișierului versiunea e fără zero: 25.07.1 -> 25.7.1
+    fetch "$gh/helix-editor/helix/releases/download/$helix/helix_${helix/.0/.}-1_amd64.deb" "$helix_sum" "$tmp/helix.deb"
+    sudo apt-get install -y "$tmp/helix.deb"
   fi
   if ! has impala "$impala"; then
     echo "  impala $impala"
