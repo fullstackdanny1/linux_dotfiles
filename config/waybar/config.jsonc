@@ -1,11 +1,11 @@
-// Click pe volum: pulsemixer; click pe rețea: impala. Al doilea click închide fereastra.
+// Click pe volum: pulsemixer; pe Bluetooth: bluetui; pe rețea: impala. Al doilea click închide fereastra.
 {
   "position": "top",
   "height": 30,
   "spacing": 0,
   "modules-left": ["sway/workspaces", "sway/mode", "sway/window"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "pulseaudio", "network", "battery"],
+  "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "pulseaudio", "bluetooth", "network", "battery"],
 
   // 1–3 se văd mereu, restul doar când sunt folosite
   "sway/workspaces": {
@@ -48,15 +48,25 @@
     "tooltip": false
   },
 
-  // Volumul în procente apare când ții mouse-ul deasupra.
   // scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
   "pulseaudio": {
-    "format": "{icon}",
-    "format-muted": "󰝟",
+    "format": "{icon} {volume}%",
+    "format-muted": "󰝟 {volume}%",
     "format-icons": { "headphone": "󰋋", "headset": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
     "scroll-step": 0,
     "on-click": "toggle popup-audio kill pulsemixer",
-    "tooltip-format": "{volume}%  {desc}"
+    "tooltip": false
+  },
+
+  // Dispare pe un PC fără Bluetooth
+  "bluetooth": {
+    "format-on": "󰂯",
+    "format-connected": "󰂱",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-no-controller": "",
+    "on-click": "toggle popup-bluetooth kill bluetui",
+    "tooltip": false
   },
 
   // Conexiunea folosită acum: cablu, Wi-Fi (după semnal) sau neconectat. Numele rețelei: click

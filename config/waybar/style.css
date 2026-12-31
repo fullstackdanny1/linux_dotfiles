@@ -23,9 +23,9 @@ tooltip label { padding: 4px 8px; color: #ebdbb2; }
 
 #window { padding: 0 13px; color: #928374; }
 .modules-right { color: #ebdbb2; }
-#custom-timer, #language, #battery { padding: 0 9px 0 12px; }
+#custom-timer, #language, #pulseaudio, #battery { padding: 0 9px 0 12px; }
 /* iconițele fără text sunt cu 3px mai late decât locul lor */
-#custom-awake, #custom-dnd, #pulseaudio, #network { padding: 0 12px; }
+#custom-awake, #custom-dnd, #bluetooth, #network { padding: 0 12px; }
 /* doar bateria descărcată iese în evidență */
 #battery.warning:not(.charging) { color: #fabd2f; }
 #battery.critical:not(.charging) { color: #fb4934; }
