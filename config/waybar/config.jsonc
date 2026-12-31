@@ -21,12 +21,12 @@
 
   // Vizibile doar când sunt pornite. „signal” e trimis de bin/timer, keep-awake și control-center,
   // ca bara să se schimbe imediat.
+  // Prima linie din „timer status” e timpul, a doua (la hover) proiectul
   "custom/timer": {
     "exec": "timer status",
     "interval": 30,
     "signal": 3,
-    "format": "󰔛  {}",
-    "tooltip": false
+    "format": "󰔛 {}"
   },
   "custom/awake": {
     "exec": "keep-awake status",
