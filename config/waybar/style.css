@@ -21,7 +21,6 @@ tooltip label { padding: 4px 8px; color: #ebdbb2; }
 #workspaces button.urgent { background: #fb4934; color: #ebdbb2; }
 #mode { padding: 0 6px; background: #fabd2f; color: #1d2021; }
 
-#window { padding: 0 13px; color: #928374; }
 .modules-right { color: #ebdbb2; }
 #custom-timer, #language, #pulseaudio, #battery { padding: 0 9px 0 12px; }
 /* iconițele fără text sunt cu 3px mai late decât locul lor */
