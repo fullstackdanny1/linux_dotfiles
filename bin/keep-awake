@@ -13,15 +13,15 @@ toggle() {
   # Pornirea unuia îl oprește pe celălalt (Conflicts= în keep-awake.service).
   systemctl --user start "$unit" || true
   sleep 0.3
-  pkill -SIGRTMIN+4 i3status-rs || true
+  pkill -RTMIN+4 waybar || true
   if ! systemctl --user is-active --quiet "$unit"; then
-    notify-send -u critical --app-name=keep-awake "$unit nu a pornit" \
+    notify-send -u critical --app-name=keep-awake "$unit did not start" \
       "$(journalctl --user -u "$unit" -n 3 -o cat)"
     exit 1
   elif [ "$unit" = keep-awake ]; then
-    notify-send -u low --app-name=keep-awake "Ecran mereu aprins" "Fără lock și suspend automat"
+    notify-send -u low --app-name=keep-awake "Keep screen on" "No automatic lock or suspend"
   else
-    notify-send -u low --app-name=keep-awake "Ecran mereu aprins: oprit" "Lock-ul și suspend-ul automat sunt active"
+    notify-send -u low --app-name=keep-awake "Keep screen on: off" "Automatic lock and suspend are active"
   fi
 }
 

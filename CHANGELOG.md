@@ -1,5 +1,22 @@
 # Changelog
 
+- **v4.0.0**: doar Debian 13, fără Nix.
+  - Scoase `flake.nix`, `flake.lock`, `home.nix` și suportul pentru Fedora (ultima versiune cu ele: v3.11.0, commit `d6ca0aa`). O instalare veche nu trebuie actualizată la v4: reinstalează cu Debian.
+  - `install.sh` rescris: o singură listă de pachete; `yazi`, `impala`, `bluetui` și Nerd Font sunt descărcate separat, cu versiuni fixate.
+  - Înlocuite cu variantele din Debian: `wiremix` → `pulsemixer`, `rmpc` → `ncmpcpp`, `autotiling-rs` → `autotiling`, tema `adw-gtk3` → `Adwaita-dark`, `lxqt-policykit` → `mate-polkit`.
+  - Rețea fără NetworkManager: întrerupea reconectarea la Wi-Fi făcută de `iwd`. Acum `iwd` (Wi-Fi), `systemd-networkd` (cablu, cu prioritate) și `systemd-resolved` (DNS).
+  - `install.sh` instalează și firmware (Wi-Fi, Bluetooth, sunet, video), drivere de imprimantă și Xwayland.
+  - `cups-browsed` oprit: după o repornire strica tipărirea. CUPS găsește singur imprimantele din rețea.
+  - `mako` nu mai pornește de două ori; greetd folosește tty7.
+  - Ferestrele mici (Wi-Fi, audio etc.) rămân deschise dacă programul dă eroare, ca să poți citi mesajul.
+  - Meniurile, notificările, scurtăturile și `install.sh` sunt în engleză.
+  - Login: direct `tuigreet`, fără `gtkgreet` și sesiunea sway de dinaintea lui; culori Gruvbox și font mai mare în consolă.
+  - Bara: Waybar (din Debian) în locul `i3status-rust`, care trebuia compilat. Click pe volum, Bluetooth și rețea; arată și conexiunea prin cablu, volumul, iar data și ora sunt în mijloc. Timpul rămas al bateriei apare la hover (scos `bin/battery-status`).
+  - Bara: workspace-ul activ are o linie verde deasupra; volumul, rețeaua și Bluetooth (nou) doar ca iconițe, timerul fără numele proiectului (apare la hover).
+  - Helix din pachetul oficial: cel din Debian nu are evidențierea codului.
+  - Temă Gruvbox pentru `yazi`, cu iconițe simple.
+  - `--only files` a devenit `--files`; `--distro` și celelalte variante `--only` nu mai există.
+
 - **v3.11.0**:
   - Control center mai scurt: scoase alegerea separată a ieșirii audio, înregistrarea ecranului și monitorul de sistem (`sysmon` în terminal). Audio arată dispozitivul folosit.
   - Wi-Fi, Bluetooth și Audio se deschid doar din control center (fără `Super+w`, `Super+Shift+b`, `Super+a`); `wiremix` în locul lui `pulsemixer`.

@@ -1,11 +1,11 @@
 # Pornește graphical-session.target, fără de care versiunile noi de
 # xdg-desktop-portal refuză să pornească (și aplicațiile GTK/Firefox le așteaptă).
 [Unit]
-Description=Sesiunea sway
+Description=Sway session
 BindsTo=graphical-session.target
 Wants=graphical-session-pre.target
 After=graphical-session-pre.target
 
 # Programele de fundal. systemd le repornește dacă pică; jurnal: journalctl --user -u <nume>
-Wants=mako.service swayidle.service gammastep.service polkit-agent.service
-Wants=battery-warn.service clipboard.service udiskie.service autotiling-rs.service
+Wants=waybar.service mako.service swayidle.service gammastep.service polkit-agent.service
+Wants=battery-warn.service clipboard.service udiskie.service autotiling.service

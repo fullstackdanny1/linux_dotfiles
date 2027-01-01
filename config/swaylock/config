@@ -1,9 +1,9 @@
 ignore-empty-password
 show-failed-attempts
 font=JetBrainsMono Nerd Font
-indicator-radius=135
-indicator-thickness=8
-color=282828
+indicator-radius=70
+indicator-thickness=5
+color=1d2021
 inside-color=1d2021cc
 inside-clear-color=1d2021cc
 inside-ver-color=1d2021cc
@@ -23,4 +23,8 @@ text-color=ebdbb2
 text-clear-color=ebdbb2
 text-ver-color=ebdbb2
 text-wrong-color=fb4934
-scaling=fill
+font-size=16
+indicator-idle-visible
+layout-bg-color=00000000
+layout-border-color=00000000
+layout-text-color=928374

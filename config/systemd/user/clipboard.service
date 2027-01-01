@@ -1,5 +1,5 @@
 [Unit]
-Description=Istoric clipboard
+Description=Clipboard history
 PartOf=sway-session.target
 
 [Service]

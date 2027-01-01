@@ -12,7 +12,7 @@ TS_CONTAINER="${TS_CONTAINER:-dev}"
 if [ $# -gt 0 ]; then
   dir="$1"
 else
-  dir=$(find "$TS_PROJECTS" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | fzf --prompt "proiect " --reverse) || exit 0
+  dir=$(find "$TS_PROJECTS" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort | fzf --prompt "project " --reverse) || exit 0
 fi
 [ -z "$dir" ] && exit 0
 dir=$(realpath "$dir")

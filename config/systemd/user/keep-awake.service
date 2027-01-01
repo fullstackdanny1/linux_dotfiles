@@ -1,5 +1,5 @@
 [Unit]
-Description=Fără lock și suspend la inactivitate (bin/keep-awake)
+Description=No lock or suspend when idle (bin/keep-awake)
 PartOf=sway-session.target
 # Ține locul lui swayidle; dacă pică, swayidle revine, ca lock-ul automat să nu dispară.
 Conflicts=swayidle.service

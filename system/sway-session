@@ -1,34 +1,12 @@
 #!/bin/sh
-# Pornește sway (sau swayfx) cu profilul Nix + home-manager în mediu, ca sway
-# să găsească utilitarele instalate prin Nix. Folosit de greeter (greetd).
-# shellcheck disable=SC1090,SC1091
+# Pornește sway cu ~/.local/bin (scripturile din bin/) în PATH. Folosit de ecranul de login (greetd).
+# shellcheck disable=SC1091
 
 [ -f /etc/profile ] && . /etc/profile
 
-for nix_sh in \
-  /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh \
-  "$HOME/.nix-profile/etc/profile.d/nix.sh"; do
-  if [ -f "$nix_sh" ]; then . "$nix_sh"; break; fi
-done
-
-for profile in "$HOME/.nix-profile" "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/home-manager/home-path"; do
-  [ -d "$profile" ] || continue
-  hm_vars="$profile/etc/profile.d/hm-session-vars.sh"
-  [ -f "$hm_vars" ] && . "$hm_vars"
-  case ":$PATH:" in *":$profile/bin:"*) ;; *) PATH="$profile/bin:$PATH" ;; esac
-  case ":${XDG_DATA_DIRS:-}:" in
-    *":$profile/share:"*) ;;
-    *) XDG_DATA_DIRS="$profile/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}" ;;
-  esac
-done
-
-# Asigură ~/.local/bin și directorul de scripturi în PATH
-case ":$PATH:" in
-  *":$HOME/.local/bin:"*) ;;
-  *) PATH="$HOME/.local/bin:$PATH" ;;
-esac
-
-export PATH XDG_DATA_DIRS
+export PATH="$HOME/.local/bin:$PATH"
+# și pentru aplicațiile pornite din sway (yazi deschide fișierele text cu $EDITOR)
+export EDITOR=hx VISUAL=hx
 export XDG_CURRENT_DESKTOP=sway
 export XDG_SESSION_DESKTOP=sway
 export XDG_SESSION_TYPE=wayland
@@ -36,7 +14,4 @@ export MOZ_ENABLE_WAYLAND=1
 export XCURSOR_THEME=Bibata-Modern-Classic
 export XCURSOR_SIZE=24
 
-if command -v systemd-cat >/dev/null; then
-  exec systemd-cat --identifier=sway sway "$@"
-fi
-exec sway "$@"
+exec systemd-cat --identifier=sway sway "$@"

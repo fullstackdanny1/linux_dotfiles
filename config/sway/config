@@ -36,8 +36,8 @@ default_border pixel 1
 default_floating_border pixel 1
 
 # Cu SUPER apăsat: click stânga mută fereastra, click dreapta o redimensionează
-#: SUPER + MOUSE 1 | Trage fereastra (ține click)
-#: SUPER + MOUSE 2 | Redimensionează cu mouse-ul
+#: SUPER + MOUSE 1 | Move window (hold click)
+#: SUPER + MOUSE 2 | Resize with the mouse
 floating_modifier $mod normal
 
 # Gaps: 6px între ferestre, 7px la margine (inner 6 + outer 1), aliniat cu bara
@@ -53,8 +53,8 @@ client.unfocused        #665c54 #1d2021 #928374 #665c54 #665c54
 client.urgent           #fb4934 #fb4934 #ebdbb2 #fb4934 #fb4934
 
 # Assigns
-assign [app_id="^rmpc$"] workspace number 10
-for_window [app_id="^rmpc$"] focus
+assign [app_id="^ncmpcpp$"] workspace number 10
+for_window [app_id="^ncmpcpp$"] focus
 
 # Lid switch
 bindswitch --reload --locked lid:on output eDP-1 disable
@@ -68,94 +68,94 @@ set $menu pkill -x fuzzel ||
 # Keybindings - Essential
 #: Terminal
 bindsym --no-repeat $mod+Return exec foot
-#: Închide fereastra
+#: Close window
 bindsym --no-repeat $mod+q kill
-#: Lansator de aplicații
+#: App launcher
 bindsym --no-repeat $mod+d exec $menu fuzzel
 #: Browser
 bindsym --no-repeat $mod+b exec firefox
-#: Fișiere (yazi)
+#: Files (yazi)
 bindsym --no-repeat $mod+y exec foot yazi
 
 # Menus and tools
 #: Control center
 bindsym --no-repeat $mod+c exec $menu control-center
-#: Meniu power
+#: Power menu
 bindsym --no-repeat $mod+p exec $menu power-menu
-#: Cheatsheet (lista aceasta)
+#: Cheatsheet (this list)
 bindsym --no-repeat $mod+slash exec $menu cheatsheet
-#: Muzică (rmpc, workspace 10)
-bindsym --no-repeat $mod+m exec toggle rmpc focus rmpc
-#: Time tracking (pornește / oprește)
+#: Music (ncmpcpp, workspace 10)
+bindsym --no-repeat $mod+m exec toggle ncmpcpp focus ncmpcpp
+#: Time tracking (start / stop)
 bindsym --no-repeat $mod+t exec $menu timer pick
-#: Blochează ecranul
+#: Lock screen
 bindsym --no-repeat $mod+Escape exec session lock
 
 # Sway system
 #: Reload sway
 bindsym --no-repeat $mod+Shift+r reload
 #: Logout
-bindsym --no-repeat $mod+Shift+e exec swaynag -t warning -m 'Ieșire din sway?' -Z 'Logout' 'session logout'
+bindsym --no-repeat $mod+Shift+e exec swaynag -t warning -m 'Exit sway?' -Z 'Logout' 'session logout'
 
 # Layout and window state
-#: Schimbă direcția split-ului
+#: Toggle split direction
 bindsym --no-repeat $mod+e split toggle
 #: Fullscreen
 bindsym --no-repeat $mod+f fullscreen toggle
-#: Fereastră flotantă
+#: Floating window
 bindsym --no-repeat $mod+v floating toggle
-#: Grup cu taburi / split
+#: Tabs / split
 bindsym --no-repeat $mod+g layout toggle tabbed split
-#: Focus tiling / flotant
+#: Focus tiling / floating
 bindsym --no-repeat $mod+Tab focus mode_toggle
-#: Mod resize (hjkl, Enter/Esc iese)
+#: Resize mode (hjkl, Enter/Esc to exit)
 bindsym --no-repeat $mod+r mode resize
 
 # Navigation and movement (Vim keys)
-#: SUPER + H/J/K/L | Focus stânga / jos / sus / dreapta
+#: SUPER + H/J/K/L | Focus left / down / up / right
 bindsym --no-repeat $mod+h focus left
 bindsym --no-repeat $mod+j focus down
 bindsym --no-repeat $mod+k focus up
 bindsym --no-repeat $mod+l focus right
-#: SUPER + SHIFT + H/J/K/L | Mută fereastra
+#: SUPER + SHIFT + H/J/K/L | Move window
 bindsym --no-repeat $mod+Shift+h move left
 bindsym --no-repeat $mod+Shift+j move down
 bindsym --no-repeat $mod+Shift+k move up
 bindsym --no-repeat $mod+Shift+l move right
 
 # Schimbă locul cu vecina, păstrând layout-ul (move, mai sus, îl restructurează)
-#: SUPER + CTRL + H/J/K/L | Schimbă locul cu fereastra vecină
+#: SUPER + CTRL + H/J/K/L | Swap with neighbour window
 bindsym --no-repeat $mod+Ctrl+h mark --add _swap; focus left; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 bindsym --no-repeat $mod+Ctrl+j mark --add _swap; focus down; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 bindsym --no-repeat $mod+Ctrl+k mark --add _swap; focus up; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 bindsym --no-repeat $mod+Ctrl+l mark --add _swap; focus right; swap container with mark _swap; [con_mark="_swap"] focus; unmark _swap
 
 # Scratchpad
-#: Terminal ascuns
+#: Hidden terminal
 bindsym --no-repeat $mod+grave exec toggle scratchpad 'scratchpad show'
-#: Arată scratchpad
+#: Show scratchpad
 bindsym --no-repeat $mod+minus scratchpad show
-#: Mută în scratchpad
+#: Move to scratchpad
 bindsym --no-repeat $mod+Shift+minus move scratchpad
 
 # Clipboard history and notifications
-#: Istoric clipboard
+#: Clipboard history
 bindsym --no-repeat $mod+Shift+v exec $menu clipboard pick
-#: Închide notificarea
+#: Dismiss notification
 bindsym --no-repeat $mod+n exec makoctl dismiss
-#: Readu ultima notificare
+#: Restore last notification
 bindsym --no-repeat $mod+Shift+n exec makoctl restore
 
 # Dev workflow (tmux)
-#: Proiect (tmux + Helix)
+#: Project (tmux + Helix)
 bindsym --no-repeat $mod+Shift+p exec foot ts
 
 # Keyboard layout switch
-#: Tastatură US / RO
+#: Keyboard US / RO
 bindsym --no-repeat $mod+space input type:keyboard xkb_switch_layout next
 
 # Trackpad gestures (workspace switching)
-#: Swipe 3 degete | Schimbă workspace-ul
+#: Swipe 3 fingers | Switch workspace
 bindgesture swipe:3:right workspace prev
 bindgesture swipe:3:left workspace next
 
@@ -173,17 +173,17 @@ bindsym --locked XF86AudioPrev exec playerctl previous
 bindsym --locked XF86AudioStop exec playerctl stop
 
 # Screenshots
-#: Captură zonă
+#: Screenshot area
 bindsym --no-repeat $mod+s exec screenshot area
-#: Captură ecran
+#: Screenshot screen
 bindsym --no-repeat $mod+Shift+s exec screenshot screen
-#: Captură fereastră
+#: Screenshot window
 bindsym --no-repeat $mod+Ctrl+s exec screenshot window
 
 # Workspaces 1-10
 #: SUPER + 1..0 | Workspace 1..10
 bindsym --no-repeat $mod+1 workspace number 1
-#: SUPER + SHIFT + 1..0 | Mută pe workspace 1..10
+#: SUPER + SHIFT + 1..0 | Move to workspace 1..10
 bindsym --no-repeat $mod+Shift+1 move container to workspace number 1
 bindsym --no-repeat $mod+2 workspace number 2
 bindsym --no-repeat $mod+Shift+2 move container to workspace number 2
@@ -234,29 +234,6 @@ for_window [app_id="^system-config-printer$"] floating enable, resize set width 
 for_window [all] inhibit_idle fullscreen
 
 # Bar configuration
-bar {
-    position top
-    status_command i3status-rs ~/.config/i3status-rust/config-top.toml
-    font pango:JetBrainsMono Nerd Font 11.0
-    tray_output none
-    height 30
-    status_padding 2
-    # 7 = marginea ferestrelor, unde se termină ora
-    status_edge_padding 7
-    separator_symbol ""
-    pango_markup enabled
-
-    colors {
-        background #1d2021
-        statusline #bdae93
-        separator #1d2021
-        focused_workspace  #1d2021 #1d2021 #689d6a
-        active_workspace   #1d2021 #1d2021 #ebdbb2
-        inactive_workspace #1d2021 #1d2021 #928374
-        urgent_workspace   #fb4934 #fb4934 #ebdbb2
-        binding_mode       #fabd2f #fabd2f #1d2021
-    }
-}
 
 include /etc/sway/config.d/*
 

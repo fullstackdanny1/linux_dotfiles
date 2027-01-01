@@ -1,5 +1,5 @@
 [Unit]
-Description=Suspend la inactivitate, când laptopul e pe baterie
+Description=Suspend when idle on battery
 PartOf=sway-session.target
 
 [Service]

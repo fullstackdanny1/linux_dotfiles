@@ -1,8 +1,8 @@
 [Unit]
-Description=Agent polkit (ferestrele care cer parola)
+Description=Polkit agent (password prompts)
 PartOf=sway-session.target
 
 [Service]
-ExecStart=/usr/bin/env polkit-agent
+ExecStart=/usr/libexec/polkit-mate-authentication-agent-1
 Restart=on-failure
 RestartSec=1

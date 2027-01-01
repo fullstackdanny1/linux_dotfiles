@@ -29,6 +29,7 @@ window.focused:not(.hidden) #date-label { font-size: 14pt; color: #bdae93; }
 }
 
 #input-field {
+  letter-spacing: 6px; /* spațiul dintre punctele parolei */
   background: rgba(40, 40, 40, 0.9);
   color: #ebdbb2;
   border: 1px solid #665c54;

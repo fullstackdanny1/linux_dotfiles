@@ -11,7 +11,6 @@ $directory\
 $git_branch\
 $git_state\
 $git_status\
-$nix_shell\
 $cmd_duration\
 $line_break\
 [╰─](fg:#665c54)\
@@ -42,10 +41,6 @@ style = "fg:#d3869b"
 [git_status]
 format = "([$all_status$ahead_behind]($style) )"
 style = "fg:#fabd2f"
-
-[nix_shell]
-format = "[ $name]($style) "
-style = "fg:#8ec07c"
 
 [cmd_duration]
 min_time = 2000

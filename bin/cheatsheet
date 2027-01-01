@@ -31,6 +31,6 @@ list() {
 if [ "${1:-}" = --print ]; then
   list
 else
-  list | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "caută o scurtătură" \
+  list | fuzzel --dmenu --no-icons --prompt '❯ ' --placeholder "search shortcuts" \
     --width 80 --lines 24 >/dev/null || true
 fi

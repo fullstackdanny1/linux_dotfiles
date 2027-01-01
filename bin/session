@@ -9,8 +9,8 @@ on_unlock() {
   timer resumable || return 0
   local action
   action=$(notify-send --app-name=timewarrior --expire-time=60000 \
-    --action=default=Reia "Timer oprit la lock" \
-    "$(timer last) — click pentru reluare" || true)
+    --action=default=Resume "Timer paused by lock" \
+    "$(timer last) — click to resume" || true)
   if [ "$action" = default ]; then timer continue || true; fi
 }
 
@@ -33,7 +33,7 @@ lock() {
   if [ ! -e "$ready" ]; then
     swaylock -f -i "$HOME/.config/wallpaper.png"
     # rămâne pe ecran după deblocare
-    notify-send -u critical --app-name=session "gtklock nu a pornit" \
+    notify-send -u critical --app-name=session "gtklock did not start" \
       "$(tail -n 3 "$XDG_RUNTIME_DIR/gtklock.log")" || true
   fi
   wait "$pause" || true # timerul trebuie oprit înainte de suspend

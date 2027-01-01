@@ -1,6 +1,8 @@
+# Comentariile stau pe rândul lor: greetd nu pornește dacă urmează după o valoare.
+# tty7 e rezervat de greetd.service din Debian; pe tty1 rămâne login-ul text.
 [terminal]
-vt = 1
+vt = 7
 
 [default_session]
 command = "/usr/local/bin/greeter"
-user = "@GREETER_USER@"
+user = "_greetd"

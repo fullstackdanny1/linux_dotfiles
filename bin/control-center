@@ -26,16 +26,16 @@ profile=$(bus get-property "${power[@]}" ActiveProfile | jq -r .data) || true
 
 # USB, profilul de energie și imprimantele apar doar dacă există pe laptopul/PC-ul acesta.
 items=()
-if [ -n "$(usb-eject list 2>/dev/null)" ]; then items+=('󱊞  Scoate stick USB'); fi
-items+=("󰖩  Wi-Fi (${wifi:-neconectat})" "󰂯  Bluetooth (${bt:-neconectat})" "󰕾  Audio (${audio:-nicio ieșire})")
-if [ -n "$profile" ]; then items+=("󰁹  Profil energie ($profile)"); fi
+if [ -n "$(usb-eject list 2>/dev/null)" ]; then items+=('󱊞  Eject USB drive'); fi
+items+=("󰖩  Wi-Fi (${wifi:-not connected})" "󰂯  Bluetooth (${bt:-not connected})" "󰕾  Audio (${audio:-no output})")
+if [ -n "$profile" ]; then items+=("󰁹  Power profile ($profile)"); fi
 items+=(
   "󰖔  Night light ($(state active gammastep))"
-  "󰅶  Ecran mereu aprins ($(state active keep-awake))"
-  "󰂛  Nu deranja ($(state dnd))"
-  '󰍺  Monitoare externe'
+  "󰅶  Keep screen on ($(state active keep-awake))"
+  "󰂛  Do not disturb ($(state dnd))"
+  '󰍺  External monitors'
 )
-if command -v system-config-printer >/dev/null; then items+=('󰐪  Imprimante'); fi
+if command -v system-config-printer >/dev/null; then items+=('󰐪  Printers'); fi
 
 choice=$(printf '%s\n' "${items[@]}" | menu control ${#items[@]}) || exit 0
 
@@ -43,17 +43,17 @@ case "$choice" in
   '󱊞  '*) usb-eject ;;
   '󰖩  '*) toggle popup-wifi kill impala ;;
   '󰂯  '*) toggle popup-bluetooth kill bluetui ;;
-  '󰕾  '*) toggle popup-audio kill wiremix -s compat -v output ;;
+  '󰕾  '*) toggle popup-audio kill pulsemixer ;;
   '󰁹  '*)
     # doar profilurile pe care le suportă laptopul
     mapfile -t profiles < <(bus get-property "${power[@]}" Profiles | jq -r '.data[].Profile.data')
     new=$(printf '%s\n' "${profiles[@]}" | menu "$profile" ${#profiles[@]}) || exit 0
     err=$(busctl --system --timeout=5 set-property "${power[@]}" ActiveProfile s "$new" 2>&1) ||
-      notify-send -u critical --app-name=power "Profilul nu s-a schimbat" "$err"
+      notify-send -u critical --app-name=power "Could not change profile" "$err"
     ;;
   '󰖔  '*) if active gammastep; then systemctl --user stop gammastep; else systemctl --user start gammastep; fi ;;
   '󰅶  '*) keep-awake toggle ;;
-  '󰂛  '*) makoctl mode -t do-not-disturb >/dev/null; pkill -SIGRTMIN+1 i3status-rs ;;
+  '󰂛  '*) makoctl mode -t do-not-disturb >/dev/null; pkill -RTMIN+1 waybar ;;
   '󰍺  '*) monitors ;;
   '󰐪  '*) exec system-config-printer ;;
 esac

@@ -18,18 +18,18 @@ list() {
     .blockdevices[]
     | mounts as $m
     | select(($m | length) > 0 and ($m | all(test("^(/run)?/media/"))))
-    | [.path, "\(([nodes | .label | strings] | first) // .model // "Disc") (\(.size))"]
+    | [.path, "\(([nodes | .label | strings] | first) // .model // "Disk") (\(.size))"]
     | @tsv' <<<"$tree"
 }
 
 fail() {
-  notify-send -u critical --app-name=usb "Nu scoate încă: $name" "$1"
+  notify-send -u critical --app-name=usb "Do not unplug yet: $name" "$1"
   exit 1
 }
 
 eject() {
   local disk="$1" dev err
-  notify-send --app-name=usb "Se scoate $name" "Așteaptă confirmarea"
+  notify-send --app-name=usb "Ejecting $name" "Wait for confirmation"
   while read -r dev; do
     err=$(udisksctl unmount -b "$dev" 2>&1) || fail "$err"
   done < <(jq -r --arg d "$disk" "$defs"'disk($d) | nodes | select(any(.mountpoints[]?; strings)) | .path' <<<"$tree")
@@ -41,7 +41,7 @@ eject() {
   if [ "$(jq -r --arg d "$disk" "$defs"'disk($d) | .tran' <<<"$tree")" = usb ]; then
     udisksctl power-off -b "$disk" >/dev/null 2>&1 || true
   fi
-  notify-send --app-name=usb "Poți scoate $name"
+  notify-send --app-name=usb "Safe to unplug $name"
 }
 
 if [ "${1:-}" = list ]; then
@@ -51,11 +51,11 @@ fi
 
 mapfile -t drives < <(list)
 case ${#drives[@]} in
-  0) notify-send --app-name=usb "Niciun stick montat"; exit 0 ;;
+  0) notify-send --app-name=usb "No USB drive mounted"; exit 0 ;;
   1) index=0 ;;
   *)
     index=$(printf '%s\n' "${drives[@]#*$'\t'}" |
-      fuzzel --dmenu --index --no-icons --prompt '❯ ' --placeholder "scoate" --lines "${#drives[@]}") || exit 0
+      fuzzel --dmenu --index --no-icons --prompt '❯ ' --placeholder "eject" --lines "${#drives[@]}") || exit 0
     # -1 = text liber, nu un rând din listă
     if [ "$index" -lt 0 ]; then exit 0; fi
     ;;

@@ -1,5 +1,5 @@
 [Unit]
-Description=Montare automată USB
+Description=USB automount
 PartOf=sway-session.target
 
 [Service]

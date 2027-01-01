@@ -1,5 +1,5 @@
 [Unit]
-Description=Night light automat, după oră
+Description=Night light, by time of day
 PartOf=sway-session.target
 
 [Service]

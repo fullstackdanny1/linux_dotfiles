@@ -27,4 +27,4 @@ case "${1:-}" in
 esac
 
 wl-copy <"$file"
-notify-send --app-name=screenshot --icon="$file" "Captură salvată" "$file"
+notify-send --app-name=screenshot --icon="$file" "Screenshot saved" "$file"

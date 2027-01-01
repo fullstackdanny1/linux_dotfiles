@@ -1,5 +1,5 @@
 [Unit]
-Description=Lock, stingerea ecranului și suspend la inactivitate
+Description=Lock, screen off and suspend when idle
 PartOf=sway-session.target
 
 [Service]

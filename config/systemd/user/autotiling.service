@@ -1,8 +1,8 @@
 [Unit]
-Description=Layout automat în sway
+Description=Automatic layout in sway
 PartOf=sway-session.target
 
 [Service]
-ExecStart=/usr/bin/env autotiling-rs
+ExecStart=/usr/bin/env autotiling
 Restart=on-failure
 RestartSec=1

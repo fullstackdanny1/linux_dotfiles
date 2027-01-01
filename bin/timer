@@ -2,7 +2,7 @@
 # Time tracking pe proiect, peste timewarrior. Proiectele sunt tag-uri.
 #   timer start [proiect]  proiectul implicit = numele repo-ului git curent
 #   timer stop | continue | report | pick
-#   timer status            „proiect h:mm” cât rulează, altfel nimic (pentru bară)
+#   timer status            pentru bară, cât rulează: timpul (h:mm), apoi proiectul pe linia a doua
 #   timer pause | resumable | last   folosite de lock
 set -euo pipefail
 
@@ -15,7 +15,7 @@ mkdir -p "$TIMEWARRIORDB/data"
 
 state="${XDG_STATE_HOME:-$HOME/.local/state}/timer-paused"
 
-refresh_bar() { pkill -SIGRTMIN+3 i3status-rs 2>/dev/null || true; }
+refresh_bar() { pkill -RTMIN+3 waybar 2>/dev/null || true; }
 
 active() { [ "$(timew get dom.active 2>/dev/null)" = 1 ]; }
 
@@ -38,7 +38,7 @@ start() {
   local project="${1:-}"
   if [ -z "$project" ]; then
     project=$(git_project) || {
-      echo "timer: nu ești într-un repo git; dă numele proiectului: timer start <proiect>" >&2
+      echo "timer: not in a git repo; give a project name: timer start <project>" >&2
       exit 1
     }
   fi
@@ -53,9 +53,9 @@ case "${1:-status}" in
   continue) rm -f "$state"; timew continue; refresh_bar ;;
   pick)
     stop=""
-    if active; then stop="󰓛  Oprește ($(current_tags) $(elapsed))"; fi
+    if active; then stop="󰓛  Stop ($(current_tags) $(elapsed))"; fi
     project=$({ echo "$stop"; timew export | jq -r '[.[].tags[]?] | unique[]'; } | sed '/^$/d' |
-      fuzzel --dmenu --prompt "proiect " --placeholder "alege sau scrie un proiect nou") || exit 0
+      fuzzel --dmenu --prompt "project " --placeholder "pick a project or type a new one") || exit 0
     if [ -n "$stop" ] && [ "$project" = "$stop" ]; then
       exec "$0" stop
     elif [ -n "$project" ]; then
@@ -64,7 +64,7 @@ case "${1:-status}" in
     ;;
   report)
     timew summary :week :ids
-    if [ -t 0 ]; then read -rsn1 -p "Apasă o tastă pentru a închide…"; fi
+    if [ -t 0 ]; then read -rsn1 -p "Press any key to close…"; fi
     ;;
   pause)
     if active; then
@@ -78,6 +78,6 @@ case "${1:-status}" in
     ;;
   resumable) [ -f "$state" ] ;;
   last) cat "$state" 2>/dev/null || true ;;
-  status) if active; then echo "$(current_tags) $(elapsed)"; fi ;;
-  *) echo "usage: timer {start [proiect]|stop|continue|pick|report|status|pause|resumable|last}" >&2; exit 1 ;;
+  status) if active; then elapsed; echo; current_tags; fi ;;
+  *) echo "usage: timer {start [project]|stop|continue|pick|report|status|pause|resumable|last}" >&2; exit 1 ;;
 esac

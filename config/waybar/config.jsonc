@@ -1,0 +1,93 @@
+// Click pe volum: pulsemixer; pe Bluetooth: bluetui; pe rețea: impala. Al doilea click închide fereastra.
+{
+  "position": "top",
+  "height": 30,
+  "spacing": 0,
+  "modules-left": ["sway/workspaces", "sway/mode"],
+  "modules-center": ["clock"],
+  "modules-right": ["custom/timer", "custom/awake", "custom/dnd", "sway/language", "pulseaudio", "bluetooth", "network", "battery"],
+
+  // 1–3 se văd mereu, restul doar când sunt folosite
+  "sway/workspaces": {
+    "disable-scroll": true,
+    "persistent-workspaces": { "1": [], "2": [], "3": [] }
+  },
+
+  // Vizibile doar când sunt pornite. „signal” e trimis de bin/timer, keep-awake și control-center,
+  // ca bara să se schimbe imediat.
+  // Prima linie din „timer status” e timpul, a doua (la hover) proiectul
+  "custom/timer": {
+    "exec": "timer status",
+    "interval": 30,
+    "signal": 3,
+    "format": "󰔛 {}"
+  },
+  "custom/awake": {
+    "exec": "keep-awake status",
+    "interval": 30,
+    "signal": 4,
+    "format": "󰅶",
+    "tooltip": false
+  },
+  "custom/dnd": {
+    "exec": "makoctl mode | grep -x do-not-disturb || true",
+    "interval": "once",
+    "signal": 1,
+    "format": "󰂛",
+    "tooltip": false
+  },
+
+  "sway/language": {
+    "format": "<span text_transform='uppercase'>{short}</span>",
+    "tooltip": false
+  },
+
+  // scroll-step 0: rotița mouse-ului nu schimbă volumul din greșeală
+  "pulseaudio": {
+    "format": "{icon}",
+    "format-muted": "󰝟",
+    "format-icons": { "headphone": "󰋋", "headset": "󰋋", "default": ["󰕿", "󰖀", "󰕾"] },
+    "scroll-step": 0,
+    "on-click": "toggle popup-audio kill pulsemixer",
+    "tooltip-format": "{volume}%"
+  },
+
+  // Dispare pe un PC fără Bluetooth
+  "bluetooth": {
+    "format-on": "󰂯",
+    "format-connected": "󰂱",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-no-controller": "",
+    "on-click": "toggle popup-bluetooth kill bluetui",
+    "tooltip": false
+  },
+
+  // Conexiunea folosită acum: cablu, Wi-Fi (după semnal) sau neconectat. Numele rețelei: click
+  "network": {
+    "interval": 5,
+    "format-ethernet": "󰈀",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "on-click": "toggle popup-wifi kill impala",
+    "format-linked": "󰤭",
+    "format-disabled": "󰀝",
+    "format-disconnected": "󰤭",
+    "tooltip": false
+  },
+
+  // Dispare pe PC. Timpul rămas apare când ții mouse-ul deasupra. Avertizări: battery-warn
+  "battery": {
+    "interval": 10,
+    "states": { "warning": 29, "critical": 14 },
+    "format": "{icon} {capacity}%",
+    "format-charging": "󰂄 {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+  },
+
+  "clock": {
+    "interval": 5,
+    "format": "{:%a, %d %b  %H:%M}",
+    "tooltip": false
+  }
+}

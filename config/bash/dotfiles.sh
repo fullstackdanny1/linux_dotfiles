@@ -6,18 +6,11 @@
 [ -n "${_N4R77_DOTFILES_LOADED:-}" ] && return 0
 _N4R77_DOTFILES_LOADED=1
 
-# Adaugă profilul Nix și ~/.local/bin (scripturile din bin/ sunt linkate acolo) în PATH
-for _p in \
-  "$HOME/.nix-profile/bin" \
-  "${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/home-manager/home-path/bin" \
-  "$HOME/.local/bin"; do
-  [ -d "$_p" ] || continue
-  case ":$PATH:" in
-    *":$_p:"*) ;;
-    *) export PATH="$_p:$PATH" ;;
-  esac
-done
-unset _p
+# Scripturile din bin/ sunt linkate în ~/.local/bin
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
 
 # Variabile de mediu
 export EDITOR="hx"
@@ -40,8 +33,7 @@ HISTFILESIZE=100000
 # Aliasuri
 alias wifi="impala"
 alias bt="bluetui"
-# compat: simbolurile implicite ale contoarelor lipsesc din JetBrains Mono
-alias audio="wiremix -s compat -v output"
+alias audio="pulsemixer"
 alias sysmon="btop"
 alias track="timer start"
 alias untrack="timer stop"
